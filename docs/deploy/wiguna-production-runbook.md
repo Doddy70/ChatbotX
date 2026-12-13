@@ -126,6 +126,7 @@ The Builder-only deployment completed on 2026-12-13.
 - New Builder container became healthy with zero restarts.
 - `GET /api/health` returned HTTP 200.
 - `GET /auth/sign-in` returned HTTP 200.
+- Realtime `/health` and `/ready` endpoints both returned HTTP 200 through `ws.api.bengkelwiguna.com`.
 - A temporary object uploaded to RustFS was served through both the CDN URL and
   the production `/assets/deployment-smoke.txt` route with identical bytes.
   The temporary object was removed after the test.
