@@ -40,6 +40,14 @@ COPY --from=pre /app/out/full/ .
 ENV BETTER_AUTH_SECRET="docker-build-time-placeholder-not-used-at-runtime-0"
 ENV BETTER_AUTH_URL="http://localhost:3000"
 
+# Public URLs are consumed by next.config.ts while `next build` runs.
+# Pass these as BuildKit build args from the deployment repository's Actions
+# variables; runtime container env cannot change the generated rewrite manifest.
+ARG NEXT_PUBLIC_BUILDER_URL
+ARG NEXT_PUBLIC_STORAGE_URL
+ENV NEXT_PUBLIC_BUILDER_URL=${NEXT_PUBLIC_BUILDER_URL}
+ENV NEXT_PUBLIC_STORAGE_URL=${NEXT_PUBLIC_STORAGE_URL}
+
 # - `.next/cache` cache mount: Turbopack's filesystem cache, local to the build.
 #   Not persisted across CI runs — `turbo.json` excludes `.next/cache/**` from the
 #   build outputs, so restoring it can never turn a turbo cache miss into a hit;
