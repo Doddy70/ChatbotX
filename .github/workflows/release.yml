@@ -208,12 +208,29 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # These public URLs are compiled into the Builder's Next.js rewrite
+      # manifest. Keep them as repository Actions variables (not secrets).
+      - name: Validate Builder public build URLs
+        if: matrix.label == 'builder'
+        env:
+          BUILDER_URL: ${{ vars.NEXT_PUBLIC_BUILDER_URL }}
+          STORAGE_URL: ${{ vars.NEXT_PUBLIC_STORAGE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$BUILDER_URL" || { echo "::error::Set repository variable NEXT_PUBLIC_BUILDER_URL"; exit 1; }
+          test -n "$STORAGE_URL" || { echo "::error::Set repository variable NEXT_PUBLIC_STORAGE_URL"; exit 1; }
+          [[ "$BUILDER_URL" == https://* ]] || { echo "::error::NEXT_PUBLIC_BUILDER_URL must use HTTPS"; exit 1; }
+          [[ "$STORAGE_URL" == https://* ]] || { echo "::error::NEXT_PUBLIC_STORAGE_URL must use HTTPS"; exit 1; }
+
       - name: Build and push main image
         if: github.ref_name == 'main'
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ matrix.dockerfile }}
+          build-args: |
+            NEXT_PUBLIC_BUILDER_URL=${{ vars.NEXT_PUBLIC_BUILDER_URL }}
+            NEXT_PUBLIC_STORAGE_URL=${{ vars.NEXT_PUBLIC_STORAGE_URL }}
           push: true
           tags: |
             ${{ env.DOCKER_REGISTRY }}/${{ needs.prepare-metadata.outputs.image_namespace }}/${{ matrix.image }}:main
@@ -243,6 +260,9 @@ jobs:
         with:
           context: .
           file: ${{ matrix.dockerfile }}
+          build-args: |
+            NEXT_PUBLIC_BUILDER_URL=${{ vars.NEXT_PUBLIC_BUILDER_URL }}
+            NEXT_PUBLIC_STORAGE_URL=${{ vars.NEXT_PUBLIC_STORAGE_URL }}
           push: true
           tags: |
             ${{ env.DOCKER_REGISTRY }}/${{ needs.prepare-metadata.outputs.image_namespace }}/${{ matrix.image }}:${{ needs.prepare-metadata.outputs.version }}
