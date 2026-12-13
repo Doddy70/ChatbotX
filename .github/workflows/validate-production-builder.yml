@@ -1,0 +1,87 @@
+name: Validate Production Builder Image
+
+on:
+  push:
+    branches: [production/builder-storage-fix]
+    paths:
+      - "apps/builder/**"
+      - "packages/**"
+      - "integrations/**"
+      - "apps/builder/docker/Dockerfile"
+      - ".github/workflows/validate-production-builder.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-production-builder-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate required public URL variables
+        env:
+          BUILDER_URL: ${{ vars.NEXT_PUBLIC_BUILDER_URL }}
+          STORAGE_URL: ${{ vars.NEXT_PUBLIC_STORAGE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$BUILDER_URL" || { echo "::error::Missing repository variable NEXT_PUBLIC_BUILDER_URL"; exit 1; }
+          test -n "$STORAGE_URL" || { echo "::error::Missing repository variable NEXT_PUBLIC_STORAGE_URL"; exit 1; }
+          [[ "$BUILDER_URL" == https://* ]] || { echo "::error::Builder URL must use HTTPS"; exit 1; }
+          [[ "$STORAGE_URL" == https://* ]] || { echo "::error::Storage URL must use HTTPS"; exit 1; }
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Builder image without publishing
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/builder/docker/Dockerfile
+          push: false
+          load: true
+          tags: chatbotx-builder:production-validation
+          build-args: |
+            NEXT_PUBLIC_BUILDER_URL=${{ vars.NEXT_PUBLIC_BUILDER_URL }}
+            NEXT_PUBLIC_STORAGE_URL=${{ vars.NEXT_PUBLIC_STORAGE_URL }}
+          cache-from: type=gha,scope=production-builder-validation
+          cache-to: type=gha,scope=production-builder-validation,mode=min
+          platforms: linux/amd64
+
+      - name: Verify compiled Next.js asset rewrite
+        env:
+          EXPECTED_STORAGE_URL: ${{ vars.NEXT_PUBLIC_STORAGE_URL }}
+        run: |
+          set -euo pipefail
+          cid=$(docker create chatbotx-builder:production-validation)
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          docker cp "$cid:/app/apps/builder/.next/routes-manifest.json" routes-manifest.json
+          python3 - <<'PY'
+          import json, os, sys
+          expected = os.environ["EXPECTED_STORAGE_URL"].rstrip("/") + "/:path*"
+          with open("routes-manifest.json", encoding="utf-8") as f:
+              manifest = json.load(f)
+          rewrites = manifest.get("rewrites", [])
+          if isinstance(rewrites, dict):
+              rewrites = rewrites.get("beforeFiles", []) + rewrites.get("afterFiles", []) + rewrites.get("fallback", [])
+          matches = [r for r in rewrites if r.get("source") == "/assets/:path*"]
+          if len(matches) != 1:
+              print(f"Expected exactly one /assets rewrite, found {len(matches)}")
+              sys.exit(1)
+          actual = matches[0].get("destination", "")
+          print("Compiled asset destination:", actual)
+          if actual != expected:
+              print("Expected:", expected)
+              sys.exit(1)
+          if "localhost" in actual or "127.0.0.1" in actual:
+              print("Localhost URL is forbidden in the production asset rewrite")
+              sys.exit(1)
+          print("PASS: compiled asset rewrite uses the configured public CDN.")
+          PY
