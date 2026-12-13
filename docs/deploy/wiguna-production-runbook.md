@@ -98,3 +98,65 @@ executor tokens, realtime secrets, or S3 credentials. Keep the production
 Compose override and secret backups outside the application source repository
 until a dedicated deployment repository is established. Only sanitized
 `.env.example` templates belong in Git.
+
+## Deployment record — 2026-12-13
+
+### Published Builder image
+
+- Image tag: `ghcr.io/doddy70/chatbotx-builder:production-a5bdb34-storagefix-92715e15bd04`
+- Immutable reference:
+  `ghcr.io/doddy70/chatbotx-builder@sha256:3d06268b193c0bf92fe711388776a0d8b1eaee88c56967b54889935067450e29`
+- Source baseline: `a5bdb34df1c2854bf62857cf37be436274a355e8`
+- Publishing workflow run: `49074083272` — success.
+- Production baseline manifest workflow run: `49073276365` — success.
+- PR quality checks: type checks, lint and all eight test shards — success.
+
+The published image was pulled on the production host by digest. Its
+`.next/routes-manifest.json` was independently inspected on that host and
+contained the exact expected CDN destination.
+
+### Production deployment result
+
+The Builder-only deployment completed on 2026-12-13.
+
+- New Builder image digest:
+  `sha256:3d06268b193c0bf92fe711388776a0d8b1eaee88c56967b54889935067450e29`
+- Previous rollback image:
+  `ghcr.io/chatbotxio/chatbotx-builder@sha256:2d16552790253dc5e8d1e313ef3dab00df6811928ee287d3f1bb2095c8bbde80`
+- New Builder container became healthy with zero restarts.
+- `GET /api/health` returned HTTP 200.
+- `GET /auth/sign-in` returned HTTP 200.
+- A temporary object uploaded to RustFS was served through both the CDN URL and
+  the production `/assets/deployment-smoke.txt` route with identical bytes.
+  The temporary object was removed after the test.
+- The running Builder manifest was re-read after deployment and matched the
+  exact CDN destination.
+- Builder migration and seed commands were disabled for this Builder-only
+  restart; neither ran.
+- PostgreSQL, Redis, RustFS, Worker, Realtime, JavaScript Executor and MailHog
+  container identities were unchanged.
+- Nginx configuration was not changed; `nginx -t` passed.
+- Other website checks remained at their pre-deployment status:
+  `bengkelwiguna.com` HTTP 200, `crm.bengkelwiguna.com` HTTP 200, and
+  `bwapp.bengkelwiguna.com` HTTP 307.
+
+### Remaining operational governance
+
+The runtime storage defect is fixed and the Builder is running the validated
+image. Two non-runtime tasks remain:
+
+1. The dedicated fork of
+   `ChatbotXIO/chatbotx-docker-compose` has not yet been created. The current
+   production checkout still tracks the official upstream main branch at
+   `2a947fd36b0e1837593d4fee6d4b813abfd37945`.
+2. The production override and `.env` remain local, untracked files under
+   `/opt/chatbotx`. `.env` must remain secret and untracked. The override
+   should be moved into the dedicated deployment fork after that fork exists.
+
+The connected GitHub actions available to this implementation session do not
+include a Fork Repository or Create Repository operation. Do not attempt to
+replace this with a commit to the upstream repository.
+
+A human authenticated sign-in and dashboard workflow test is also still
+recommended. The public sign-in page itself returns HTTP 200, but no user
+credentials were used or changed during this deployment.
