@@ -180,3 +180,104 @@ still lists 22/tcp as an allowed port in the panel's own model (K-04 residual).
   invalidated, admin password reset, salts rotated.
 - Repository: `.key.md` removed and git-ignored.
 - All changes validated live; no site or container was disturbed.
+
+## 12. Deployment record — 2026-12-16 (Worker image, strict provider, storage URL)
+
+### 12.1 Method — CI publishes, the host pins the digest
+
+The release workflow (`release.yml`) only publishes from `main` or a `v*` tag, so
+merging a fix branch was treated as a release decision and **was not required**.
+The deployment reused the method that produced the running Builder image
+(§10): a dedicated publish workflow builds the image, validates the artifact,
+pushes an immutable tag to GHCR and returns the digest, which the compose
+override pins.
+
+- New workflow: `.github/workflows/publish-production-worker.yml` (branch
+  `feat/ai-strict-pinned-provider`), modelled on `publish-production-builder.yml`.
+- It runs the shared quality gate first (`ci.yml` as a reusable workflow — the
+  same gate `release.yml` uses), then builds `apps/worker/docker/Dockerfile`
+  for `linux/amd64`, then **refuses to publish** unless the shipped fixes are
+  inside `dist/`: the marker strings
+  `"[automated-response] reply skipped: the AI context moved past the trigger
+  message"` and `"[summarizer] strict provider mode: the pinned provider is
+  unavailable"`.
+
+### 12.2 What was deployed
+
+| Item | Value |
+|---|---|
+| Source commit | `14deb5fa18fb` (branch `feat/ai-strict-pinned-provider`) |
+| Image | `ghcr.io/doddy70/chatbotx-worker:production-wiguna-14deb5fa18fb` |
+| Digest (pinned in the override) | `sha256:e2e446bb886aa66aeb3172ab90b191397d4ebb4b91983f58a272554f95da3632` |
+| CI run | `49668672305` — success (11 quality-gate jobs + build + publish + digest verification) |
+| Worker env added | `AI_STRICT_PROVIDER=true`, `NEXT_PUBLIC_STORAGE_URL=${NEXT_PUBLIC_STORAGE_URL}` |
+| `.env` changed | `NEXT_PUBLIC_STORAGE_URL` → `https://cdn.api.bengkelwiguna.com/chatbotx/` (bucket root) |
+| Builder | **same image** (`sha256:3d06268b…`), recreated for the env change only |
+| Backups | `/opt/chatbotx/backups/docker-compose.production.yml.pre-worker-20261216-060709`, `.env.pre-worker-20261216-060709` |
+
+Commands that touched the host:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.production.yml pull worker
+docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps worker
+docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps builder
+```
+
+Only the Worker and the Builder were touched — Postgres, Redis, RustFS,
+realtime, MailHog and the JavaScript executor were left running.
+
+### 12.3 Validation
+
+| Check | Expected | Result |
+|---|---|---|
+| Worker container | new image, no restart | `e2e446bb886a`, restart count **0** |
+| Builder container | healthy, same image | healthy, restart count **0**, digest `3d06268b193c` |
+| `GET /api/health` | 200 | **200** |
+| Worker log | pinned provider only | `providerCount: 1`, `provider: openaiCompatible` |
+| Answered turns, first hour | `openaiCompatible` only | 6 turns, all `openaiCompatible` |
+| Strict-mode marker in the running container | present | present in `/app/apps/worker/dist` |
+| `AI_STRICT_PROVIDER` in the container env | `true` | `true` |
+| `NEXT_PUBLIC_STORAGE_URL` in Builder + Worker | bucket root | `https://cdn.api.bengkelwiguna.com/chatbotx/` |
+| `window.__ENV` served to the browser | bucket root | bucket root |
+| CDN object, single prefix | 200 | **200** |
+| CDN object, doubled prefix | 404 | **404** |
+| Worker log after the fix | no media 404 | **0** occurrences of `Unable to verify outbound media URL` |
+
+### 12.4 Migrations — deliberately not applied
+
+`drizzle.__drizzle_migrations` still holds **358** rows. Four upstream migrations
+(`20261210054810_instance_setting_deployment_quota`,
+`20261211060122_usage_period_start_idx`,
+`20261211062122_workspace_deletion_bot_messages_total`,
+`20261211092035_deployment_bot_messages_bigint`) are not applied, and that is
+deliberate:
+
+- The migrations run from the **Builder** container's entrypoint
+  (`RUN_DB_MIGRATE`), not from the Worker — the `RUN_DB_MIGRATE` flag in the
+  Worker environment is read by nothing.
+- The Builder image in production was built at the `a5bdb34` baseline and does
+  not contain those four migration files, so they cannot be applied from it
+  without a Builder rebuild.
+- They are **not needed**: the image that was running before this deployment
+  (`ghcr.io/chatbotxio/chatbotx-worker:latest`, built from upstream `main` — ten
+  commits *newer* than this branch) had been running against the same 358
+  migrations without incident. This branch asks less of the schema than what
+  already ran.
+
+Applying them later is part of the upstream reconciliation (P-01/P-05) and needs
+a Builder image built from the reconciled branch.
+
+### 12.5 Rollback
+
+```bash
+# restore the previous override and env, then recreate
+cp /opt/chatbotx/backups/docker-compose.production.yml.pre-worker-20261216-060709 \
+   /opt/chatbotx/docker-compose.production.yml
+cp /opt/chatbotx/backups/.env.pre-worker-20261216-060709 /opt/chatbotx/.env
+cd /opt/chatbotx && docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps worker
+```
+
+Rolling back restores `ghcr.io/chatbotxio/chatbotx-worker:latest` (the unpinned
+upstream image) and the old storage URL — i.e. the two defects this deployment
+fixed return with it. A rollback that keeps the fixes but drops the image is
+also possible: keep the env changes and set only the `image:` line back.

@@ -1,6 +1,6 @@
 # WigunaOS V2 — Project State
 
-> Snapshot 2026-12-15. Status vocabulary:
+> Snapshot 2026-12-16. Status vocabulary:
 > **COMPLETED** (implemented *and* validated with evidence) ·
 > **IN PROGRESS** · **PENDING** (not started) ·
 > **BROKEN** (verified failing) · **BLOCKED** (cannot proceed) ·
@@ -30,21 +30,22 @@
 | C-17 | **Bluepack endpoint confirmed live** | `POST /v1/chat/completions` with the stored key → correct answer in 4–6 s on 3/3 probes; the key is valid and the endpoint works |
 | C-18 | **Fallback chain and summarizer behaviour fully mapped** | `packages/ai/src/server/services/summarizer.ts:48-85,168-211`; the background job `apps/worker/src/ai-agent/handlers/summarize-conversation.ts:141-145` passes **no** `preferredModels`, so it always runs the `Promise.any` race over the six built-in providers — see K-18 |
 | C-19 | **Minna pinned to Bluepack only (production data change)** | `AIAgent.models` for the default agent *"Minna"* reduced from **8 entries to 1**: `{"kind":"openaiCompatible","integrationId":"11821528908042617","model":"gpt-4o-mini"}`. The integration's `defaultModel` changed from the placeholder `MODEL_ID` to `gpt-4o-mini`. Backup of the original array: `/opt/chatbotx/backups/minna-agent-models.pre-bluepack-pin.20261215-232944.json`. The 7 removed entries were all already skipped (no integration, or `autoReply = false`), so no reply path changed — the chain is now length 1 **by intent** instead of by accident (K-19) |
+| C-20 | **Strict/pinned summarizer mode deployed (D-19, K-18)** | the Worker runs the CI-built image `ghcr.io/doddy70/chatbotx-worker@sha256:e2e446bb…` (tag `production-wiguna-14deb5fa18fb`, CI run `49668672305`) with `AI_STRICT_PROVIDER=true` in its env. Runtime proof: the automated-response log reports `providerCount: 1` (was 8) and `provider: openaiCompatible`, and every answered turn in the last hour is `openaiCompatible` — no `claude`, no `gemini`. The summarize job still has to store its first summary (`AIConversationSource` was 0 rows) — it only runs on conversations above 100 messages, so none has fired yet; tracked in `HANDOFF-SESSION-4.md` §7 |
+| C-21 | **Duplicate-reply guard deployed (K-23)** | the same Worker image carries the supersede guard — the CI publish job refuses to publish an image whose `dist/` lacks the marker `"[automated-response] reply skipped: the AI context moved past the trigger message"`, and the marker is present in the running container. No duplicate reply appears in the Worker log after the deploy |
+| C-22 | **Storage URLs fixed (K-24)** | `NEXT_PUBLIC_STORAGE_URL` is the bucket root `https://cdn.api.bengkelwiguna.com/chatbotx/` in `.env`, and the Worker now receives it (it never did — the base fell back to `<builder>/storage/`, which production has no rewrite for). The single-prefix object URL returns **200**, the doubled one **404**; no `Unable to verify outbound media URL` since. **No image rebuild was needed** — the value is read at runtime and the compiled `/assets/` rewrite is a separate build-time value, still `…/chatbotx/public/:path*` (C-02 intact) |
 
 ## B. IN PROGRESS
 
 | # | Item | State |
 |---|---|---|
 | IP-01 | **Onboarding documentation** | this document set — written 2026-12-15, not yet reviewed/committed |
-| IP-02 | **Strict/pinned summarizer mode (D-19)** | **implemented in code and committed** on branch `feat/ai-strict-pinned-provider` — `a155fe094` (the code first landed on `docs/wigunaos-onboarding`): `summarizeConversation` gains `strictProvider`, the background job pins the default AI Agent's models, opt-in flag `AI_STRICT_PROVIDER` (default off). Tests written. **Not deployed, not validated in production** — see K-18. PR `Doddy70/ChatbotX#2` (CI green) |
-| IP-03 | **Duplicate-reply guard for the automated response (K-23)** | **implemented, committed (`38e93c964`) and pushed** on branch `feat/ai-strict-pinned-provider` (2026-12-15): before the AI reply is sent, the job compares the AI context it is about to use with the message that triggered it — a newer customer message in the context means a newer job owns that question, an outgoing message means the customer was already answered (retry-only). Regression tests in `apps/worker/__tests__/automated-response-supersede-guard.test.ts` (17). **Not deployed, not validated in production**. PR `Doddy70/ChatbotX#2` (CI green) |
 
 ## C. PENDING — not started
 
 | # | Item | Note |
 |---|---|---|
-| P-01 | **Establish a WigunaOS release line** | `main` is upstream-identical; production runs `a5bdb34`; the builder-storage branches are unreconciled. No branch yet carries production + upstream together |
-| P-02 | **Bluepack-only AI provider for Minna + summarizer** | **agent side done** (C-19: Minna pinned to the single Bluepack entry; production `IntegrationOpenaiCompatible.autoReply = true`, verified 2026-12-16, so strict mode will accept the pin). **Summarizer side implemented in code** (IP-02) but **not in effect** — the deployed Worker still runs the 6-provider race (33 failures / 48 h, K-18). Remaining: merge `Doddy70/ChatbotX#2`, publish the Worker image, pin it by digest, set `AI_STRICT_PROVIDER=true`. Runbook: `BLUEPACK-ONLY.md`; prerequisites + the deploy blocker (release.yml only publishes from `main` or a `v*` tag) in `HANDOFF-SESSION-3.md` §5 |
+| P-01 | **Establish a WigunaOS release line** | **partly solved 2026-12-16** — the release line is now a *publish workflow*, not a merge: `publish-production-worker.yml` builds, validates and publishes an immutable image from the deployment branch, and production pins it by digest. What is still missing is the **upstream reconciliation** — `main` in the fork is 10 commits behind `ChatbotXIO/ChatbotX` (P-05), and no branch yet carries production + upstream together |
+| P-02 | ~~Bluepack-only AI provider for Minna + summarizer~~ | **Resolved 2026-12-16 — see C-20.** The agent side was already done (C-19); the summarizer side needed the deploy: merge was **not** required — the image was published by CI from the branch (`publish-production-worker.yml`) and pinned by digest, and `AI_STRICT_PROVIDER=true` is set in the Worker env. Runbook: `BLUEPACK-ONLY.md`; deployment record: `DEPLOYMENT.md` §12 |
 | P-03 | **Create the deployment fork** `Doddy70/chatbotx-docker-compose` | not created; production checkout still tracks the official upstream repo |
 | P-04 | **Move the production override + `.env` into the deployment fork** | blocked by P-03; secrets must stay untracked |
 | P-05 | **Merge upstream's 10 new commits** | mechanical, but must land on the WigunaOS branch, not `main` |
@@ -95,4 +96,4 @@
 | SSH connections "keep dropping" | **Root cause found** — a 7-day fail2ban ban after 3 aborted attempts, plus the whitelist rule being evaluated *after* the fail2ban chain (K-01…K-04) |
 | AI provider selection needs mapping before any change | **Done.** Bluepack is already connected and already answers 100 % of agent turns; the remaining work is enforcement, not registration (C-16, C-18, D-18) |
 | The summarizer "may pick a legacy provider" | **Confirmed true** — the background summarizer job passes no `preferredModels` and always runs a `Promise.any` race over the six built-in providers (K-18) |
-| An Instagram question was answered twice | **Root cause found and fixed in code** (K-23): the AI context is read from the database while the job runs, with no upper bound, so a slow provider made an older job answer a *newer* question — the newer job then answered it again. The supersede guard stops the older job (IP-03). **Committed (`38e93c964`), pushed, PR `Doddy70/ChatbotX#2` with CI green — still NOT deployed** |
+| An Instagram question was answered twice | **Root cause found, fixed in code (K-23) and deployed (2026-12-16)** (C-21): the AI context is read from the database while the job runs, with no upper bound, so a slow provider made an older job answer a *newer* question — the newer job then answered it again. The supersede guard stops the older job. Deployed via CI-built image `ghcr.io/doddy70/chatbotx-worker@sha256:e2e446bb…`, pinned by digest |

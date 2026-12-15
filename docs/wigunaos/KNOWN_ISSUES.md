@@ -329,7 +329,7 @@ independently of the provider choice. This is a pre-existing defect in the summa
 path (K-18), which the provider change only exposes more clearly.
 
 ---
-## K-18 — Summarizer falls back to any built-in provider, and the background job never pins one — **PROVEN (code) + CONFIRMED (runtime)** · **FIXED IN CODE 2026-12-15 — NOT YET DEPLOYED**
+## K-18 — Summarizer falls back to any built-in provider, and the background job never pins one — **PROVEN (code) + CONFIRMED (runtime)** · **FIXED IN CODE 2026-12-15 — DEPLOYED 2026-12-16**
 
 **Code path** (`packages/ai/src/server/services/summarizer.ts`)
 
@@ -384,6 +384,33 @@ unpinned `:latest` image (K-12) — still logs the six-provider race:
 
 So the fix is **implemented but not in effect**: closing this gap requires deploying a
 release that contains it (P-01/P-05) and setting `AI_STRICT_PROVIDER=true`.
+
+**Deployed 2026-12-16 — the race is gone.** The Worker now runs the CI-built image
+`ghcr.io/doddy70/chatbotx-worker@sha256:e2e446bb…` with `AI_STRICT_PROVIDER=true` in
+its environment. Runtime evidence, same log line as above but after the deploy:
+
+```
+{"provider":"openaiCompatible","modelId":"gpt-4o-mini","providerIndex":0,
+ "providerCount":1,"durationMs":28982,"responded":true,
+ "msg":"[automated-response] fallback chain provider attempt (slow)"}
+```
+
+`providerCount` was **8** before (the eight-entry chain of the old agent
+configuration) and is **1** now — the chain holds exactly the pinned model, and
+the provider that answered is the pinned one. Over the first hour after the
+deploy, every answered turn in `AnalyticsBotMessageEvent` carries
+`aiProvider = openaiCompatible`; no `claude` and no `gemini` turn appears.
+
+**Still open.** The strict mode makes the summarizer *use* the pinned provider, but
+no summary has been stored yet (`AIConversationSource` was still 0 rows when this
+entry was written) and no `[summarizer]` line appeared in the log within the first
+minutes after the deploy. The reason is not a failure: the summarize job is
+enqueued only when a conversation's history passes **100 messages**
+(`MAX_CONVERSATION_HISTORY = 100`, `packages/ai/src/constants/index.ts:163`;
+checked at `ai-context-service.ts:488`), and no production conversation has
+reached that length since the deploy — so **no summarize job ran at all**. The
+remaining proof needs one conversation above the threshold; that is tracked in
+`HANDOFF-SESSION-4.md` §7, not closed here.
 
 ---
 ## K-19 — The fallback chain silently reorders itself by configuration, not by intent — **PROVEN (runtime)** · **FIXED 2026-12-15 (production data change)**
@@ -508,7 +535,7 @@ member, a new table, a migration, and updates to every `Record<AIProvider, …>`
 no functional gain. **Recommendation: stay on Track A** (see `DECISION_LOG.md` D-18).
 
 ---
-## K-23 — One Instagram question was answered twice — **PROVEN (production data)** · **FIXED IN CODE 2026-12-15 — NOT YET DEPLOYED**
+## K-23 — One Instagram question was answered twice — **PROVEN (production data)** · **FIXED IN CODE 2026-12-15 — DEPLOYED 2026-12-16**
 
 **Symptom.** On 2026-12-15 a customer asked one question on Instagram and the bot answered
 it twice (conversation `11825173874565394`, contact inbox `11825173874434135`).
@@ -558,12 +585,21 @@ content-agnostic: two different messages with identical text are both answered, 
 same question asked later is answered again. It returns before the default-reply fallback,
 so a silenced job does not send a canned line either.
 
-**Not yet deployed.** The fix is in the tree; production still runs the unpinned `:latest`
-Worker image (K-12).
+**Deployed 2026-12-16.** The Worker image built by CI from this branch
+(`ghcr.io/doddy70/chatbotx-worker@sha256:e2e446bb…`, tag
+`production-wiguna-14deb5fa18fb`) now runs in production, pinned by digest in
+`docker-compose.production.yml`. The guard is inside the running container
+(`grep` on `/app/apps/worker/dist` finds the marker string
+`"[automated-response] reply skipped: the AI context moved past the trigger
+message"`), and the CI job refuses to publish an image that does not contain
+it. The duplicate itself cannot be forced on demand — it needs a slow provider
+*and* a second customer message inside the window — so the runtime proof is
+the artifact check plus the absence of any duplicate reply in the Worker log
+since the deploy. See `HANDOFF-SESSION-4.md` §3.
 
 ---
 
-## K-24 — Image upload URLs carry the `public/` prefix twice — **PROVEN (live curl against production)**
+## K-24 — Image upload URLs carry the `public/` prefix twice, and the Worker had no storage base at all — **PROVEN (live curl against production)** · **FIXED IN PRODUCTION 2026-12-16**
 
 **Symptom.** Images uploaded or referenced by the platform resolve to a URL that
 404s, and outbound media (WhatsApp images) fails with
@@ -589,6 +625,23 @@ The base that the code expects is the **bucket root** (`…/chatbotx/`), not
 (`apps/builder/next.config.ts`) both build `S3_ENDPOINT + "/" + S3_BUCKET + key`
 — the bucket root.
 
+**Second defect, found on 2026-12-16 — the Worker never received the variable
+at all.** `x-common-vars` in the production `docker-compose.yml` does not
+define `NEXT_PUBLIC_STORAGE_URL`, and the `worker` block of
+`docker-compose.production.yml` did not add it either. So in the Worker the
+storage base fell back to `deriveUrls()`' default —
+`NEXT_PUBLIC_BUILDER_URL + "/storage/"` = `https://api.bengkelwiguna.com/storage/`
+(`packages/business/src/platform/derive-urls.ts`). Production has **no
+`/storage/:path*` rewrite**: `next.config.ts` returns only `alwaysRewrites`
+when `NODE_ENV !== "development"`, and the production image's
+`routes-manifest.json` confirms it (`/assets/`, `/t/template`,
+`/zalo_verifier` — no `/storage/`). Every Worker-generated media URL therefore
+404'd for a second, independent reason.
+
+That is why the Worker's `Unable to verify outbound media URL` was **not** the
+doubled prefix: the Worker was not even building a prefixed URL. Both defects
+had to be fixed for the media path to work.
+
 **Live evidence (2026-12-16).** Key
 `public/space/11820687832524386/media-library/DSVrUM0tcug3JkbZ6kYZ1797246913561`:
 
@@ -610,17 +663,58 @@ the re-host fetch 404, so a WhatsApp image never goes out. Production worker log
 `UploadValidationError: Failed to download file: 404 … "Unable to verify
 outbound media URL"`.
 
-**Fix (one env value, no code change).**
+**Fix (two env values, no code change, no image rebuild).**
 
 ```
 # production .env
 NEXT_PUBLIC_STORAGE_URL=https://cdn.api.bengkelwiguna.com/chatbotx/
 ```
 
-Note that this value is **baked into the Builder image at build time**
-(`next.config.ts` reads it for the `/assets/` rewrite), so the Builder image
-must be rebuilt — changing the container env alone fixes the runtime
-`getPublicFileUrl` paths but not the rewrite.
+plus the Worker must actually receive the variable, so
+`docker-compose.production.yml` gains it in the `worker` block:
+
+```yaml
+  worker:
+    environment:
+      NEXT_PUBLIC_STORAGE_URL: ${NEXT_PUBLIC_STORAGE_URL}
+```
+
+**The Builder image does not have to be rebuilt — corrected on 2026-12-16.**
+An earlier revision of this entry claimed the opposite ("this value is baked
+into the Builder image at build time … the Builder image must be rebuilt").
+That is wrong for the runtime paths, and it was verified on the running system:
+
+- `integrationContextEnv()` reads `runtimeEnv: process.env`
+  (`packages/business/src/integration-context/keys.ts`) — the storage base is
+  read at **runtime**, not inlined.
+- The browser gets the same runtime value: `PublicEnvScript`
+  (`apps/builder/src/components/public-env-script.tsx`) injects
+  `process.env[key]` into the page per request.
+- The `/assets/` rewrite is compiled at build time from the **build argument**
+  of the image build (`publish-production-builder.yml` passes
+  `NEXT_PUBLIC_STORAGE_URL` as `--build-arg`), so it is a *separate* value
+  from the runtime env. The production image's rewrite stays
+  `https://cdn.api.bengkelwiguna.com/chatbotx/public/:path*` — unchanged by
+  this fix, which is exactly what C-02 validated.
+
+So the deployed Builder container was recreated with the new env and kept its
+image digest `sha256:3d06268b…` — no rebuild, no downtime beyond the restart.
+
+**Status: FIXED in production on 2026-12-16.** Evidence:
+
+| Check | Result |
+|---|---|
+| `NEXT_PUBLIC_STORAGE_URL` in the Builder and Worker containers | `https://cdn.api.bengkelwiguna.com/chatbotx/` |
+| `window.__ENV` served to the browser | the same bucket-root value |
+| `https://cdn…/chatbotx/public/space/…/media-library/…` | **200** |
+| `https://cdn…/chatbotx/public/public/space/…/media-library/…` | **404** (the old, broken shape) |
+| Worker log after the fix | no `Unable to verify outbound media URL` |
+| Builder / Worker restart count | 0 |
+
+The doubled prefix could not be repaired in place for URLs already handed out:
+the `File` table stores the **key** (`path`), not the URL, so every media URL
+is recomputed on read and now resolves correctly — no data migration was
+needed.
 
 **Related findings.**
 
@@ -628,7 +722,9 @@ must be rebuilt — changing the container env alone fixes the runtime
   by grep across `apps/`, `packages/`, `integrations/`) — dead config that
   invites exactly this confusion. The official docs use it for the
   `/assets/` rewrite base, which expects a key **without** the `public/`
-  prefix.
+  prefix. It is also the natural place to put the `/assets/` base if the
+  rewrite is ever decoupled from the storage base — for now the compiled
+  rewrite and `NEXT_PUBLIC_ASSET_URL` agree, so no change is required.
 - The official R2 guide (`chatbotx.io/docs/configuration/r2`) documents
   `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_ACCESS_KEY` /
   `CLOUDFLARE_SECRET_ACCESS_KEY` / `CLOUDFLARE_BUCKETNAME` /
@@ -639,5 +735,6 @@ must be rebuilt — changing the container env alone fixes the runtime
 - `docs/R2 Kredensial.md` held live R2 keys and was **not** git-ignored; it is
   ignored now (`c1a39beda`). The keys themselves should still be rotated.
 
-**Status: diagnosed, not fixed.** Detail and the R2 migration plan:
-`HANDOFF-SESSION-3.md` §4.
+**Status: FIXED in production on 2026-12-16** (env only, no code change). The
+R2 migration plan — making Cloudflare R2 the primary storage — is still open and
+is described in `HANDOFF-SESSION-3.md` §4.5 and `HANDOFF-SESSION-4.md` §6.
