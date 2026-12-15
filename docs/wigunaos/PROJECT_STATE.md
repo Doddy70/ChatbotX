@@ -25,6 +25,10 @@
 | C-12 | **Rogue WordPress admins removed** on `tokioauto.com` | users `autologin` (`autologin@cloudpages.cloud`) and `super` (no email) deleted with their usermeta; all `session_tokens` invalidated; remaining admin password reset; all 8 WP salts rotated; `wp-config.php` backup kept |
 | C-13 | **Deploy key replaced** | new keypair `SHA256:XIzKkCaOreB6tmwiP+6PUsEwbZBMNcx5dGGM5GoX65I` installed for `administrator`; `All_Bw/temp_key.pem` rotated (revoked copy kept); deploy-style login on 2222 → OK |
 | C-14 | **Credential file removed from the repository** | `.key.md` deleted from the repo and moved to `~/.ssh/wiguna-prod-credentials.md` (mode 600); `.key.md` / `*.key.md` added to `.gitignore` |
+| C-15 | **Knowledge retrieval proven end-to-end** | 246 embeddings, all `status = success`, dim 1536, covering all 16 KB files; **live retrieval test** (embed *"harga paket GASPOL"* → cosine search) returned the correct GASPOL document 3/3; 25 `search_knowledge_base` calls in 24 h with `toolErrorsCount = 0` — see `KNOWN_ISSUES.md` K-11 |
+| C-16 | **Bluepack-only is already effective in production (but unenforced)** | Minna's 8-entry `models` array has 7 entries skipped (no integration, or `autoReply = false`); **only index 7 (Bluepack) answers** — 160 Bluepack answers vs 108 Claude + 24 Gemini before the other integrations were removed. Not enforced, though — see K-19 |
+| C-17 | **Bluepack endpoint confirmed live** | `POST /v1/chat/completions` with the stored key → correct answer in 4–6 s on 3/3 probes; the key is valid and the endpoint works |
+| C-18 | **Fallback chain and summarizer behaviour fully mapped** | `packages/ai/src/server/services/summarizer.ts:48-85,168-211`; the background job `apps/worker/src/ai-agent/handlers/summarize-conversation.ts:141-145` passes **no** `preferredModels`, so it always runs the `Promise.any` race over the six built-in providers — see K-18 |
 
 ## B. IN PROGRESS
 
@@ -37,12 +41,16 @@
 | # | Item | Note |
 |---|---|---|
 | P-01 | **Establish a WigunaOS release line** | `main` is upstream-identical; production runs `a5bdb34`; the builder-storage branches are unreconciled. No branch yet carries production + upstream together |
-| P-02 | **Bluepack-only AI provider for Minna + summarizer** | `bluepack` appears **nowhere** in the source tree. Requires: provider registration, credential resolution, no implicit fallback to Gemini/Claude/OpenAI, summarizer provider pin, and isolation from other workspaces/agents |
+| P-02 | **Bluepack-only AI provider for Minna + summarizer** | `bluepack` appears **nowhere** in the source tree, but Bluepack is **already connected in production** as an `openaiCompatible` integration (`11821528907977611`, preset `custom`, baseURL `https://ai.bluepack.my.id/v1`) and already answers 100 % of agent turns. The work is to **pin and enforce** it: replace the 8-entry `AIAgent.models` array with one Bluepack entry, and add a strict/pinned summarizer mode (the background summarizer job currently passes no `preferredModels` and always runs the 6-provider `Promise.any` race) |
 | P-03 | **Create the deployment fork** `Doddy70/chatbotx-docker-compose` | not created; production checkout still tracks the official upstream repo |
 | P-04 | **Move the production override + `.env` into the deployment fork** | blocked by P-03; secrets must stay untracked |
 | P-05 | **Merge upstream's 10 new commits** | mechanical, but must land on the WigunaOS branch, not `main` |
 | P-06 | **Harden the remaining website stack** | WordPress core not yet verified against upstream checksums; `tokioauto.com` still runs the `vamtam-*` plugins (legitimate code, but the family was exploited in the wild); `bengkelwiguna-frontend` is mode 777 |
 | P-07 | **Rotate the WordPress admin password on `backend.bengkelwiguna.com`** | the user's report of injected JS/redirects there could not be reproduced; password was not rotated (that site showed no compromise evidence) |
+| P-08 | **Obtain the authoritative Bluepack model catalogue** | `GET /v1/models` returns an empty list; the integration stores the placeholder `MODEL_ID` as `defaultModel`. The owner must supply the real model ids from Bluepack |
+| P-09 | **Fix the summarizer** (it has produced **0 successes / 38 failures**) | two defects: the background job never pins a provider (K-18), and Bluepack's `upstream_error` makes retries exhaust (K-17). Conversations currently get **no** summary at all (`AIConversationSource` = 0 rows) |
+| P-10 | **Decide the embedding provider for a Bluepack-only workspace** | Bluepack exposes no `/v1/embeddings` (HTTP 404) and `resolveEmbeddingModel` supports only OpenAI and Gemini. New knowledge files can only be embedded with Gemini today |
+| P-11 | **Correct the knowledge-base tool log level** | 85 *successful* retrievals are logged at ERROR level (`[knowledge-base] tool: formatted output`), which will drown real alerts — K-21 |
 
 ## D. BROKEN — verified failing
 
@@ -51,6 +59,8 @@
 | B-01 | **`/etc/init.d/fail2ban` was unusable** | `DAEMON="/usr/local/bin/fail2ban-client"` — that path did not exist; aaPanel's "restart fail2ban" could not work. **Fixed** 2026-12-15 (C-09) |
 | B-02 | **Systemd `fail2ban.service` permanently `failed`** | socket conflict with the aaPanel plugin instance. **Fixed** 2026-12-15 (C-09) |
 | B-03 | **Deploy pipeline pointed at SSH port 22** | `deploy.sh` `VPS_PORT="22"`; would break after the port move. **Fixed** 2026-12-15 (server-side copy updated to 2222) — **the local copy in `All_Bw` may still say 22** |
+| B-04 | **Conversation summarisation produces nothing** | 38 `[summarizer] Failed to generate summary` errors and **0 successes** in the last 96 h; `AIConversationSource` has 0 rows and no table stores a summary for Minna's 423 conversations. Provider-independent: it also failed for `claude` and `gemini` before Bluepack existed (K-17, K-18) |
+| B-05 | **Agent turn latency 20–115 s** | answered turns n=26: min 20.3 s, median 54.4 s, p90 102.2 s, max 114.7 s. Bluepack answers correctly but is slow and intermittently unavailable; the AI SDK retries until `maxRetriesExceeded` (K-17) |
 
 ## E. BLOCKED
 
@@ -62,7 +72,7 @@
 
 | # | Item | Why unverified |
 |---|---|---|
-| NV-01 | **Knowledge ingestion → embedding → retrieval → answer** | The handover recorded `No embedding provider configured` and a `processAIFile` job that "completed". A completed job does not prove embeddings were produced or that retrieval returns context. **No end-to-end retrieval test has been run.** |
+| NV-01 | ~~Knowledge ingestion → embedding → retrieval → answer~~ | **RESOLVED 2026-12-15 — see C-15.** A live retrieval test embedded a real customer question and cosine-searched pgvector; the top 3 hits were the correct GASPOL price document |
 | NV-02 | **Human sign-in + dashboard workflow on production** | only the public sign-in page's HTTP 200 was checked; no credentialed session was used |
 | NV-03 | **ChatbotX upstream merge health** | upstream's 10 new commits have not been merged or tested |
 | NV-04 | **WordPress core integrity vs upstream checksums** | file mtimes and pattern scans were used, not checksum comparison |
@@ -76,7 +86,9 @@
 | Local edits to `get-ai-integrations.ts` + `.pre-wiguna` file exist and must be preserved | **Do not exist.** The file is upstream-identical; the tree is clean. Nothing to preserve — but also nothing was lost that still existed on disk |
 | Builder asset rewrite issue (fixed) | **Confirmed fixed and still in place** (C-02) |
 | RustFS upgrade + Nginx CDN adjustments (done) | **Confirmed in place** (C-03, C-04) |
-| Knowledge ingestion was "already completed" | **Only the job completed**; retrieval is unverified (NV-01) |
+| Knowledge ingestion was "already completed" | **Confirmed working** — 246 successful embeddings, all 16 KB files covered, and a live retrieval test returned the correct document (C-15) |
 | Production runs `v1.28.0` / `a5bdb34` | **Confirmed** for the Builder image digest; worker/realtime/executor run `latest` tags, not pinned digests |
 | Deployment fork not yet created | **Confirmed still not created** (P-03) |
 | SSH connections "keep dropping" | **Root cause found** — a 7-day fail2ban ban after 3 aborted attempts, plus the whitelist rule being evaluated *after* the fail2ban chain (K-01…K-04) |
+| AI provider selection needs mapping before any change | **Done.** Bluepack is already connected and already answers 100 % of agent turns; the remaining work is enforcement, not registration (C-16, C-18, D-18) |
+| The summarizer "may pick a legacy provider" | **Confirmed true** — the background summarizer job passes no `preferredModels` and always runs a `Promise.any` race over the six built-in providers (K-18) |

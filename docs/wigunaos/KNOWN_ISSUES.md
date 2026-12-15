@@ -5,7 +5,6 @@
 > reasoning is not lost.
 
 ---
-
 ## K-01 — SSH sessions blocked for 7 days by fail2ban — **PROVEN ROOT CAUSE** · FIXED
 
 **Symptom.** SSH connections "keep dropping"; in the worst case the operator cannot log in
@@ -33,7 +32,6 @@ operator's ISP ranges (K-02). Reloaded; 3 bans inside the ignore range were rele
 reload (249 → then 204 as older bans expired).
 
 ---
-
 ## K-02 — Operator IP changes between sessions — **PROVEN** · MITIGATED
 
 The operator's public IP rotates across `114.12.2.0/24`, `114.12.6.0/24` and `182.8.0/24`
@@ -44,7 +42,6 @@ happened to be banned — or was never whitelisted — behaved as a random outag
 the whitelist ACCEPT rule moved ahead of the fail2ban chain (K-04).
 
 ---
-
 ## K-03 — Legitimate sessions counted as attacks (whitelist ordered after fail2ban) — **PROVEN** · FIXED
 
 **Root cause (proven).** `iptables -L INPUT --line-numbers` showed:
@@ -63,7 +60,6 @@ the whitelist is consulted, so a whitelisted, legitimate operator could still be
 `fail2ban.service`).
 
 ---
-
 ## K-04 — Brute-force traffic on SSH port 22 — **PROVEN** · FIXED
 
 The host was reachable on the default SSH port and accumulated 318 bans from scanner
@@ -78,7 +74,6 @@ traffic, which both triggered K-01 and saturated the unauthenticated-connection 
 empty, so it is not a live rule) — harmless, but a future panel edit could re-open it.
 
 ---
-
 ## K-05 — `MaxStartups` random connection drops under scanner load — **PROVEN (mechanism)** · MITIGATED
 
 **Root cause (proven mechanism, plausible trigger).** `sshd -T` reported
@@ -91,7 +86,6 @@ not the *dominant* cause on this host, but it was a real amplifier and is now re
 **Fix.** `MaxStartups 50:30:100`.
 
 ---
-
 ## K-06 — Duplicate fail2ban owners; the systemd unit could never succeed — **PROVEN** · FIXED
 
 `systemctl status fail2ban` showed `Active: failed (Result: exit-code)` since 2026-12-14,
@@ -107,7 +101,6 @@ boot owner (same command line as aaPanel's plugin, idempotent); `/etc/init.d/fai
 `DAEMON` repaired to `/www/server/panel/pyenv/bin/fail2ban-client`.
 
 ---
-
 ## K-07 — Foreign SSH key accepted on the production host — **PROVEN** · FIXED
 
 `/root/.ssh/authorized_keys` and `/home/administrator/.ssh/authorized_keys` both contained
@@ -125,7 +118,6 @@ deploy keypair was created and the local `temp_key.pem` rotated (revoked copy re
 file in another project and was deliberately left untouched. It is now inert.
 
 ---
-
 ## K-08 — Credentials stored inside the repository working tree — **PROVEN** · FIXED
 
 `.key.md` (aaPanel root password + production SSH private key) sat in the repository root,
@@ -135,7 +127,6 @@ untracked but **not** git-ignored — one `git add .` away from being committed.
 and `.key.md` / `*.key.md` added to `.gitignore`.
 
 ---
-
 ## K-09 — Compromised WordPress administrator accounts on `tokioauto.com` — **PROVEN** · FIXED
 
 Two administrator accounts existed that the site owner confirmed were **not** theirs:
@@ -159,7 +150,6 @@ a real-world WordPress campaign. Not removed, because it is a functioning plugin
 site and removal could break the front end — **recommended for review** (P-06).
 
 ---
-
 ## K-10 — Reported JS injection / redirect on `backend.bengkelwiguna.com` — **NOT REPRODUCIBLE** · OPEN
 
 **Reported symptom.** The site owner observed redirects/adverts and injected JavaScript on
@@ -188,18 +178,36 @@ or it was already remediated before this audit. **Not verified** either way — 
 confirmed without the exact URL and the client's observed redirect target (BL-01).
 
 ---
+## K-11 — Knowledge retrieval verified working end-to-end (2026-12-15) — **RESOLVED**
 
-## K-11 — Knowledge retrieval never proven end-to-end — **OPEN** · NOT VERIFIED
+The handover recorded a `No embedding provider configured` log and a `processAIFile` job
+that later "completed". A completed job does not prove embeddings were produced or
+recalled. **This has now been proven with a live retrieval test.**
 
-The handover records a `No embedding provider configured` log and a `processAIFile` job
-that later "completed". A completed ingestion job only proves the job ran; it does not
-prove an embedding was produced, stored in pgvector, or recalled at query time. No
-retrieval test has been run against production. **Highest-priority functional gap** for
-WigunaOS V2, because "Minna answers from our service documentation" is the core product
-promise.
+**Verified facts (production, 2026-12-15)**
+
+| Check | Result |
+|---|---|
+| `AIEmbedding` rows | **246**, every one with `status = success` |
+| Embedding dimension | **1536** (`gemini-embedding-001`, Gemini's `outputDimensionality`) |
+| Coverage | all **16** knowledge files have chunks (6–47 chunks per file) |
+| Ingestion window | 2026-12-13 09:40 → 15:11 UTC, all `processingRun.status = success`, `error = null` |
+| Chunking | `{"strategy":"markdown","chunkSize":1000,"overlapSize":200,"chunkerVersion":1}` |
+| **Live retrieval test** | embedded the question *"Berapa harga paket GASPOL dan apa saja isinya?"* via Gemini, then cosine-searched `AIEmbedding` in SQL → **top 3 hits all from `KB_Promo_04_Paket_GASPOL_Bengkel_Wiguna.pdf`** (cosine 0.2514 / 0.2603 / 0.2682), returning the correct GASPOL price and upgrade content |
+| Retrieval in the live agent | 25 `search_knowledge_base` tool calls in the last 24 h, `toolErrorsCount = 0`, `toolResultsCount` 1–2 |
+
+**Conclusion.** The knowledge path (upload → extract → chunk → embed → store → retrieve →
+answer) **works**. The earlier `No embedding provider configured` message refers to the
+*fallback* path only: `resolveEmbeddingModel` prefers OpenAI, finds no `IntegrationOpenai`
+row, and falls through to the Gemini integration. That is by design, not a defect.
+
+**Related constraint — embeddings cannot move to Bluepack.** `resolveEmbeddingModel`
+(`packages/ai/src/server/embedding-model.ts`) supports exactly two providers: `openai` and
+`gemini`. Bluepack exposes **no `/v1/embeddings` endpoint** (verified: HTTP 404 on
+`/v1/embeddings`, `/embeddings`). A strictly Bluepack-only workspace therefore **cannot
+embed new knowledge** unless Bluepack adds an embeddings API. See K-16.
 
 ---
-
 ## K-12 — No pinned digests for the Worker, Realtime and JS-Executor images — **OPEN**
 
 The Builder runs a pinned digest (`sha256:3d06268b193c…`), but `chatbotx-worker`,
@@ -208,7 +216,6 @@ upstream image would change production behaviour without a deliberate deployment
 changed** — pinning them requires a deliberate release decision.
 
 ---
-
 ## K-13 — `bengkelwiguna-frontend` is world-writable — **OPEN**
 
 `/www/wwwroot/bengkelwiguna-frontend` is `drwxrwxrwx` (mode 777) and owned by
@@ -218,7 +225,6 @@ reported in K-10. **Not changed** because the deploy pipeline (`rsync`, PM2) dep
 current ownership and permissions.
 
 ---
-
 ## K-14 — `systemd fail2ban` mask and the aaPanel panel UI can diverge — **OPEN, LOW**
 
 Because the stock unit is masked and `wiguna-fail2ban.service` owns the process, the
@@ -227,8 +233,168 @@ works again but is a **second** lifecycle path for the same socket. If aaPanel e
 rewrites that init script, the mask may need revisiting.
 
 ---
-
 ## K-15 — `autospa/.cache/live_key3.pem` still holds a revoked key — **OPEN, LOW**
 
 See K-07. The key is inert (removed from the server), but the local file should be cleaned
 up by its owning project.
+---
+
+## K-16 — Bluepack has no embeddings endpoint and no model catalogue — **PROVEN** · OPEN
+
+**Verified 2026-12-15 against `https://ai.bluepack.my.id/v1`:**
+
+| Check | Result |
+|---|---|
+| `GET /v1/models` | HTTP 200 but **`{"data":[],"models":[]}`** — empty catalogue |
+| `POST /v1/embeddings` | **HTTP 404** |
+| `POST /v1/chat/completions` | works (`gpt-4o-mini` returned `"OK"` in 4–6 s on 3/3 calls) |
+| Intermittent failure | one call returned `{"error":{"message":"Model provider temporarily unavailable. Please try again.","type":"upstream_error"}}` while the next calls succeeded |
+
+**Consequences**
+
+1. **Model discovery is impossible.** The available model ids must be known out of band.
+   The Bluepack integration row stores `defaultModel = "MODEL_ID"` — a **literal
+   placeholder that is not a real model**. It was never sent to the API (the agent's
+   `models` array carries an explicit `gpt-4o-mini` for this integration), but it is the
+   value the summarizer's third fallback branch would use
+   (`packages/ai/src/server/services/summarizer.ts:82` → `integration.defaultModel`).
+   That branch is currently unreachable, so it is latent rather than active.
+2. **Embeddings must stay on Gemini** (K-11).
+3. **Bluepack is intermittently unavailable**, which is the direct cause of K-17.
+
+**Required decision (owner):** obtain from Bluepack the authoritative list of model ids
+and confirm whether an embeddings endpoint will exist. Until then, `MODEL_ID` must be
+replaced with a real model id so the fallback branch cannot send an invalid model.
+
+---
+## K-17 — Bluepack upstream instability → 100 % summarizer failure and 20–115 s agent latency — **PROVEN** · OPEN
+
+**Evidence (production, last 96 h)**
+
+| Signal | Value |
+|---|---|
+| `[summarizer] Failed to generate summary` | **38 occurrences, 0 successes** (provider `claude` 23, `openaiCompatible` 6, `gemini` 4 in the sampled window) |
+| Error kinds | `AI_APICallError` (Anthropic, when Claude was still connected) and `AI_RetryError / maxRetriesExceeded` on `https://ai.bluepack.my.id/v1/chat/completions` |
+| Agent latency, answered turns (n=26) | min **20.3 s**, median **54.4 s**, p90 **102.2 s**, max **114.7 s** |
+| Direct Bluepack probe (3 calls) | 4 s, 6 s, 5 s — fast and correct |
+| Bluepack error seen in the same window | `Model provider temporarily unavailable` (`upstream_error`) |
+
+**Root cause.** Bluepack answers the agent correctly but is slow and intermittently
+unavailable. The AI SDK retries until `maxRetriesExceeded`, which is why a single
+summarizer call can take tens of seconds and then fail outright. The observed
+`upstream_error` is a provider-side condition, not a credential or configuration problem
+(the same key succeeds seconds later).
+
+**Impact.** Conversation summarisation is **not working at all** in this deployment: no
+summary is produced, `AIConversationSource` has **0 rows**, and no table stores a
+conversation summary for Minna's 423 conversations. 338 of them have
+`aiContextLastMessageId` set, so the agent context is being maintained by other means,
+but the summarised-history feature is effectively off.
+
+**Not a Bluepack-only problem.** The same summarizer code path failed for `claude` and
+`gemini` before Bluepack existed, so the summarizer has been unreliable on this workspace
+independently of the provider choice. This is a pre-existing defect in the summarizer
+path (K-18), which the provider change only exposes more clearly.
+
+---
+## K-18 — Summarizer falls back to any built-in provider, and the background job never pins one — **PROVEN (code) + CONFIRMED (runtime)** · OPEN
+
+**Code path** (`packages/ai/src/server/services/summarizer.ts`)
+
+1. `resolvePreferredProviderResult` (L168-211) walks `preferredModels` and returns the
+   first that has an `autoReply: true` integration — **if none matches it returns `null`**.
+2. `summarizeConversation` (L72-85) then evaluates
+   `preferredProviderResult ?? legacyProviderResult ?? openaiCompatibleAutoReply`.
+3. `legacyProviderResult` (L53-70) is a **`Promise.any` race over all six built-in
+   providers** (`openai`, `gemini`, `claude`, `deepseek`, `openrouter`, `muse`) — a race,
+   not an ordered scan, so the winner is whichever DB read resolves first.
+4. **The background job never pins a provider.** `apps/worker/src/ai-agent/handlers/summarize-conversation.ts:141-145`
+   calls `summarizeConversation` **without** `preferredModels` (the job payload carries
+   only `{ conversationId }`), so it always takes the legacy race.
+
+**Runtime confirmation.** Summarizer failures are logged with provider `claude` and
+`gemini` — i.e. the race did select non-pinned providers. The handover's claim that "the
+summarizer can select a legacy provider" is therefore **true**, and it is the mechanism
+behind the "no implicit fallback" requirement.
+
+**This is the single most important gap for the Bluepack-only target.** Pinning
+`AIAgent.models` to one entry is *not* sufficient on its own; the summarizer needs an
+explicit pin plus a strict mode that fails instead of silently degrading.
+
+---
+## K-19 — The fallback chain silently reorders itself by configuration, not by intent — **PROVEN (runtime)** · OPEN
+
+`AIAgent.models` for Minna is an **ordered list of 8 entries**, and the runtime tries
+them in order, skipping any whose provider has no integration or whose integration has
+`autoReply = false` (`apps/worker/src/lib/ai/reply-model.ts:41-92`).
+
+**Observed production state (2026-12-15)**
+
+| Idx | Entry | Integration state | Result |
+|---|---|---|---|
+| 0 | `gemini-3.5-flash` (gemini) | row exists, `autoReply = false` | **skipped** |
+| 1 | `gpt-5.4-mini` (openai) | no `IntegrationOpenai` row | **skipped** |
+| 2 | `claude-sonnet-4-6` (claude) | no `IntegrationClaude` row | **skipped** |
+| 3 | `deepseek-flash` (deepseek) | no row | **skipped** |
+| 4 | `openai/gpt-5.4-mini` (openrouter) | no row | **skipped** |
+| 5 | `muse-spark-1.3` (muse) | no row | **skipped** |
+| 6 | openaiCompatible `nvidia/llama-3.3-nemotron-super-49b-v1.5` | `enabled = false`, `autoReply = false` | **skipped** |
+| 7 | openaiCompatible `gpt-4o-mini` (Bluepack, integration `11821528908042617`) | `enabled = true`, `autoReply = true` | **answers** |
+
+**Conclusion — the target is already effectively in place, but only by accident.**
+Production agent replies are served **100 % by Bluepack** today: every other entry is
+skipped. But nothing *enforces* it:
+
+- flipping `autoReply` on the Gemini integration would put Gemini **first** in the chain
+  (it already answered 3 times on 2026-12-14 at `providerIndex = 0`);
+- Claude answered 50 turns on 2026-12-14 before its integration row was removed — the
+  provider set is mutable at runtime from the builder UI;
+- the summarizer ignores the chain entirely (K-18).
+
+**Recommended fix (T-01):** replace the 8-entry array with a single Bluepack entry and
+add an explicit strict/pinned setting, so the behaviour is intentional and survives
+configuration changes elsewhere.
+
+---
+## K-20 — `MODEL_ID` placeholder stored as Bluepack's default model — **PROVEN** · OPEN
+
+`IntegrationOpenaiCompatible.defaultModel` for Bluepack = **`MODEL_ID`** (a literal
+placeholder, not a model id). The agent's own `models` array supplies an explicit
+`gpt-4o-mini`, so normal replies are unaffected — but
+`packages/ai/src/server/services/summarizer.ts:82` reads `integration.defaultModel`, so
+any path that reaches the summarizer's third fallback branch would request a model named
+`MODEL_ID` and fail. Bluepack's `/v1/models` returns an empty list, so the builder cannot
+helpfully suggest valid ids either.
+
+**Fix:** set `defaultModel` to the intended real model id once the owner confirms the
+authoritative Bluepack model catalogue (see K-16).
+
+---
+## K-21 — 85 knowledge-base tool successes are logged at ERROR level — **PROVEN** · LOW
+
+The worker logs `{"level":"ERROR", "msg":"[knowledge-base] tool: formatted output "}`
+**85 times in 48 h** alongside 1 × `"[knowledge-base] tool: no results found"`. These are
+**successful** retrievals (the 25 `search_knowledge_base` calls reported
+`toolErrorsCount = 0`). The message text is a success path; only the level is wrong.
+
+**Impact:** log-based alerting and any on-call triage will show a wall of false ERROR
+entries from a **working** feature. Fix the level in the knowledge-base tool logger.
+
+---
+## K-22 — Bluepack is wired in as `openaiCompatible` with preset `custom` — **VERIFIED** · NOTE
+
+The Bluepack connection exists as `IntegrationOpenaiCompatible` (integration
+`11821528907977611`, satellite `11821528908042617`), preset `custom`, baseURL
+`https://ai.bluepack.my.id/v1`, named *"Bluepack Multi Tools"*.
+
+This is the **cheap and correct shape** for the target: no new provider enum, no new
+table, no migration. The `custom` preset is the only one that allows a free-form model id
+(`allowCustomModelId: true` in `packages/ai/src/openai-compatible/presets.ts`), which is
+exactly what an OpenAI-compatible endpoint with a non-public model catalogue needs.
+
+**Consequence for planning:** Track A (OpenAI-compatible preset) is sufficient for the
+Bluepack-only goal. Track B (first-class built-in provider) would require a new enum
+member, a new table, a migration, and updates to every `Record<AIProvider, …>` map — for
+no functional gain. **Recommendation: stay on Track A** (see `DECISION_LOG.md` D-18).
+
+---
