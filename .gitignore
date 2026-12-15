@@ -76,3 +76,7 @@ docs/plans/
 
 # TypeScript incremental build info (restored from cache in CI)
 *.tsbuildinfo
+
+# WigunaOS: local production credential file — never commit
+.key.md
+*.key.md
