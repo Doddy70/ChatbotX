@@ -1,0 +1,149 @@
+name: Publish Production Service Images
+
+# Publishes the Realtime and JavaScript-Executor images this deployment runs,
+# straight from the deployment branch — the same method that published the
+# production Builder image (2026-12-13) and the Worker image (2026-12-16):
+# build → verify the artifact → push an immutable tag to GHCR → hand back the
+# digest, which the deployment pins in `docker-compose.production.yml`.
+#
+# Why this exists: `release.yml` only publishes from `main` or a `v*` tag, and
+# the deployment was running `ghcr.io/chatbotxio/…:latest` for these two
+# services — an upstream image that can change under the deployment at any
+# time (K-12). Pinning a digest is what makes the deployment reproducible.
+#
+# The image is published ONLY after the shared quality gate (`ci.yml`, the same
+# reusable workflow `release.yml` calls) and an artifact check both pass.
+on:
+  push:
+    branches: [feat/ai-strict-pinned-provider]
+    paths:
+      - "apps/realtime/**"
+      - "apps/javascript-executor/**"
+      - "packages/**"
+      - "integrations/**"
+      - ".github/workflows/publish-production-services.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-production-services-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The same gate `release.yml` runs before it publishes anything.
+  check:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  validate-and-publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: realtime
+            image: chatbotx-realtime
+            dockerfile: ./apps/realtime/docker/Dockerfile
+            # The Realtime image runs the TypeScript sources through `tsx`
+            # (it has no build step), so the entry file has to be inside the
+            # image next to its package manifest.
+            probe: /app/apps/realtime/src/main.ts
+            probe_secondary: /app/apps/realtime/package.json
+          - label: javascript-executor
+            image: chatbotx-javascript-executor
+            dockerfile: ./apps/javascript-executor/docker/Dockerfile
+            # The executor is bundled by tsdown; its entry is what the
+            # container's entrypoint execs.
+            probe: /app/apps/javascript-executor/dist/index.mjs
+            probe_secondary: /app/apps/javascript-executor/package.json
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build isolated image for verification
+        run: |
+          set -euo pipefail
+          docker buildx build \
+            --platform linux/amd64 \
+            --file "${{ matrix.dockerfile }}" \
+            --tag chatbotx-${{ matrix.label }}:production-candidate \
+            --output type=docker,dest=/tmp/chatbotx-${{ matrix.label }}.tar \
+            .
+          docker load --input /tmp/chatbotx-${{ matrix.label }}.tar
+
+      - name: Verify the image carries what it must run
+        env:
+          PROBE: ${{ matrix.probe }}
+          PROBE_SECONDARY: ${{ matrix.probe_secondary }}
+        run: |
+          set -euo pipefail
+          cid=$(docker create chatbotx-${{ matrix.label }}:production-candidate)
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          for path in "$PROBE" "$PROBE_SECONDARY"; do
+            # `docker cp` is the existence check: it resolves the path inside
+            # the image, and copies it out, so a missing file fails the step.
+            if docker cp "$cid:$path" /tmp/probe-check >/dev/null 2>&1; then
+              echo "PASS: $path is present in the image"
+            else
+              echo "ERROR: $path is MISSING from the image"
+              exit 1
+            fi
+          done
+
+      - name: Login to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      - name: Publish immutable production image
+        id: publish
+        env:
+          OWNER: ${{ github.repository_owner }}
+          SHA: ${{ github.sha }}
+          LABEL: ${{ matrix.label }}
+          IMAGE_NAME: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          owner_lc=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+          image="ghcr.io/${owner_lc}/${IMAGE_NAME}"
+          short_sha="${SHA:0:12}"
+          version_tag="production-wiguna-${short_sha}"
+          docker tag "chatbotx-${LABEL}:production-candidate" "${image}:${version_tag}"
+          docker push "${image}:${version_tag}"
+          digest=$(docker image inspect "${image}:${version_tag}" --format '{{index .RepoDigests 0}}' | awk -F@ '{print $2}')
+          test -n "$digest"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+          echo "tag=${version_tag}" >> "$GITHUB_OUTPUT"
+          echo "digest=sha256:${digest#sha256:}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Production ${LABEL} image published"
+            echo
+            echo "- Image: ${image}:${version_tag}"
+            echo "- Digest: sha256:${digest#sha256:}"
+            echo "- Source commit: ${SHA}"
+            echo "- Quality gate: ci.yml PASS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify published image digest
+        env:
+          IMAGE: ${{ steps.publish.outputs.image }}
+          TAG: ${{ steps.publish.outputs.tag }}
+          EXPECTED_DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          docker pull "${IMAGE}:${TAG}"
+          actual=$(docker image inspect "${IMAGE}:${TAG}" --format '{{index .RepoDigests 0}}' | awk -F@ '{print $2}')
+          test "$actual" = "$EXPECTED_DIGEST"
+          echo "Published image digest verified: ${actual}"
