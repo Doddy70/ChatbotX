@@ -1,0 +1,144 @@
+name: Publish Production Worker Image
+
+# Publishes the Worker image this deployment runs, straight from a feature
+# branch — the same method that published the production Builder image
+# (`.github/workflows/publish-production-builder.yml`, run 49074083272):
+# build → verify the artifact → push an immutable tag to GHCR → hand back the
+# digest, which the deployment pins in `docker-compose.production.yml`.
+#
+# Why not `release.yml`: that workflow only publishes on `main` or a `v*` tag,
+# and merging a fix branch straight into `main` is a release decision. This
+# workflow keeps the two apart — the branch is the unit of change, the digest
+# is the unit of deployment.
+#
+# The image is published ONLY after the shared quality gate (`ci.yml`, the same
+# reusable workflow `release.yml` calls) and an artifact check both pass, so a
+# red type-check or a missing fix can never reach the registry.
+on:
+  push:
+    branches: [feat/ai-strict-pinned-provider]
+    paths:
+      - "apps/worker/**"
+      - "packages/**"
+      - "integrations/**"
+      - "apps/worker/docker/Dockerfile"
+      - ".github/workflows/publish-production-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-production-worker-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The same gate `release.yml` runs before it publishes anything. It is
+  # defined once, in ci.yml — never re-implement a bespoke runner here.
+  check:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  validate-and-publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # The Worker needs no public-URL build arguments: it reads its whole
+      # environment at runtime, and the storage base URL is a container
+      # environment variable, not a compiled one.
+      - name: Build isolated image for verification
+        run: |
+          set -euo pipefail
+          docker buildx build \
+            --platform linux/amd64 \
+            --file apps/worker/docker/Dockerfile \
+            --tag chatbotx-worker:production-candidate \
+            --output type=docker,dest=/tmp/chatbotx-worker.tar \
+            .
+          docker load --input /tmp/chatbotx-worker.tar
+
+      # The Worker bundles its sources with tsdown, so the fixes are proven by
+      # their log strings rather than by file names: the marker has to survive
+      # into `dist/` for the fix to be in the shipped artifact.
+      - name: Verify the shipped fixes are inside the image
+        run: |
+          set -euo pipefail
+          cid=$(docker create chatbotx-worker:production-candidate)
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          docker cp "$cid:/app/apps/worker/dist" dist
+          missing=0
+          check_marker() {
+            if grep -rqF "$1" dist; then
+              echo "PASS: $2 is present in the image"
+            else
+              echo "ERROR: $2 is MISSING from the image"
+              missing=1
+            fi
+          }
+          check_marker \
+            "[automated-response] reply skipped: the AI context moved past the trigger message" \
+            "the duplicate-reply supersede guard"
+          check_marker \
+            "[summarizer] strict provider mode: the pinned provider is unavailable" \
+            "the strict provider mode"
+          if [ "$missing" -ne 0 ]; then
+            echo "ERROR: the candidate image is not the expected build; it will not be published"
+            exit 1
+          fi
+
+      - name: Login to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      - name: Publish immutable production image
+        id: publish
+        env:
+          OWNER: ${{ github.repository_owner }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          owner_lc=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+          image="ghcr.io/${owner_lc}/chatbotx-worker"
+          short_sha="${SHA:0:12}"
+          version_tag="production-wiguna-${short_sha}"
+          docker tag chatbotx-worker:production-candidate "${image}:${version_tag}"
+          docker push "${image}:${version_tag}"
+          digest=$(docker image inspect "${image}:${version_tag}" --format '{{index .RepoDigests 0}}' | awk -F@ '{print $2}')
+          test -n "$digest"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+          echo "tag=${version_tag}" >> "$GITHUB_OUTPUT"
+          echo "digest=sha256:${digest#sha256:}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Production Worker image published"
+            echo
+            echo "- Image: ${image}:${version_tag}"
+            echo "- Digest: sha256:${digest#sha256:}"
+            echo "- Source commit: ${SHA}"
+            echo "- Quality gate: ci.yml PASS"
+            echo "- Artifact check: PASS (supersede guard + strict provider present in dist)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify published image digest
+        env:
+          IMAGE: ${{ steps.publish.outputs.image }}
+          TAG: ${{ steps.publish.outputs.tag }}
+          EXPECTED_DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          docker pull "${IMAGE}:${TAG}"
+          actual=$(docker image inspect "${IMAGE}:${TAG}" --format '{{index .RepoDigests 0}}' | awk -F@ '{print $2}')
+          test "$actual" = "$EXPECTED_DIGEST"
+          echo "Published image digest verified: ${actual}"
