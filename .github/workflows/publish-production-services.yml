@@ -54,14 +54,14 @@ jobs:
             # (it has no build step), so the entry file has to be inside the
             # image next to its package manifest.
             probe: /app/apps/realtime/src/main.ts
-            probe_secondary: /app/apps/realtime/package.json
+            probe_secondary: /usr/local/bin/docker-entrypoint.sh
           - label: javascript-executor
             image: chatbotx-javascript-executor
             dockerfile: ./apps/javascript-executor/docker/Dockerfile
             # The executor is bundled by tsdown; its entry is what the
             # container's entrypoint execs.
             probe: /app/apps/javascript-executor/dist/index.mjs
-            probe_secondary: /app/apps/javascript-executor/package.json
+            probe_secondary: /usr/local/bin/docker-entrypoint.sh
     steps:
       - name: Checkout
         uses: actions/checkout@v7
