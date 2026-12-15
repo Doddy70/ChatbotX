@@ -371,8 +371,22 @@ a workspace without a pin keeps the old behaviour (and logs nothing). Tests:
 `packages/ai/__tests__/summarizer-strict-provider.test.ts`,
 `apps/worker/__tests__/summarize-conversation-strict-provider.test.ts`.
 
+**Live confirmation that the race is still running in production (2026-12-15, after
+the code was committed but before it was deployed).** The deployed Worker — the
+unpinned `:latest` image (K-12) — still logs the six-provider race:
+
+| Summarizer target in the last 48 h | Occurrences |
+|---|---|
+| `https://api.anthropic.com/v1/messages` (`provider: claude`) | 23 |
+| `https://generativelanguage.googleapis.com/…/gemini-3.5-flash` (`provider: gemini`) | 12 |
+| `https://ai.bluepack.my.id/v1/chat/completions` (`provider: openaiCompatible`) | 20 |
+| `[summarizer] Failed to generate summary` | **33** |
+
+So the fix is **implemented but not in effect**: closing this gap requires deploying a
+release that contains it (P-01/P-05) and setting `AI_STRICT_PROVIDER=true`.
+
 ---
-## K-19 — The fallback chain silently reorders itself by configuration, not by intent — **PROVEN (runtime)** · OPEN
+## K-19 — The fallback chain silently reorders itself by configuration, not by intent — **PROVEN (runtime)** · **FIXED 2026-12-15 (production data change)**
 
 `AIAgent.models` for Minna is an **ordered list of 8 entries**, and the runtime tries
 them in order, skipping any whose provider has no integration or whose integration has
@@ -404,6 +418,28 @@ skipped. But nothing *enforces* it:
 **Recommended fix (T-01):** replace the 8-entry array with a single Bluepack entry and
 add an explicit strict/pinned setting, so the behaviour is intentional and survives
 configuration changes elsewhere.
+
+### Applied 2026-12-15 (production data change)
+
+`AIAgent.models` for the default agent *"Minna"* was reduced from **8 entries to 1**:
+
+```json
+[{"kind":"openaiCompatible","integrationId":"11821528908042617","model":"gpt-4o-mini"}]
+```
+
+The integration's `defaultModel` was changed from the placeholder `MODEL_ID` to
+`gpt-4o-mini` (K-20). The original array is backed up at
+`/opt/chatbotx/backups/minna-agent-models.pre-bluepack-pin.20261215-232944.json`
+— restoring it is a single `UPDATE`.
+
+**No reply path changed:** all 7 removed entries were already skipped (no integration
+row, or `autoReply = false`), and the Gemini integration is still `autoReply = false`
+(id `11823229255816396`). What changed is that the chain is now length 1 **by intent**:
+flipping `autoReply` on Gemini can no longer put Gemini in front of Bluepack, because
+Gemini is no longer in the list.
+
+The **summarizer** half of this gap is separate and still open — it ignores the chain
+entirely and runs its own race (K-18).
 
 ---
 ## K-20 — `MODEL_ID` placeholder stored as Bluepack's default model — **PROVEN** · OPEN (cosmetic, not a failure)

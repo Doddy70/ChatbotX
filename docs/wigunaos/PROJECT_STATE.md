@@ -29,6 +29,7 @@
 | C-16 | **Bluepack-only is already effective in production (but unenforced)** | Minna's 8-entry `models` array has 7 entries skipped (no integration, or `autoReply = false`); **only index 7 (Bluepack) answers** — 160 Bluepack answers vs 108 Claude + 24 Gemini before the other integrations were removed. Not enforced, though — see K-19 |
 | C-17 | **Bluepack endpoint confirmed live** | `POST /v1/chat/completions` with the stored key → correct answer in 4–6 s on 3/3 probes; the key is valid and the endpoint works |
 | C-18 | **Fallback chain and summarizer behaviour fully mapped** | `packages/ai/src/server/services/summarizer.ts:48-85,168-211`; the background job `apps/worker/src/ai-agent/handlers/summarize-conversation.ts:141-145` passes **no** `preferredModels`, so it always runs the `Promise.any` race over the six built-in providers — see K-18 |
+| C-19 | **Minna pinned to Bluepack only (production data change)** | `AIAgent.models` for the default agent *"Minna"* reduced from **8 entries to 1**: `{"kind":"openaiCompatible","integrationId":"11821528908042617","model":"gpt-4o-mini"}`. The integration's `defaultModel` changed from the placeholder `MODEL_ID` to `gpt-4o-mini`. Backup of the original array: `/opt/chatbotx/backups/minna-agent-models.pre-bluepack-pin.20261215-232944.json`. The 7 removed entries were all already skipped (no integration, or `autoReply = false`), so no reply path changed — the chain is now length 1 **by intent** instead of by accident (K-19) |
 
 ## B. IN PROGRESS
 
@@ -42,7 +43,7 @@
 | # | Item | Note |
 |---|---|---|
 | P-01 | **Establish a WigunaOS release line** | `main` is upstream-identical; production runs `a5bdb34`; the builder-storage branches are unreconciled. No branch yet carries production + upstream together |
-| P-02 | **Bluepack-only AI provider for Minna + summarizer** | **code side implemented** (strict/pinned summarizer mode, IP-02). Still open: (a) reduce the 8-entry `AIAgent.models` array to the single Bluepack entry — a **production data change**, no longer blocked (P-08 closed: pin `gpt-4o-mini`); (b) deploy the strict-mode release and set `AI_STRICT_PROVIDER=true` for the WigunaOS deployment. Runbook: `BLUEPACK-ONLY.md` |
+| P-02 | **Bluepack-only AI provider for Minna + summarizer** | **agent side done** (C-19: Minna pinned to the single Bluepack entry). **Summarizer side implemented in code** (IP-02) but **not in effect** — the deployed Worker still runs the 6-provider race (33 failures / 48 h, K-18). Remaining: deploy the release and set `AI_STRICT_PROVIDER=true`. Runbook: `BLUEPACK-ONLY.md` |
 | P-03 | **Create the deployment fork** `Doddy70/chatbotx-docker-compose` | not created; production checkout still tracks the official upstream repo |
 | P-04 | **Move the production override + `.env` into the deployment fork** | blocked by P-03; secrets must stay untracked |
 | P-05 | **Merge upstream's 10 new commits** | mechanical, but must land on the WigunaOS branch, not `main` |
