@@ -239,7 +239,7 @@ See K-07. The key is inert (removed from the server), but the local file should 
 up by its owning project.
 ---
 
-## K-16 — Bluepack has no embeddings endpoint and no model catalogue — **PROVEN** · OPEN
+## K-16 — Bluepack has no embeddings endpoint and no model catalogue — **PROVEN** · PARTIALLY CLOSED 2026-12-15
 
 **Verified 2026-12-15 against `https://ai.bluepack.my.id/v1`:**
 
@@ -248,23 +248,55 @@ up by its owning project.
 | `GET /v1/models` | HTTP 200 but **`{"data":[],"models":[]}`** — empty catalogue |
 | `POST /v1/embeddings` | **HTTP 404** |
 | `POST /v1/chat/completions` | works (`gpt-4o-mini` returned `"OK"` in 4–6 s on 3/3 calls) |
+| `GET /v1/usage` | `{"quota_mode":"token","token_limit":115000000,"token_remaining":93252463,"expires_at":"2027-01-12","percent_token":19}` |
 | Intermittent failure | one call returned `{"error":{"message":"Model provider temporarily unavailable. Please try again.","type":"upstream_error"}}` while the next calls succeeded |
 
 **Consequences**
 
-1. **Model discovery is impossible.** The available model ids must be known out of band.
-   The Bluepack integration row stores `defaultModel = "MODEL_ID"` — a **literal
-   placeholder that is not a real model**. It was never sent to the API (the agent's
-   `models` array carries an explicit `gpt-4o-mini` for this integration), but it is the
-   value the summarizer's third fallback branch would use
-   (`packages/ai/src/server/services/summarizer.ts:82` → `integration.defaultModel`).
-   That branch is currently unreachable, so it is latent rather than active.
-2. **Embeddings must stay on Gemini** (K-11).
-3. **Bluepack is intermittently unavailable**, which is the direct cause of K-17.
+1. **Embeddings must stay on Gemini** (K-11).
+2. **Bluepack is intermittently unavailable**, which is the direct cause of K-17.
 
-**Required decision (owner):** obtain from Bluepack the authoritative list of model ids
-and confirm whether an embeddings endpoint will exist. Until then, `MODEL_ID` must be
-replaced with a real model id so the fallback branch cannot send an invalid model.
+### The empty catalogue is by design (verified 2026-12-15)
+
+The official documentation (`https://ai.bluepack.my.id/docs/api/models`,
+`/docs/paket/multitools`, `/docs/base-urls`, `/docs/products`) states:
+
+- the production key is a **token-based package key** (*Token Based / MultiTools*:
+  "Unit token paket", protocol **Chat Completions**, base URL `https://ai.bluepack.my.id/v1`);
+- for that key type both package routes — `GET /v1/models` and `GET /codex/v1/models` —
+  return `{"data":[],"models":[]}`, and the docs say explicitly:
+  **"daftar kosong bukan bukti key sudah tidak aktif"** (an empty list is not proof the
+  key is dead);
+- the **catalogue that does exist** is `GET /premium/v1/models`, which lists the models
+  active in a **Premium** key's scope with their `protocols` — and the portal page
+  *Model & Harga* (`/member/premium?view=models`) is **behind a member login**. This
+  deployment uses a package key, so it is not the applicable catalogue;
+- for Chat Completions on a package key the model is taken from
+  `docs/api/chat-completions`: *"Gunakan `bluepack-test` untuk uji HTTP dengan key paket
+  yang mendukung Chat Completions. Ini alias untuk pengujian, bukan nama model
+  upstream."*
+
+**Model ids for a package key are therefore a routing instruction, not a catalogue
+lookup.** Verified live against the production key on 2026-12-15:
+
+| Requested `model` | HTTP | Response `model` | Note |
+|---|---|---|---|
+| `gpt-4o-mini` | 200 | `gpt-4o-mini` | **proven in production** (160 Bluepack answers) |
+| `claude-sonnet-4-6` | 200 | `claude-sonnet-4-6` | accepted |
+| `gpt-5.4-mini` | 200 | `gpt-5.4-mini` | accepted |
+| `bluepack-test` | 200 | `bluepack-test` | documented test alias |
+| `bogus-xyz` | **200** | `bogus-xyz` | **the field is not validated** — the gateway forwards it and echoes it back |
+| *(empty)* | 200 | **`claude-3-5-sonnet-20241022`** | the gateway substitutes its own default when the field is empty |
+
+**Consequences**
+
+- The empty `GET /v1/models` is **not a defect to fix** and not evidence of a broken
+  key — it is the documented behaviour of a package key. P-08 is therefore **not
+  blocking**: the recommended pin is `gpt-4o-mini` (already proven), and any other
+  model is a **business choice by the owner** from the portal's *Model & Harga*, not a
+  technical lookup.
+- The `MODEL_ID` placeholder (K-20) does not break requests precisely because the field
+  is not validated — but it is meaningless to an operator and should still be replaced.
 
 ---
 ## K-17 — Bluepack upstream instability → 100 % summarizer failure and 20–115 s agent latency — **PROVEN** · OPEN
@@ -374,18 +406,24 @@ add an explicit strict/pinned setting, so the behaviour is intentional and survi
 configuration changes elsewhere.
 
 ---
-## K-20 — `MODEL_ID` placeholder stored as Bluepack's default model — **PROVEN** · OPEN
+## K-20 — `MODEL_ID` placeholder stored as Bluepack's default model — **PROVEN** · OPEN (cosmetic, not a failure)
 
 `IntegrationOpenaiCompatible.defaultModel` for Bluepack = **`MODEL_ID`** (a literal
-placeholder, not a model id). The agent's own `models` array supplies an explicit
-`gpt-4o-mini`, so normal replies are unaffected — but
-`packages/ai/src/server/services/summarizer.ts:82` reads `integration.defaultModel`, so
-any path that reaches the summarizer's third fallback branch would request a model named
-`MODEL_ID` and fail. Bluepack's `/v1/models` returns an empty list, so the builder cannot
-helpfully suggest valid ids either.
+placeholder, not a model id — it is the placeholder from Bluepack's own cURL example).
+The agent's own `models` array supplies an explicit `gpt-4o-mini`, so normal replies are
+unaffected — but `packages/ai/src/server/services/summarizer.ts` reads
+`integration.defaultModel` in its third fallback branch, so a path that reached it would
+request a model named `MODEL_ID`.
 
-**Fix:** set `defaultModel` to the intended real model id once the owner confirms the
-authoritative Bluepack model catalogue (see K-16).
+**Correction (verified live 2026-12-15):** the request **would not have failed**. The
+Bluepack gateway does not validate the `model` field — a nonsense name (`bogus-xyz`)
+returns HTTP 200 with the name echoed back (see K-16). So this is a **cosmetic/
+operability** defect, not a live failure: the placeholder is meaningless to an operator
+reading the integration card, and it hides which model the workspace actually uses.
+
+**Fix:** set `defaultModel` to the model the workspace is pinned to — `gpt-4o-mini`
+unless the owner chooses another one from *Model & Harga* in the member portal. This is
+the same value that belongs in the agent's `models` array (see `BLUEPACK-ONLY.md`).
 
 ---
 ## K-21 — 85 knowledge-base tool successes are logged at ERROR level — **PROVEN (production logs)** · **CORRECTED 2026-12-15 — NOT IN THIS TREE** · OPEN (deployment)

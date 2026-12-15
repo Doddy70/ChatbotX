@@ -80,18 +80,42 @@ curl -sS -X PATCH -H "Authorization: Bearer $CBX_ACC_TOKEN" \
         "models": [
           {
             "kind": "openaiCompatible",
-            "integrationId": "11821528907977611",
-            "model": "<REAL BLUEPACK MODEL ID>"
+            "integrationId": "11821528908042617",
+            "model": "gpt-4o-mini"
           }
         ]
       }' \
   "$CBX_BASE_URL/v1/ai-agents/<AGENT ID>"
 ```
 
-> **`model` must be the real Bluepack model id.** `GET /v1/models` on the Bluepack endpoint
-> returns an empty list and the integration currently stores the literal placeholder
-> `MODEL_ID` as its `defaultModel` — so the placeholder is **not** a usable value
-> (P-08 / K-16 / K-20). The owner has to supply the authoritative catalogue first.
+> **The integration id is `11821528908042617`** — the `IntegrationOpenaiCompatible` row
+> named *"Bluepack Multi Tools"* (verified in the production database). The id
+> `11821528907977611` quoted in earlier handover notes is **not** an
+> `IntegrationOpenaiCompatible` row and must not be used here.
+
+> **About the model name.** The production key is a **token-based package key**
+> (`GET /v1/usage` → `"quota_mode": "token"`, 115 000 000 token limit, expires
+> 2027-01-12). For that key type Bluepack publishes **no catalogue**:
+> `GET /v1/models` returns `{"data":[],"models":[]}` **by design** — the docs state
+> that an empty list is *not* evidence of a dead key. The catalogue
+> (`GET /premium/v1/models`) belongs to **Premium** keys, which this deployment does
+> not use; it is visible only in the member portal (*Model & Harga*, login required).
+>
+> The model string is therefore a **routing instruction**, not a catalogue lookup.
+> Verified on 2026-12-15 against the production key: `gpt-4o-mini`,
+> `claude-sonnet-4-6`, `gpt-5.4-mini` and `bluepack-test` all return HTTP 200, and
+> even a nonsense name (`bogus-xyz`) returns HTTP 200 — **the gateway does not
+> validate the field**, it forwards it upstream and echoes it back. With an empty
+> model the gateway substitutes its own default (`claude-3-5-sonnet-20241022`).
+>
+> `gpt-4o-mini` is the value already proven in production (160 successful Bluepack
+> answers) and is the recommended pin. The owner can override it with a different
+> model from *Model & Harga* in the member portal.
+>
+> `MODEL_ID` — the value currently stored as the integration's `defaultModel` — is
+> the literal placeholder from Bluepack's own cURL example. It does not break
+> requests (the field is not validated) but it is meaningless to an operator and
+> must be replaced with the intended model.
 
 ---
 
@@ -121,6 +145,6 @@ curl -sS -X PATCH -H "Authorization: Bearer $CBX_ACC_TOKEN" \
 
 | Id | Dependency |
 |---|---|
-| P-08 | The authoritative Bluepack model catalogue (owner) — blocks step 3 |
+| P-08 | The model name to pin — **no longer blocking the code**: `gpt-4o-mini` is proven in production and the gateway does not validate the field. A different model (e.g. a stronger one from *Model & Harga*) is a business choice by the owner |
 | P-10 | Embeddings: Bluepack exposes no `/v1/embeddings` (HTTP 404), so new knowledge files still need the Gemini credential (D-17) |
 | D-20 | The AI SDK retry behaviour is unchanged: Bluepack's `upstream_error` still makes a call slow (20–115 s) and it still exhausts retries. Strict mode changes *which* provider answers, not *how long* it takes |
