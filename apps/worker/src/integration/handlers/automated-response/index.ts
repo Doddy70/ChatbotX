@@ -31,6 +31,7 @@ import type { AIJobProcessAutomatedResponse } from "@chatbotx.io/worker-config"
 import type { ModelMessage } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { sendTypingToChannel } from "../../../chat/handlers/send-message"
+import { env } from "../../../env"
 import { detectConversationAndContactInbox } from "../../../lib/db"
 import { logger } from "../../../lib/logger"
 import { TRIGGER_MESSAGE_LOOKBACK_MS } from "../shared/trigger-message"
@@ -249,6 +250,9 @@ export async function processAutomatedResponse(
       workspaceId: conversation.workspaceId,
       conversationId: conversation.id,
       preferredModels: aiAgentModels,
+      // Strict/pinned mode: the inline summarization must use the same pinned
+      // model as the background job, with no fallback to another provider.
+      strictProvider: env.AI_STRICT_PROVIDER && aiAgentModels.length > 0,
     })
     const markerMessageId =
       aiContext?.markerMessageId ??

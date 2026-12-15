@@ -318,8 +318,15 @@ export const aiContextService = {
     workspaceId: string
     conversationId: string
     preferredModels?: AIAgentProviderModels
+    /**
+     * Strict/pinned mode for the inline summarization (see
+     * `summarizeConversation`): only the pinned model may be used, with no
+     * fallback to another provider.
+     */
+    strictProvider?: boolean
   }): Promise<AIContext | null> {
-    const { workspaceId, conversationId, preferredModels } = props
+    const { workspaceId, conversationId, preferredModels, strictProvider } =
+      props
 
     return await aiContextStore
       .runExclusive(conversationId, async () => {
@@ -371,6 +378,7 @@ export const aiContextService = {
                   workspaceId,
                   messages: modelMessages,
                   preferredModels,
+                  strictProvider,
                 })
               : ""
 

@@ -35,13 +35,14 @@
 | # | Item | State |
 |---|---|---|
 | IP-01 | **Onboarding documentation** | this document set — written 2026-12-15, not yet reviewed/committed |
+| IP-02 | **Strict/pinned summarizer mode (D-19)** | **implemented in code** on branch `docs/wigunaos-onboarding` (2026-12-15): `summarizeConversation` gains `strictProvider`, the background job pins the default AI Agent's models, opt-in flag `AI_STRICT_PROVIDER` (default off). Tests written. **Not deployed, not validated in production** — see K-18 |
 
 ## C. PENDING — not started
 
 | # | Item | Note |
 |---|---|---|
 | P-01 | **Establish a WigunaOS release line** | `main` is upstream-identical; production runs `a5bdb34`; the builder-storage branches are unreconciled. No branch yet carries production + upstream together |
-| P-02 | **Bluepack-only AI provider for Minna + summarizer** | `bluepack` appears **nowhere** in the source tree, but Bluepack is **already connected in production** as an `openaiCompatible` integration (`11821528907977611`, preset `custom`, baseURL `https://ai.bluepack.my.id/v1`) and already answers 100 % of agent turns. The work is to **pin and enforce** it: replace the 8-entry `AIAgent.models` array with one Bluepack entry, and add a strict/pinned summarizer mode (the background summarizer job currently passes no `preferredModels` and always runs the 6-provider `Promise.any` race) |
+| P-02 | **Bluepack-only AI provider for Minna + summarizer** | **code side implemented** (strict/pinned summarizer mode, IP-02). Still open: (a) reduce the 8-entry `AIAgent.models` array to the single Bluepack entry — a **production data change**, blocked on P-08 (the real model id); (b) deploy the strict-mode release and set `AI_STRICT_PROVIDER=true` for the WigunaOS deployment |
 | P-03 | **Create the deployment fork** `Doddy70/chatbotx-docker-compose` | not created; production checkout still tracks the official upstream repo |
 | P-04 | **Move the production override + `.env` into the deployment fork** | blocked by P-03; secrets must stay untracked |
 | P-05 | **Merge upstream's 10 new commits** | mechanical, but must land on the WigunaOS branch, not `main` |
@@ -50,7 +51,7 @@
 | P-08 | **Obtain the authoritative Bluepack model catalogue** | `GET /v1/models` returns an empty list; the integration stores the placeholder `MODEL_ID` as `defaultModel`. The owner must supply the real model ids from Bluepack |
 | P-09 | **Fix the summarizer** (it has produced **0 successes / 38 failures**) | two defects: the background job never pins a provider (K-18), and Bluepack's `upstream_error` makes retries exhaust (K-17). Conversations currently get **no** summary at all (`AIConversationSource` = 0 rows) |
 | P-10 | **Decide the embedding provider for a Bluepack-only workspace** | Bluepack exposes no `/v1/embeddings` (HTTP 404) and `resolveEmbeddingModel` supports only OpenAI and Gemini. New knowledge files can only be embedded with Gemini today |
-| P-11 | **Correct the knowledge-base tool log level** | 85 *successful* retrievals are logged at ERROR level (`[knowledge-base] tool: formatted output`), which will drown real alerts — K-21 |
+| P-11 | ~~Correct the knowledge-base tool log level~~ | **No source change needed** (2026-12-15): the tree has always logged the successful retrieval at INFO (`packages/ai/src/server/tools/files.ts:79`). The 85 ERROR entries in production come from an unpinned `:latest` Worker image — close it by pinning + redeploying (K-12, D-14), not by editing the source |
 
 ## D. BROKEN — verified failing
 

@@ -297,7 +297,7 @@ independently of the provider choice. This is a pre-existing defect in the summa
 path (K-18), which the provider change only exposes more clearly.
 
 ---
-## K-18 — Summarizer falls back to any built-in provider, and the background job never pins one — **PROVEN (code) + CONFIRMED (runtime)** · OPEN
+## K-18 — Summarizer falls back to any built-in provider, and the background job never pins one — **PROVEN (code) + CONFIRMED (runtime)** · **FIXED IN CODE 2026-12-15 — NOT YET DEPLOYED**
 
 **Code path** (`packages/ai/src/server/services/summarizer.ts`)
 
@@ -320,6 +320,24 @@ behind the "no implicit fallback" requirement.
 **This is the single most important gap for the Bluepack-only target.** Pinning
 `AIAgent.models` to one entry is *not* sufficient on its own; the summarizer needs an
 explicit pin plus a strict mode that fails instead of silently degrading.
+
+### Resolution in code (2026-12-15, branch `docs/wigunaos-onboarding`)
+
+Implemented, **not deployed** — production still runs the old summarizer until a release
+carries this change (see P-01/P-05).
+
+| Change | File |
+|---|---|
+| `summarizeConversation` accepts `strictProvider`; in strict mode it uses **only** the pinned model, skips the six-provider `Promise.any` race *and* the OpenAI-compatible auto-reply fallback, and logs an error when the pinned provider is unavailable (the previous summary is kept) | `packages/ai/src/server/services/summarizer.ts` |
+| `aiContextService.getOrInitContext` forwards `strictProvider` to the inline summarization | `packages/ai/src/server/services/ai-context-service.ts` |
+| The background job resolves the **default AI Agent's pinned models** itself and passes them as `preferredModels` | `apps/worker/src/ai-agent/lib/pinned-models.ts`, `apps/worker/src/ai-agent/handlers/summarize-conversation.ts` |
+| The two inline paths (automated response, generate-text-agent step) pass the same pin and the same flag | `apps/worker/src/integration/handlers/automated-response/index.ts`, `apps/worker/src/integration/handlers/generate-text-agent/index.ts` |
+| Opt-in switch, **default off** ⇒ every existing workspace keeps the historical chain | `AI_STRICT_PROVIDER` in `apps/worker/src/env.ts` |
+
+Strict mode applies only to a workspace whose default AI Agent pins at least one model;
+a workspace without a pin keeps the old behaviour (and logs nothing). Tests:
+`packages/ai/__tests__/summarizer-strict-provider.test.ts`,
+`apps/worker/__tests__/summarize-conversation-strict-provider.test.ts`.
 
 ---
 ## K-19 — The fallback chain silently reorders itself by configuration, not by intent — **PROVEN (runtime)** · OPEN
@@ -370,7 +388,7 @@ helpfully suggest valid ids either.
 authoritative Bluepack model catalogue (see K-16).
 
 ---
-## K-21 — 85 knowledge-base tool successes are logged at ERROR level — **PROVEN** · LOW
+## K-21 — 85 knowledge-base tool successes are logged at ERROR level — **PROVEN (production logs)** · **CORRECTED 2026-12-15 — NOT IN THIS TREE** · OPEN (deployment)
 
 The worker logs `{"level":"ERROR", "msg":"[knowledge-base] tool: formatted output "}`
 **85 times in 48 h** alongside 1 × `"[knowledge-base] tool: no results found"`. These are
@@ -379,6 +397,24 @@ The worker logs `{"level":"ERROR", "msg":"[knowledge-base] tool: formatted outpu
 
 **Impact:** log-based alerting and any on-call triage will show a wall of false ERROR
 entries from a **working** feature. Fix the level in the knowledge-base tool logger.
+
+### Correction (2026-12-15, verified in the repository)
+
+**This tree does not have the defect.** `packages/ai/src/server/tools/files.ts:79` logs the
+successful retrieval with `logger.info(...)` — and it always has: the string
+`"[knowledge-base] tool: formatted output sent to AI"` was introduced in `65488ec76` at
+INFO level, and the file was not changed afterwards. The only `logger.error` in that file
+is the `catch` block around the tool setup (a real failure).
+
+**Therefore the ERROR entries come from a deployed image built from a *different* tree** —
+consistent with K-12: the Worker runs the unpinned `:latest` tag, so it can drift from the
+reviewed source. The fix is **not** a source change; it is pinning and redeploying the
+Worker image (D-14 / P-01), then confirming the log level in the new build.
+
+**Consequence for D-21/P-11:** the planned one-line log-level change is **not needed** in
+this repository — there is nothing to change. The production symptom is a deployment-drift
+problem, which makes K-12 (unpinned Worker/Realtime/JS-Executor images) the actual root
+cause to close.
 
 ---
 ## K-22 — Bluepack is wired in as `openaiCompatible` with preset `custom` — **VERIFIED** · NOTE

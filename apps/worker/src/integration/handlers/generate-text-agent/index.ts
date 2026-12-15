@@ -10,6 +10,7 @@ import {
 import type { AIGenerateTextAgentSchema } from "@chatbotx.io/flow-config"
 import { resolveContactVariablesDeep } from "@chatbotx.io/variables"
 import { normalizeError } from "universal-error-normalizer"
+import { env } from "../../../env"
 import { logger } from "../../../lib/logger"
 import { saveResultToCustomField } from "../../utils/contact"
 import type { ExecuteStepProps } from "../flow"
@@ -56,6 +57,9 @@ export async function handleAIGenerateTextAgent({
       workspaceId: conversation.workspaceId,
       conversationId: conversation.id,
       preferredModels: aiAgentModels,
+      // Strict/pinned mode: the inline summarization must use the same pinned
+      // model as the background job, with no fallback to another provider.
+      strictProvider: env.AI_STRICT_PROVIDER && aiAgentModels.length > 0,
     })
 
     // The message is authored with the variable picker; resolve `{{var}}`
