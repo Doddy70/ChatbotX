@@ -562,3 +562,82 @@ so a silenced job does not send a canned line either.
 Worker image (K-12).
 
 ---
+
+## K-24 — Image upload URLs carry the `public/` prefix twice — **PROVEN (live curl against production)**
+
+**Symptom.** Images uploaded or referenced by the platform resolve to a URL that
+404s, and outbound media (WhatsApp images) fails with
+`Unable to verify outbound media URL` (`downloadFailed`, HTTP 404).
+
+**Root cause (proven, not a hypothesis).** `NEXT_PUBLIC_STORAGE_URL` in
+production is
+
+```
+https://cdn.api.bengkelwiguna.com/chatbotx/public/
+```
+
+but every stored object key **already** starts with `public/` — e.g.
+`public/space/<workspaceId>/media-library/<id>` and
+`public/instagram/<workspaceId>/<integrationId>/<date>/<id>.jpg`.
+`getPublicFileUrl` (`packages/utils/src/storage.ts`) joins the key onto the
+base, so the base's `public/` is duplicated → `/chatbotx/public/public/...`.
+
+The base that the code expects is the **bucket root** (`…/chatbotx/`), not
+`…/chatbotx/public/`. The code says so explicitly: *"e.g. the bucket in
+`https://cdn.example.com/chatbotx/`"*. The presigned URLs
+(`packages/filesystem/src/lib/uploader.ts`) and the `/storage/:path*` rewrite
+(`apps/builder/next.config.ts`) both build `S3_ENDPOINT + "/" + S3_BUCKET + key`
+— the bucket root.
+
+**Live evidence (2026-12-16).** Key
+`public/space/11820687832524386/media-library/DSVrUM0tcug3JkbZ6kYZ1797246913561`:
+
+| URL | Result |
+|---|---|
+| `https://cdn…/chatbotx/public/` + key (what the app builds) | **404** |
+| `https://cdn…/chatbotx/` + key | **200** |
+| `http://127.0.0.1:9000/chatbotx/` + key (direct to RustFS) | **200** |
+| `https://api…/assets/` + key (Builder rewrite) | **404** |
+| `https://api…/assets/` + key without the `public/` prefix | **200** |
+
+The object itself is present and the storage service is healthy — only the URL
+the application builds is wrong.
+
+**Consequence.** `packages/business/src/outbound-media/service.ts` re-hosts a
+media URL with `getPublicFileUrl(path, storageUrl)`; the duplicated prefix makes
+the re-host fetch 404, so a WhatsApp image never goes out. Production worker log
+(48 h) shows this repeatedly:
+`UploadValidationError: Failed to download file: 404 … "Unable to verify
+outbound media URL"`.
+
+**Fix (one env value, no code change).**
+
+```
+# production .env
+NEXT_PUBLIC_STORAGE_URL=https://cdn.api.bengkelwiguna.com/chatbotx/
+```
+
+Note that this value is **baked into the Builder image at build time**
+(`next.config.ts` reads it for the `/assets/` rewrite), so the Builder image
+must be rebuilt — changing the container env alone fixes the runtime
+`getPublicFileUrl` paths but not the rewrite.
+
+**Related findings.**
+
+- `NEXT_PUBLIC_ASSET_URL` is set in production but **read by no code** (verified
+  by grep across `apps/`, `packages/`, `integrations/`) — dead config that
+  invites exactly this confusion. The official docs use it for the
+  `/assets/` rewrite base, which expects a key **without** the `public/`
+  prefix.
+- The official R2 guide (`chatbotx.io/docs/configuration/r2`) documents
+  `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_ACCESS_KEY` /
+  `CLOUDFLARE_SECRET_ACCESS_KEY` / `CLOUDFLARE_BUCKETNAME` /
+  `CLOUDFLARE_REGION`, but **no code reads those names** — the code reads
+  `S3_ENDPOINT` / `S3_BUCKET` / `S3_REGION` / `S3_ACCESS_KEY_ID` /
+  `S3_SECRET_ACCESS_KEY`. R2 is S3-compatible, so it is configured through the
+  `S3_*` names; that mapping is undocumented and should be added.
+- `docs/R2 Kredensial.md` held live R2 keys and was **not** git-ignored; it is
+  ignored now (`c1a39beda`). The keys themselves should still be rotated.
+
+**Status: diagnosed, not fixed.** Detail and the R2 migration plan:
+`HANDOFF-SESSION-3.md` §4.
