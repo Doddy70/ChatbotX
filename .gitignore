@@ -80,3 +80,6 @@ docs/plans/
 # WigunaOS: local production credential file — never commit
 .key.md
 *.key.md
+
+# Cloudflare R2 credentials — never commit
+docs/R2 Kredensial.md
