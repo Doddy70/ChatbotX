@@ -18,7 +18,8 @@
 | The inline summarization dropped into the same race when the pinned model had no usable integration | Pinning the agent alone could not guarantee "no fallback" |
 
 The fix therefore has two halves: **pin** the agent (a data change) and **enforce** the pin
-in the summarizer (a code change, implemented on `docs/wigunaos-onboarding`).
+in the summarizer (a code change, committed as `a155fe094` on the branch
+`feat/ai-strict-pinned-provider`).
 
 ---
 

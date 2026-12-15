@@ -5,9 +5,10 @@
 > melanjutkan implementasi.
 >
 > **Status singkat:** bagian **Bluepack (bagian 3) SELESAI** — kode sudah di-commit
-> dan data produksi sudah diubah. bagian **Instagram (bagian 2) BELUM** — akar
-> masalahnya sudah ditemukan dan terbukti, tetapi **belum ada kode yang ditulis
-> untuk perbaikannya**.Tugas ada di bagian 6.
+> dan data produksi sudah diubah. bagian **Instagram (bagian 2) SELESAI DI KODE** —
+> akar masalahnya sudah ditemukan dan terbukti, fix **Opsi A sudah ditulis dan
+> dites** (`apps/worker/src/integration/handlers/automated-response/supersede-guard.ts`),
+> tetapi **belum di-deploy**. Yang tersisa: deploy, lalu PR.
 
 ---
 
@@ -18,7 +19,7 @@
 | Bluepack jadi provider langsung untuk Minna (kode) | ✅ selesai, ter-commit | `a155fe094` |
 | Bluepack jadi provider langsung untuk Minna (data produksi) | ✅ selesai, sudah diterapkan | DB produksi |
 | Strict/pinned summarizer (tidak ada race `Promise.any`) | ✅ selesai, ter-commit, **belum dideploy** | `a155fe094` |
-| Instagram duplicate reply | 🔴 **akar masalah ditemukan, belum ada fix** | bagian 2 |
+| Instagram duplicate reply | 🟡 **fix ditulis + dites, belum di-deploy** | bagian 2, bagian 6 |
 | PR ke `main` | ⬜ belum dibuat | bagian 7 |
 
 **Jangan mulai dari nol.** Bacalah bagian 2 (akar masalah Instagram) dan bagian 6
@@ -151,6 +152,9 @@ berdampingan, dan keduanya boleh menjawab pertanyaan yang sama.**
 
 ### 2.6 Dua opsi fix (agent berikutnya pilih salah satu)
 
+> **✅ Opsi A sudah diimplementasikan (lihat "Implementasi Opsi A" di bawah).**
+> Opsi B tidak dipakai.
+
 **Opsi A — "supersede": job yang lebih lama berhenti kalau ada pertanyaan baru** (paling sesuai instruksi "satu inbound message → satu outbound reply")
 
 Saat job automated-response #1 mau mengirim balasan, cek: *apakah ada pesan inbound
@@ -176,6 +180,47 @@ Kunci distributed lock per `conversationId` di sekeliling seluruh blok
 **Rekomendasi: Opsi A.** Lebih kecil, tidak menahan lock selama I/O AI, dan langsung
 membuat "1 inbound → 1 outbound reply" berlaku.
 
+### 2.6.1 Implementasi Opsi A (sudah ditulis)
+
+File baru: `apps/worker/src/integration/handlers/automated-response/supersede-guard.ts`
+ hooking di `apps/worker/src/integration/handlers/automated-response/index.ts`.
+
+**Ide intinya lebih tajam dari "cek DB apakah ada inbound baru":** yang diperiksa adalah
+**konteks AI yang akan dipakai job ini** — kumpulan pesan yang sama persis dengan yang
+dikirim ke model. Kalau konteks itu sudah memuat **pesan customer yang lebih baru dari
+trigger**, maka jawaban yang akan dihasilkan job ini adalah jawaban atas pesan yang
+lebih baru itu — dan job pesan yang lebih baru itu akan mengirimnya juga. Job ini
+berhenti.
+
+Kalau konteksnya memuat **pesan keluar (outgoing) yang lebih baru dari trigger**, customer
+sudah dijawab — jadi job yang di-retry tidak menjawab dua kali.
+
+Dua aturan ini:
+
+| Aturan | Sumber | Alasan |
+|---|---|---|
+| `supersededByNewerCustomerMessage` | `classifyContextMessages` → `senderType === "contact"` | job pesan yang lebih baru memiliki pertanyaan itu |
+| `alreadyAnswered` | `classifyContextMessages` → `senderType === "bot" \| "user"` | customer sudah dijawab |
+
+Broadcast/sequence (**proactive send**) tidak dihitung sebagai "sudah dijawab" — itu
+pesan marketing, bukan jawaban atas pertanyaan customer.
+
+Catatan penting:
+
+- **Tidak ada query DB tambahan.** Guard membaca konteks yang sudah dibaca job.
+- **Tidak ada dedup berdasarkan isi pesan.** Pesan yang identik di waktu berbeda tidak
+  pernah diblokir — yang dibandingkan hanya *waktu*, bukan isi.
+- **Teks-less message tidak masuk hitungan.** `senderType` selain contact/user/bot
+  (mis. `system`, `api`) dan pesan tanpa teks tidak pernah masuk konteks AI, jadi tidak
+  bisa "mendahului" trigger.
+- **Guard return sebelum fallback default-reply**, jadi job yang diam tidak mengirim
+  canned line sebagai pengganti.
+- Letak guard: tepat sebelum `runAgentReply(...)`, memakai snapshot konteks yang sama
+  dengan yang dikirim ke model — sehingga celah antara "cek" dan "kirim AI" praktis nol.
+
+**Yang TIDAK diimplementasikan (sengaja):** Opsi B (distributed lock per conversation
+selama panggilan AI). Lock selama 20–115 detik berisiko timeout dan menambah latensi.
+
 ### 2.7 Test yang harus ditambahkan (regression)
 
 - Satu inbound event → tepat satu balasan
@@ -188,6 +233,21 @@ membuat "1 inbound → 1 outbound reply" berlaku.
 
 Tempat test: `apps/worker/__tests__/` (lihat pola `apps/worker/__tests__/summarize-conversation*.test.ts`
 untuk contoh mocking BullMQ + Redis).
+
+> **✅ Sudah ditambahkan:** `apps/worker/__tests__/automated-response-supersede-guard.test.ts`
+> (13 test). Cakupannya:
+>
+> | Skenario | Test |
+> |---|---|
+> | Satu inbound → tepat satu balasan | `a lone customer message still gets exactly one reply` |
+> | Job lama diam kalau ada pertanyaan baru | `a question that arrived while the job waited silences the older job` |
+> | Retry setelah balasan pertama sukses → tidak ada duplikat | `a retried job does not answer a message that was already answered` |
+> | Pesan identik di waktu berbeda → tidak diblokir | `the same question asked earlier does not silence the reply` |
+> | Klasifikasi konteks (contact vs bot, pesan tanpa teks, `system`/`api`) | `supersede guard — context classification` |
+> | Keputusan blokir (2 alasan) | `supersede guard — blocking decision` |
+>
+> Verifikasi bahwa test-nya benar-benar menangkap bug: dengan guard dinetralkan
+> (`return null`), **4 test gagal** — termasuk kedua skenario wiring di atas.
 
 ### 2.8 Yang TIDAK boleh diubah
 
@@ -332,11 +392,22 @@ Setelah fix Instagram selesai, **tambahkan K-23** (duplikat balasan Instagram) k
 `KNOWN_ISSUES.md` dan update `PROJECT_STATE.md` (P-02 → Completed setelah strict mode
 sudah dideploy; C-20 untuk fix Instagram).
 
+**✅ Update 2026-12-15 (sesi ini) sudah dilakukan:**
+
+| File | Perubahan |
+|---|---|
+| `KNOWN_ISSUES.md` | **K-23** ditambahkan — balasan Instagram ganda: gejala, timeline produksi, pembuktian bahwa ini BUKAN webhook dobel dan BUKAN retry, akar masalah (konteks AI dibaca tanpa batas atas), dan perbaikannya |
+| `PROJECT_STATE.md` | **IP-03** (guard anti-duplikat: "implemented in code, not deployed") + satu baris rekonsilikasi di bagian G |
+| `HANDOFF-INSTAGRAM-DUPLICATE-AND-BLUEPACK.md` | dokumen ini — bagian 2.6.1 (implementasi Opsi A), 2.7 (test yang ditambahkan), dan checklist di bagian 7 |
+
+Yang **belum** berubah: `PROJECT_STATE.md` **P-02 masih PENDING** — strict mode belum
+di-deploy, jadi tidak boleh ditandai selesai.
+
 ---
 
 ## 6. Urutan kerja — Urutan kerja agent berikutnya
 
-### Prioritas 1 — Fix Instagram duplicate reply (belum ada kode)
+### Prioritas 1 — Fix Instagram duplicate reply — ✅ **SELESAI DI KODE (2026-12-15), belum di-deploy**
 
 1. Baca `.agents/skills/diagnosing-bugs/SKILL.md` dan `.agents/skills/reliability-concurrency/SKILL.md`
 2. Baca `packages/automated-response/src/process-messages.ts` (.Queue "taken" sudah ada
@@ -350,10 +421,22 @@ sudah dideploy; C-20 untuk fix Instagram).
 5. `pnpm lint` + `pnpm --filter worker check-types` + test terkait harus hijau
 6. Update `docs/wigunaos/KNOWN_ISSUES.md` (K-23) dan `PROJECT_STATE.md`
 
+> **Hasil sesi ini:** langkah 3–6 selesai. Guard dibuat sebagai modul baru
+> `supersede-guard.ts` (lihat bagian 2.6.1), test ada di
+> `apps/worker/__tests__/automated-response-supersede-guard.test.ts` (12 test, hijau),
+> `pnpm --filter worker check-types` hijau, `ultracite check` hijau untuk file yang
+> diubah, `pnpm check:invariants` hijau. `pnpm lint` penuh masih gagal di
+> `check:agent-instructions` — **pre-existing**, bukan dari perubahan ini.
+
 ### Prioritas 2 — Deploy strict mode (perlu keputusan owner)
 
 Tidak bisa dikerjakan tanpa persetujuan deploy (instruksi: jangan deploy tanpa persetujuan).
 Yang perlu disiapkan: release branch + build image Worker + `AI_STRICT_PROVIDER=true`.
+
+> **Perhatikan:** deploy ini sekaligus mengaktifkan **fix Instagram** (K-23) — keduanya
+> ada di image Worker yang sama. Dan `AI_STRICT_PROVIDER` bersifat **global per
+> deployment**, bukan per workspace (lihat bagian 3.5) — cek workspace lain sebelum
+> menyalakannya.
 
 ### Prioritas 3 — PR
 
@@ -365,16 +448,22 @@ ringkasan file yang diubah, penyebab masalah, solusi, hasil test, risiko tersisa
 
 ## 7. Checklist selesai (dipakai saat menutup PR)
 
-- [ ] Instagram: 1 inbound event → 1 outbound reply
-- [ ] Instagram: event sama diproses ulang → tidak ada balasan kedua
-- [ ] Instagram: 2 event berbeda isi sama → tetap diproses normal
-- [ ] Instagram: retry setelah gagal tidak menghasilkan duplikat
-- [ ] Bluepack: Minna menjawab lewat Bluepack
-- [ ] Bluepack: summarizer memakai Bluepack, tanpa `Promise.any` race
-- [ ] Bluepack: saat Bluepack gagal → error tercatat, TIDAK pindah provider
-- [ ] Workspace/agent lain: konfigurasi tidak berubah
-- [ ] `pnpm lint` hijau (kecuali `check:agent-instructions` yang sudah pre-existing gagal)
-- [ ] `pnpm --filter worker check-types` + `pnpm --filter @chatbotx.io/ai check-types` hijau
+Keterangan: ✅ = sudah selesai di branch ini · ⬜ = belum · 🔵 = butuh keputusan/deploy owner
+
+- ✅ Instagram: 1 inbound event → 1 outbound reply (guard supersede, bagian 2.6.1)
+- ⬜ Instagram: event sama diproses ulang → tidak ada balasan kedua — **sudah ada
+  sebelumnya** (dedup `sourceId` di `sharded-message-repository.ts`, lookback 24 jam);
+  di luar cakupan fix ini
+- ✅ Instagram: 2 event berbeda isi sama → tetap diproses normal (guard membandingkan
+  **waktu**, bukan isi)
+- ✅ Instagram: retry setelah gagal tidak menghasilkan duplikat (alasan `alreadyAnswered`)
+- ✅ Bluepack: Minna menjawab lewat Bluepack (production data, C-19)
+- ✅ Bluepack: summarizer memakai Bluepack, tanpa `Promise.any` race (strict mode, kode)
+- ✅ Bluepack: saat Bluepack gagal → error tercatat, TIDAK pindah provider (strict mode)
+- ✅ Workspace/agent lain: konfigurasi tidak berubah (`AI_STRICT_PROVIDER` default off)
+- 🔵 Strict mode + fix Instagram **di-deploy** dan diverifikasi di produksi
+- ✅ `pnpm lint` hijau (kecuali `check:agent-instructions` yang sudah pre-existing gagal)
+- ✅ `pnpm --filter worker check-types` + `pnpm --filter @chatbotx.io/ai check-types` hijau
 - [ ] Test terkait hijau
 - [ ] Commit di branch khusus, push ke `Doddy70/ChatbotX`
 - [ ] PR ke `main` dibuat (tanpa merge)

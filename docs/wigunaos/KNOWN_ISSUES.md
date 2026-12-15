@@ -508,3 +508,57 @@ member, a new table, a migration, and updates to every `Record<AIProvider, …>`
 no functional gain. **Recommendation: stay on Track A** (see `DECISION_LOG.md` D-18).
 
 ---
+## K-23 — One Instagram question was answered twice — **PROVEN (production data)** · **FIXED IN CODE 2026-12-15 — NOT YET DEPLOYED**
+
+**Symptom.** On 2026-12-15 a customer asked one question on Instagram and the bot answered
+it twice (conversation `11825173874565394`, contact inbox `11825173874434135`).
+
+**Timeline (production `Message` rows).**
+
+```
+14:28:55.157  contact  "Min"                                     ← inbound #1
+14:28:55.318  user     "Halo, terima kasih sudah menghubungi..."  (default reply)
+14:29:14.856  contact  "Klo cek pake shaking machine brp biayanya?" ← inbound #2
+14:30:52.706  bot      "Biaya cek kaki-kaki dengan Kyoto..."       ← BALASAN #1
+14:31:16.669  bot      "Biaya cek kaki-kaki pakai Kyoto..."        ← BALASAN #2 (duplikat)
+```
+
+**Root cause (proven, not a hypothesis).** Three explanations were checked against the
+production data, and two were ruled out:
+
+1. *A duplicated Instagram webhook* — ruled out: `GROUP BY contactInboxId, sourceId HAVING
+   count(*) > 1` over the last 5 days returns **0 rows**, and the two replies were
+   triggered by **two different** message ids.
+2. *A retried job* — ruled out: the worker log between 14:30:50 and 14:31:40 holds no error
+   and no retry.
+3. *The actual cause*: **the AI context is read from the database while the job runs, with
+   no upper bound** (`findAIContextMessages` takes only a marker and a lower time bound).
+   The job of inbound #1 started at 14:30:00 — *after* inbound #2 was already stored — so
+   its context contained inbound #2 and the model answered **inbound #2**. The job of
+   inbound #2 then ran and answered the same question again.
+
+**Consequence.** Provider latency is what widens the window: a fast provider usually
+answers before the next customer message arrives. Bluepack at 20–115 s (K-17) makes the
+overlap the normal case, so this is a Bluepack-triggered incident over a generic defect —
+the layer that has to hold the invariant is the shared automated-response path, not the
+Instagram integration.
+
+**Fix (this tree).** A supersede guard in the shared automated-response path
+(`apps/worker/src/integration/handlers/automated-response/`): before the AI reply is sent,
+the job compares the AI context it is about to use with the message that triggered it.
+
+- The context holds a **customer** message newer than the trigger → the answer this job
+  would produce is the answer to that newer message, and the newer job sends it too → the
+  job stops. One inbound message, one reply.
+- The context holds an **outgoing** message newer than the trigger → the customer was
+  already answered → a retried job does not answer a second time.
+
+The guard reads the same context the model reads, so it needs no extra query, and it is
+content-agnostic: two different messages with identical text are both answered, and the
+same question asked later is answered again. It returns before the default-reply fallback,
+so a silenced job does not send a canned line either.
+
+**Not yet deployed.** The fix is in the tree; production still runs the unpinned `:latest`
+Worker image (K-12).
+
+---

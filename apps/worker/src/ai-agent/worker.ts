@@ -49,10 +49,11 @@ function runInboundAIJob<T>(
 
 async function processAutomatedResponseWithWebhookContext(
   data: AIJobProcessAutomatedResponse["data"],
+  attemptsMade = 0,
 ): Promise<void> {
   await runWithWebhookExecutionContext({ source: "webhook" }, () =>
     runInboundAIJob(AIJobAction.processAutomatedResponse, () =>
-      processAutomatedResponse(data),
+      processAutomatedResponse(data, { attemptsMade }),
     ),
   )
 }
@@ -118,7 +119,10 @@ function startAIAgentWorker() {
               await processConversationSourceEmbedding(jobData.data)
               return
             case AIJobAction.processAutomatedResponse:
-              await processAutomatedResponseWithWebhookContext(jobData.data)
+              await processAutomatedResponseWithWebhookContext(
+                jobData.data,
+                job.attemptsMade,
+              )
               return
             case AIJobAction.processHandoffReentry:
               await processHandoffReentryWithWebhookContext(jobData.data)

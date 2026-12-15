@@ -37,6 +37,7 @@
 |---|---|---|
 | IP-01 | **Onboarding documentation** | this document set — written 2026-12-15, not yet reviewed/committed |
 | IP-02 | **Strict/pinned summarizer mode (D-19)** | **implemented in code** on branch `docs/wigunaos-onboarding` (2026-12-15): `summarizeConversation` gains `strictProvider`, the background job pins the default AI Agent's models, opt-in flag `AI_STRICT_PROVIDER` (default off). Tests written. **Not deployed, not validated in production** — see K-18 |
+| IP-03 | **Duplicate-reply guard for the automated response (K-23)** | **implemented in code** on branch `feat/ai-strict-pinned-provider` (2026-12-15): before the AI reply is sent, the job compares the AI context it is about to use with the message that triggered it — a newer customer message in the context means a newer job owns that question, an outgoing message means the customer was already answered. Regression tests in `apps/worker/__tests__/automated-response-supersede-guard.test.ts`. **Not deployed, not validated in production** |
 
 ## C. PENDING — not started
 
@@ -94,3 +95,4 @@
 | SSH connections "keep dropping" | **Root cause found** — a 7-day fail2ban ban after 3 aborted attempts, plus the whitelist rule being evaluated *after* the fail2ban chain (K-01…K-04) |
 | AI provider selection needs mapping before any change | **Done.** Bluepack is already connected and already answers 100 % of agent turns; the remaining work is enforcement, not registration (C-16, C-18, D-18) |
 | The summarizer "may pick a legacy provider" | **Confirmed true** — the background summarizer job passes no `preferredModels` and always runs a `Promise.any` race over the six built-in providers (K-18) |
+| An Instagram question was answered twice | **Root cause found and fixed in code** (K-23): the AI context is read from the database while the job runs, with no upper bound, so a slow provider made an older job answer a *newer* question — the newer job then answered it again. The supersede guard stops the older job (IP-03). **Not deployed** |
