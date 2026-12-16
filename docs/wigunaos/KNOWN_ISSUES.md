@@ -753,12 +753,36 @@ needed.
   `S3_ENDPOINT` / `S3_BUCKET` / `S3_REGION` / `S3_ACCESS_KEY_ID` /
   `S3_SECRET_ACCESS_KEY`. R2 is S3-compatible, so it is configured through the
   `S3_*` names; that mapping is undocumented and should be added.
+- **R2 is not a drop-in replacement for the current storage, and was rejected on
+  2026-12-16 (P-14).** It works — the credentials are valid, a presigned PUT
+  returns 200, and an anonymous GET through the custom domain returns 200 — but a
+  custom domain in front of an R2 bucket exposes **every** object in it. Measured
+  against the same bucket:
+
+  | Key prefix | R2 custom domain | RustFS (current) |
+  |---|---|---|
+  | `public/…` | **200** | **200** (anonymous read is granted on this prefix) |
+  | `workspaces/…` (contact-export CSVs, AI files) | **200** | **403** |
+
+  The `workspaces/` prefix holds workspace-scoped exports
+  (`packages/business/src/contact-export/service.ts:81`,
+  `packages/business/src/ai-file/service.ts:574`,
+  `packages/business/src/leaderboard/service.ts:676`), so switching to R2 would
+  make contact data anonymously fetchable by anyone who knows the key. The R2
+  bucket was left **empty** (0 objects) and is unused. Adopting R2 later needs a
+  **separate private bucket** for `workspaces/` plus a code change — it is not a
+  configuration-only switch.
 - `docs/R2 Kredensial.md` held live R2 keys and was **not** git-ignored; it is
-  ignored now (`c1a39beda`). The keys themselves should still be rotated.
+  ignored now (`c1a39beda`). Since R2 is **not** used in production (P-14), the
+  right action is to **revoke** the token in the Cloudflare dashboard, not to
+  rotate it. The agent has only the S3 keys, not an account token, so this still
+  needs the dashboard (P-13).
 
 **Status: FIXED in production on 2026-12-16** (env only, no code change). The
-R2 migration plan — making Cloudflare R2 the primary storage — is still open and
-is described in `HANDOFF-SESSION-3.md` §4.5 and `HANDOFF-SESSION-4.md` §6.
+R2-as-primary-storage plan is **closed**: it was rejected on 2026-12-16 (P-14) —
+RustFS stays the only storage backend, R2 stays empty and unused, and the R2
+credentials are to be revoked rather than rotated (P-13). The superseded plan is
+described in `HANDOFF-SESSION-3.md` §4.5 and `HANDOFF-SESSION-4.md` §6.
 
 ---
 ## K-25 — Three upstream PRs reviewed on 2026-12-16 — none is adoptable as-is
