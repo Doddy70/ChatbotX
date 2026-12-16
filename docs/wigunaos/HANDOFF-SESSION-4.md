@@ -11,9 +11,12 @@
 > | `AI_STRICT_PROVIDER=true` aktif di produksi | ✅ terverifikasi (`providerCount: 1`) |
 > | Perbaikan URL media (doble prefix + worker tanpa storage base) | ✅ **selesai & terverifikasi** |
 > | Image Worker dipin by digest | ✅ `sha256:e2e446bb…` |
+> | Image realtime + js-executor dipin by digest (K-12) | ✅ **selesai** — tidak ada lagi image `:latest` |
+> | Deployment fork + override ter-versioned (P-03/P-04) | ✅ **selesai** — `git pull` kini jadi langkah deploy |
+> | Review 3 PR upstream (#1361/#1945/#1766) | ✅ selesai — verdict di `KNOWN_ISSUES.md` K-25 |
 > | Migrasi 4 upstream | ⬜ **sengaja tidak** applied (alasan di §5) |
 > | Summary pertama tersimpan (`AIConversationSource`) | ⬜ menunggu trafik (bagian 7) |
-> | Rotate kredensial R2 | ⬜ masih terbuka |
+> | Rotate kredensial R2 | ⬜ masih terbuka (butuh dashboard Cloudflare) |
 > | Review + merge PR #1 dan #2 | ⬜ keputusan owner (tidak di-merge sendiri) |
 >
 > Dokumen ini **menggantikan** `HANDOFF-SESSION-3.md` sebagai rujukan status
@@ -41,7 +44,13 @@
    menerima** `NEXT_PUBLIC_STORAGE_URL` sama sekali, jadi ia memakai fallback
    `<builder>/storage/` yang tidak ada rewrite-nya di produksi. Detail + bukti
    di §4.
-5. **Yang tersisa:** summary pertama, rotasi kredensial R2, rekonsiliasi
+5. **Semua image sudah ter-pin by digest** (K-12 tertutup) dan **deployment
+   sekarang ter-versioned** di fork `Doddy70/chatbotx-docker-compose` — `git pull`
+   di host adalah langkah deploy.
+6. **Tiga PR upstream sudah direview** (K-25): #1361 ternyata **duplikat basi** dari
+   #1500 yang sudah merged — deployment kita sudah punya fiturnya; #1945 draft dengan
+   backfill data produksi; #1766 butuh rebase + perbaikan dokumentasi CLI/MCP.
+7. **Yang tersisa:** summary pertama, rotasi kredensial R2, rekonsiliasi
    upstream (10 commit), dan review PR #1/#2.
 
 ---
@@ -257,8 +266,11 @@ memerlukan image Builder yang dibangun dari branch yang sudah direkonsiliasi.
 
 | Item | Status / catatan |
 |---|---|
+| **Image realtime + js-executor belum dipin** | ✅ **Closed 2026-12-16** — K-12. `publish-production-services.yml` publishes them from the deployment branch with a per-service artifact check (realtime has no build step, so its entry file is the probe; the executor is tsdown-bundled, so `dist/index.mjs` is). Digests `8b98b763…` and `d1462451…`; both healthy, 0 restarts. **No `:latest` image runs in production any more** |
+| **Override produksi tidak ter-versioned** | ✅ **Closed 2026-12-16** — P-03/P-04. The deployment fork `Doddy70/chatbotx-docker-compose` now tracks `docker-compose.production.yml`; `.env` stays git-ignored and `.env.example` documents every variable. The host's remote points at the fork, the checkout is at `9e0ef44`, `git status` is clean, and the stray `*.pre-*` files moved to `backups/host-root-20261216/` |
+| **Review 3 PR upstream** | ✅ **Done** — `KNOWN_ISSUES.md` K-25. #1361 = stale duplicate of #1500 (already merged; the deployment has the feature) → close it. #1945 = draft with migrations + a production backfill → not adoptable now. #1766 = rebase + the `--inboxId` CLI/MCP doc fix |
 | **Rotate kredensial R2** | `docs/R2 Kredensial.md` sempat berisi key aktif dan sudah di-gitignore (`c1a39beda`), tapi **key-nya masih aktif** — rotate di dashboard Cloudflare. Bucket R2 masih 0 objek; server S3 yang dipakai produksi adalah CDN → RustFS, bukan R2 |
-| **Migrasi ke R2** | isi `S3_*` dengan nilai R2 (`S3_ENDPOINT=https://<account>.r2.cloudflarestorage.com`, `S3_BUCKET=chatbotx`, `S3_REGION=auto`), set CORS, salin objek dari RustFS, lalu `NEXT_PUBLIC_STORAGE_URL` = bucket root R2. Detail: HANDOFF-3 §4.5 |
+| **Migrasi ke R2** | ✅ **R2 sudah diverifikasi berfungsi** (2026-12-16, boto3 langsung ke bucket): kredensial valid dengan `S3_REGION=auto`, presigned PUT → **200**, public GET lewat custom domain `s3.vizuality.my.id` → **200** untuk semua User-Agent server (node/undici/curl/python-requests/Go/kosong). ⚠️ `CLOUDFLARE_REGION` di file kredensial berisi label dashboard (`Asia-Pacific (APAC)`), **bukan** region S3 — pakai `auto`. Bucket masih **0 objek** (data produksi = 3023 objek / 348 MB di RustFS: 2965 `public/`, 40 `workspaces/`). Urutan: rotate key → set CORS → copy objek → publish image Builder baru (rewrite `/assets/` di-*bake*) → ganti env → recreate. **Worker tidak perlu rebuild** (env runtime). Risiko: bucket R2 di balik custom domain mengekspos **seluruh** objek, sedangkan RustFS hanya mengizinkan baca anonim pada prefix `public/` — 40 objek `workspaces/…` (import flow, AI files) jadi publik. Detail: HANDOFF-3 §4.5 |
 | **Rekonsiliasi upstream** | `main` fork tertinggal **10 commit** dari `ChatbotXIO/ChatbotX` (P-05). Tidak ada branch yang membawa produksi + upstream bersama |
 | **PR #1** (`fix/builder-public-storage-build-args`) | masih OPEN. Nilainya **benar** untuk build-arg rewrite `/assets/` (lihat §4.4) — jangan diubah hanya karena berbeda dengan env runtime |
 | **PR #2** (`feat/ai-strict-pinned-provider`) | masih OPEN, CI hijau, `MERGEABLE`. **Tidak perlu merge untuk deploy** — sudah dideploy lewat digest. Merge tetap keputusan owner (menyatukan branch ke `main` adalah langkah release) |
@@ -304,8 +316,8 @@ memerlukan image Builder yang dibangun dari branch yang sudah direkonsiliasi.
 ## 9. Checklist agent berikutnya
 
 - [ ] Pantau `AIConversationSource` → harus mulai bertambah (menutup K-18)
-- [ ] Rotate kredensial R2 di dashboard Cloudflare
-- [ ] Tentukan: R2 jadi storage utama, atau tetap RustFS? (hanya R2 yang perlu migrasi objek)
+- [ ] Rotate kredensial R2 di dashboard Cloudflare (prasyarat, bukan opsional)
+- [ ] Tentukan: R2 jadi storage utama, atau tetap RustFS? (hanya R2 yang perlu migrasi objek) — R2 sudah terbukti berfungsi
 - [ ] Rekonsiliasi 10 commit upstream ke branch WigunaOS (P-05) → lalu apply 4 migrasi dengan image Builder baru
 - [ ] Review/merge PR #1 dan PR #2 (keputusan owner)
 - [ ] Update `PROJECT_STATE.md` (P-05, P-03/P-04 deployment fork) setelah rekonsiliasi

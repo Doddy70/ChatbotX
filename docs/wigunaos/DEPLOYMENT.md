@@ -281,3 +281,66 @@ Rolling back restores `ghcr.io/chatbotxio/chatbotx-worker:latest` (the unpinned
 upstream image) and the old storage URL — i.e. the two defects this deployment
 fixed return with it. A rollback that keeps the fixes but drops the image is
 also possible: keep the env changes and set only the `image:` line back.
+
+## 13. Deployment record — 2026-12-16 (service image pinning, deployment fork)
+
+### 13.1 The remaining two images, pinned by digest (K-12)
+
+`chatbotx-realtime` and `chatbotx-javascript-executor` still ran
+`ghcr.io/chatbotxio/…:latest`. A second publish workflow
+(`.github/workflows/publish-production-services.yml`) publishes them the same way as
+the Worker: build from the deployment branch → prove the artifact carries what the
+container execs → push an immutable tag → report the digest.
+
+Its artifact check differs per service, because the two images are built differently:
+the Realtime image has **no build step** (it runs the TypeScript sources through
+`tsx`), so the check is that the entry file is inside the image; the executor is
+bundled by tsdown, so the check is that `dist/index.mjs` is inside the image. Both
+also check the container entrypoint.
+
+| Service | Image | Digest |
+|---|---|---|
+| `realtime` | `ghcr.io/doddy70/chatbotx-realtime:production-wiguna-f69218974c62` | `sha256:8b98b7633083099535f1d1f36f6bb034dd5fe0000afd4c84e83bba4e66d95e80` |
+| `javascript-executor` | `ghcr.io/doddy70/chatbotx-javascript-executor:production-wiguna-f69218974c62` | `sha256:d1462451f54edf5cfe295d48287253e63a4af36f91dae991a73c0dd44622ab9f` |
+
+CI run `49679206924` — success. On the host: `pull` then `up -d --no-deps` for the two
+services. Both came back healthy with **0 restarts**, `/health` 200 on each, and no
+ERROR lines in their logs.
+
+**The deployment now runs no unpinned image at all** — `docker ps --format
+'{{.Image}}' | grep ':latest'` returns nothing.
+
+### 13.2 The deployment is versioned (P-03/P-04)
+
+The production override lived only as an **untracked file on the host** — the
+deployment was not reproducible and not reviewable, and a `git pull` on the host could
+never change anything.
+
+- Fork created: **`Doddy70/chatbotx-docker-compose`** (from `ChatbotXIO/chatbotx-docker-compose`).
+- `docker-compose.production.yml` is now **tracked** in that fork. It contains no
+  secret literal — every value is a `${VAR}` reference or an image digest (scanned
+  before the commit).
+- `.env` stays **untracked** (git-ignored) and is never in the repository.
+- `.env.example` documents every variable the override references, with the two
+  storage URLs spelled out and the difference explained — they are not
+  interchangeable: `NEXT_PUBLIC_STORAGE_URL` is the **bucket root** (its keys already
+  carry `public/`), while `NEXT_PUBLIC_ASSET_URL` is the base **with** `/public/`
+  (the compiled `/assets/` rewrite expects a key without it).
+- The host's `origin` remote was repointed from `chatbotxio/chatbotx-docker-compose`
+  to the fork, the checkout was fast-forwarded to `9e0ef44`, and the override file was
+  verified byte-identical before and after the switch.
+- The stray `*.pre-*` files that had accumulated in the host root moved to
+  `backups/host-root-20261216/`. The host working tree is now clean
+  (`git status --short` → empty).
+
+**Deploy procedure from now on:**
+
+```bash
+# on the host
+cd /opt/chatbotx
+git pull                                   # brings the new digests
+docker compose -f docker-compose.yml -f docker-compose.production.yml pull <service>
+docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps <service>
+```
+
+Never recreate `postgres`, `redis` or `filesystem` as part of an image update.

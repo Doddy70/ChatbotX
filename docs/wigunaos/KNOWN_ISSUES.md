@@ -208,12 +208,33 @@ row, and falls through to the Gemini integration. That is by design, not a defec
 embed new knowledge** unless Bluepack adds an embeddings API. See K-16.
 
 ---
-## K-12 — No pinned digests for the Worker, Realtime and JS-Executor images — **OPEN**
+## K-12 — No pinned digests for the Worker, Realtime and JS-Executor images — **PROVEN** · **FIXED 2026-12-16**
 
 The Builder runs a pinned digest (`sha256:3d06268b193c…`), but `chatbotx-worker`,
 `chatbotx-realtime` and `chatbotx-javascript-executor` run `:latest` tags. A rebuild of the
 upstream image would change production behaviour without a deliberate deployment. **Not
 changed** — pinning them requires a deliberate release decision.
+
+---
+
+
+**Fixed 2026-12-16.** Every application image is now pinned to an immutable digest:
+
+| Service | Digest |
+|---|---|
+| `builder` | `sha256:3d06268b193c0bf92fe711388776a0d8b1eaee88c56967b54889935067450e29` |
+| `worker` | `sha256:e2e446bb886aa66aeb3172ab90b191397d4ebb4b91983f58a272554f95da3632` |
+| `realtime` | `sha256:8b98b7633083099535f1d1f36f6bb034dd5fe0000afd4c84e83bba4e66d95e80` |
+| `javascript-executor` | `sha256:d1462451f54edf5cfe295d48287253e63a4af36f91dae991a73c0dd44622ab9f` |
+
+The last three come from the CI publish workflows (C-23), each of which refuses to publish
+an image whose artifact does not carry what the container needs. A digest is the
+deployment's unit of reproducibility: a tag can be re-pushed under the deployment at any
+time, a digest cannot. The digests are recorded in the deployment fork's
+`docker-compose.production.yml`, which is now tracked (C-24).
+
+**Nothing in the deployment runs an unpinned image any more** — verified with
+`docker ps --format '{{.Image}}' | grep ':latest'` → no match.
 
 ---
 ## K-13 — `bengkelwiguna-frontend` is world-writable — **OPEN**
@@ -738,3 +759,62 @@ needed.
 **Status: FIXED in production on 2026-12-16** (env only, no code change). The
 R2 migration plan — making Cloudflare R2 the primary storage — is still open and
 is described in `HANDOFF-SESSION-3.md` §4.5 and `HANDOFF-SESSION-4.md` §6.
+
+---
+## K-25 — Three upstream PRs reviewed on 2026-12-16 — none is adoptable as-is
+
+Reviewed against the deployment branch (`feat/ai-strict-pinned-provider`), which is
+10 commits behind `ChatbotXIO/ChatbotX` `main`.
+
+### K-25.1 — PR #1361 `fix(automations): scope comment and story automations by inbox`
+
+**Verdict: do not merge — it is already in `main`.** The PR is a **stale duplicate of
+PR #1500** (`sung17`), which was merged into `main` on 2026-10-16 as commit `e710b3dc7`,
+from the *same branch and the same head SHA* (`20eff57ccc9d8983fa5aa70d972399257dbd4755`).
+`e710b3dc7` is already an ancestor of the deployment branch — **the deployment has this
+feature**. Nothing needs to be cherry-picked.
+
+The PR's own diff view is also misleading: GitHub serves a pre-rebase snapshot from
+2026-09-28, so the "+46 932 additions" is almost entirely a **full-schema Drizzle
+`snapshot.json`**, not real code. Merging the branch's snapshot would install a stale
+schema state; the real head diff is 114 files / +56 984. `main` has since reworked the
+same area (37 files, +3 722), so the branch conflicts on 41 paths — a rebase would be a
+re-implementation, not a rebase.
+
+**Actions:** close as a duplicate of #1500. If the open design questions are still
+wanted, they belong in **fresh, small PRs against current `main`**:
+
+| # | Open question | Why it matters |
+|---|---|---|
+| a | `ON DELETE CASCADE` on `CommentAutomation.inboxId` / `IgStoryAutomation.inboxId` | disconnecting an inbox **deletes the automation row** (the alternative, `set null`, would silently widen it to every account). A product decision plus a UI warning. |
+| b | Post/story ids are not validated against the scope | a scoped automation can point at another account's post and then never fires — a silent no-op. Reject at write time. |
+| c | CLI README completeness | `--inboxId` is documented only on the `*-posts/media/stories` listing operations, not on **create/update/list** of `fb-comments`, `ig-comments`, `ig-stories`, `threads-comments`, `tiktok-comments` — the flag the whole feature depends on. |
+| d | End-to-end worker test | the tests assert only the argument passed to `findActiveAutomations`; nothing proves that a comment on account B does not trigger an automation scoped to account A. |
+
+### K-25.2 — PR #1945 `feat(ads): bring ads tools and reports into one Ads section`
+
+**Verdict: not adoptable now.** It is a **draft**, 489 files, +37 543/−9 944, and it
+carries its own rollout: `db:migrate` + a **data backfill**
+(`pnpm --filter worker backfill:meta-ads-facebook-user-id`) + enabling a new member
+permission, then deploying worker and builder. The "production build on the final
+commit" box is unticked. Adopting it means adopting a large surface (new Ads pages,
+public API, CLI/MCP, a new permission, Graph API v27.0 changes, an ads export that
+hides phone numbers) **together with** a backfill on production data — a different
+project from the one this deployment is in.
+
+### K-25.3 — PR #1766 `feat(inbox): show and filter the page or number a conversation came from`
+
+**Verdict: needs a rebase and a documentation fix before it can be adopted.** It is
+**CONFLICTING** (stale since 2026-11-24) and it **changes the public API** — it adds
+`inboxId` to the conversation-list query, private and public. That triggers invariant 23:
+the CLI and MCP surfaces have to follow. The review confirms the drift — `apps/cli/README.md`
+still documents the old `chatbotx conversations list` flag set with **no `--inboxId`**, and
+the MCP guide does not mention `originInbox`.
+
+**Actions for the author:** rebase onto current `main` (conflicts in
+`conversation-filter.tsx` and `list-conversations.query.ts`), add `--inboxId` to the CLI
+README's conversation-list flags, and mention `originInbox` in the MCP guide.
+
+**Nothing here blocks this deployment.** All three are upstream features, not fixes for
+anything open in the WigunaOS incident record.
+
