@@ -13,6 +13,8 @@ import {
   imagesNotSupportedOnChannelDataSchema,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   productMessageUnresolvableDataSchema,
+  REVIEW_UNAVAILABLE_CODE,
+  reviewUnavailableDataSchema,
 } from "@chatbotx.io/database/partials"
 import type { ErrorMap } from "@orpc/server"
 import { z } from "zod"
@@ -107,6 +109,7 @@ export const voiceSendNotSupported = {
 
 export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   BROADCAST_PLAN_LIMIT_CODE,
+  REVIEW_UNAVAILABLE_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
@@ -325,6 +328,94 @@ export const possibleErrorsOnMutatingResource = {
   notFound,
   businessError,
   ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** Zalo ZNS templates: an OA Zalo refuses ZNS for answers `permission: "denied"`. */
+export const possibleErrorsOnListingZnsTemplates = {
+  ...possibleErrorsOnListingResource,
+  // An id that is not a Zalo channel of the workspace.
+  notFound,
+} satisfies ErrorMap
+
+/** Order confirmation templates: a bad entry is a 422 naming it. */
+export const possibleErrorsOnSettingOrderMessageTemplates = {
+  ...possibleErrorsOnMutatingResource,
+} satisfies ErrorMap
+
+/** TikTok Events reads. */
+export const possibleErrorsOnReadingTiktokEvents = {
+  ...possibleErrorsOnListingResource,
+} satisfies ErrorMap
+
+/** TikTok Events writes: TikTok must accept the token for the pixel. */
+export const possibleErrorsOnMutatingTiktokEvents = {
+  ...possibleErrorsOnMutatingResource,
+  tiktokPermissionDenied: {
+    message:
+      "TikTok refused the access token for this pixel; generate a new one in Events Manager",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** `conversations.markOrder` / `unmarkOrder`: only a comment conversation carries the mark (`orderMarkNotSupportedException`). */
+export const possibleErrorsOnMarkingOrder = {
+  ...possibleErrorsOnMutatingResource,
+  orderMarkNotSupported: {
+    message: "Only a comment conversation can be marked as an order created",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** A review conversation refuses every action but a public reply (`reviewActionNotSupportedException`). */
+export const reviewActionNotSupported = {
+  message: "This action is not supported in a review conversation",
+  status: 422,
+}
+
+/** A review cannot be replied to; `data.reason` says why (`reviewUnavailableException`). */
+export const reviewUnavailable = {
+  message: "The review cannot be replied to",
+  status: 409,
+  data: reviewUnavailableDataSchema,
+}
+
+/** The conversation's contact inbox is not the review's inbox (`reviewInboxMismatchException`). */
+export const reviewInboxMismatch = {
+  message: "The inbox does not match the inbox of this review",
+  status: 422,
+}
+
+/** `messages.create` into a review conversation: guards of `createOutgoing`. */
+export const possibleErrorsOnReviewReply = {
+  reviewActionNotSupported,
+  reviewUnavailable,
+  reviewInboxMismatch,
+  reviewReplyTargetRequired: {
+    message:
+      "A reply in a review conversation must name the message it answers",
+    status: 422,
+  },
+  reviewReplyTargetInvalid: {
+    message:
+      "The message to reply to is not a comment of this review conversation",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** `reviews.reply`: the review is missing, removed, disconnected or has no message to answer; every guard of `createOutgoing` still applies to the queued reply. */
+export const possibleErrorsOnReplyingToReview = {
+  ...possibleErrorsOnCreatingResource,
+  notFound,
+  ...possibleErrorsOnReviewReply,
+  [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+} satisfies ErrorMap
+
+/** `messages.delete` / `edit` / `changeAttributes` on a message of a review conversation the provider owns (the review message; an incoming comment's text; our own reply's like or hide). */
+export const possibleErrorsOnModeratingReviewMessage = {
+  reviewMessageNotModeratable: {
+    message: "This message of a review conversation cannot be changed",
+    status: 422,
+  },
 } satisfies ErrorMap
 
 /** `conversations.syncMessages`: a second sync of the same inbox is refused while one runs. */
@@ -1036,6 +1127,9 @@ export const possibleErrorsOnSendingCapiTestEvent = {
 export const possibleErrorsOnSendingMetaCapiEvent = {
   ...possibleErrorsOnCreatingResource,
   notFound,
+  // The customer's latest conversation can be a review thread.
+  reviewUnavailable,
+  reviewInboxMismatch,
   metaCapiSignalNotManual: {
     message: "This event cannot be sent manually",
     status: 422,
@@ -1264,6 +1358,9 @@ const appointmentCalendarInactive = {
 export const possibleErrorsOnBookingAppointment = {
   notFound,
   businessError,
+  // `inboxId` on a review conversation (`resolveContactInboxForConversation`).
+  reviewUnavailable,
+  reviewInboxMismatch,
   invalidAppointmentConversation,
   slotUnavailable,
   appointmentAvailabilityChanged,
@@ -1280,6 +1377,8 @@ export const possibleErrorsOnBookingAppointment = {
  */
 export const possibleErrorsOnCreatingBookingLink = {
   notFound,
+  reviewUnavailable,
+  reviewInboxMismatch,
   appointmentCalendarInactive,
   ...possibleErrorsOnCreatingResource,
   // `send=true` into a voice conversation (a call carries no typed messages).
@@ -1942,15 +2041,28 @@ const invalidFieldOperation = {
   status: 400,
 }
 
+/** A member without the email-and-phone permission writing either (`contactEmailAndPhoneForbiddenException`). */
+const emailAndPhoneForbidden = {
+  message: "The caller may not edit contact emails and phone numbers",
+  status: 403,
+}
+
 export const possibleErrorsOnWritingContactFields = {
   ...possibleErrorsOnMutatingResource,
   invalidCustomFieldValue,
   invalidFieldOperation,
 } satisfies ErrorMap
 
+/** Updating a contact's own columns: a member may not write email or phone. */
+export const possibleErrorsOnUpdatingContact = {
+  ...possibleErrorsOnWritingContactFields,
+  emailAndPhoneForbidden,
+} satisfies ErrorMap
+
 /** Create-or-update by identifier: unknown `id:` contact (404), phone taken (422). */
 export const possibleErrorsOnUpsertingContact = {
   ...possibleErrorsOnCreatingResource,
+  emailAndPhoneForbidden,
   notFound,
   invalidCustomFieldValue,
   phoneExists: {
@@ -1961,6 +2073,7 @@ export const possibleErrorsOnUpsertingContact = {
 
 export const possibleErrorsOnCreatingContact = {
   ...possibleErrorsOnCreatingResource,
+  emailAndPhoneForbidden,
   notFound,
   invalidCustomFieldValue,
 } satisfies ErrorMap
@@ -2166,6 +2279,48 @@ export const possibleErrorsOnPlacingOrder = {
     message: "An order paid online needs a contact",
     status: 400,
   },
+  orderManualFieldsNotAllowed: {
+    message:
+      "A web shop order takes its prices, delivery cost and payment from the store",
+    status: 400,
+  },
+  orderDiscountTooLarge: {
+    message: "The discount is larger than the order's goods",
+    status: 400,
+  },
+  orderPaymentNotManual: {
+    message: "Only cash on delivery and bank transfer orders are marked paid",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Marking a cash or bank transfer order paid. */
+export const possibleErrorsOnMarkingOrderPaid = {
+  ...externalStoreManagedErrors,
+  ...possibleErrorsOnMutatingResource,
+  orderPaymentNotManual: {
+    message: "Only cash on delivery and bank transfer orders are marked paid",
+    status: 409,
+  },
+  orderAlreadyPaid: { message: "The order is already paid", status: 409 },
+  orderNotConfirmed: {
+    message: "Confirm the order before marking it paid",
+    status: 409,
+  },
+  orderNotEditable: {
+    message: "A completed or cancelled order can no longer be changed",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Correcting an open order's customer, address or note. */
+export const possibleErrorsOnUpdatingOrderDetails = {
+  ...externalStoreManagedErrors,
+  ...possibleErrorsOnMutatingResource,
+  orderNotEditable: {
+    message: "A completed or cancelled order can no longer be changed",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 /**
@@ -2241,6 +2396,11 @@ export const possibleErrorsOnTransitioningOrder = {
   orderPaymentProcessing: {
     message: "A payment for this order is still being processed",
     status: 409,
+  },
+  orderPhoneRequired: {
+    message:
+      "The order has no customer phone number; add one before accepting it",
+    status: 400,
   },
 } satisfies ErrorMap
 

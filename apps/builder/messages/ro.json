@@ -186,7 +186,8 @@
       "sendChannelPost": "Trimite o postare",
       "zaloPersonal": "Zalo Personal",
       "zaloPersonalFindUser": "Găsește/adaugă utilizator Zalo",
-      "zaloPersonalFriendRequest": "Trimite cerere de prietenie Zalo"
+      "zaloPersonalFriendRequest": "Trimite cerere de prietenie Zalo",
+      "sendTiktokEvent": "Trimite eveniment TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -564,6 +565,24 @@
     },
     "getUserData": {
       "voiceHint": "Apelanții răspund vorbind sau de la tastatură, încheind cu #. E-mailurile și linkurile sunt adesea înțelese greșit."
+    },
+    "adEventChannel": {
+      "unsupported": "Acest canal nu este acceptat. Pasul va fi omis.",
+      "partial": "Rulează doar pentru contactele {channels}. Contactele de pe alte canale sunt omise."
+    },
+    "sendTiktokEvent": {
+      "description": "Raportează acest contact către pixelul tău TikTok. Potrivirea se face după telefon sau e-mail; un contact fără niciunul nu este trimis.",
+      "connectLink": "Conectează TikTok Events",
+      "eventName": "Eveniment",
+      "orderId": "ID comandă",
+      "orderIdHint": "Opțional. Același ID este raportat o singură dată. Lasă gol pentru a raporta fiecare rulare.",
+      "validation": {
+        "valueInvalid": "Introdu un număr, ex. 49.90",
+        "currencyInvalid": "Introdu un cod de monedă din 3 litere, ex. VND",
+        "orderIdTooLong": "Până la 64 de caractere",
+        "currencyRequired": "Introdu și moneda",
+        "valueRequired": "Introdu și valoarea"
+      }
     }
   },
   "folders": {
@@ -1500,7 +1519,6 @@
     "syncMessagesDone": "{count} mesaje lipsă sincronizate",
     "syncMessagesUpToDate": "Mesajele sunt actualizate",
     "archive": "Arhivează",
-    "unarchive": "Dezarhivează",
     "archiveConversation": "Arhivează conversația",
     "assign": "Atribuie",
     "assignConversation": "Atribuie conversația",
@@ -2569,6 +2587,7 @@
       "boughtItems": "A cumpărat articolele",
       "totalSpent": "Total cheltuit",
       "numberOfOrders": "Număr de comenzi",
+      "channelOrderCreated": "Comenzi din Meta Business Suite",
       "shoppingCartTotal": "Total coș de cumpărături",
       "shoppingCartSubtotal": "Subtotal coș de cumpărături",
       "shoppingCartIsEmpty": "Coșul de cumpărături este gol",
@@ -2578,11 +2597,24 @@
       "lastUserInputType": "Tipul ultimei intrări a utilizatorului",
       "archived": "Arhivat",
       "blocked": "Blocat",
-      "noAdminReply": "Niciun răspuns de la administrator",
       "contactCreatedAt": "Contact creat la",
       "fromCtwaAd": "Din anunț",
       "fromGoogleAd": "Din Google Ads",
+      "fromTiktokAd": "Din reclamă TikTok",
       "clickedAd": "A dat clic pe reclamă",
+      "clickedAdProvider": "Platformă de reclame accesată",
+      "visitedWebPage": "Pagină web vizitată",
+      "visitedWebParam": "Vizită cu parametru de campanie",
+      "privateReplyReceived": "A primit răspuns privat de la o postare",
+      "originatedFromAd": "Provine dintr-o reclamă",
+      "originatedFromAdProvider": "Provine dintr-o platformă de reclame",
+      "originatedFromWebPage": "Provine dintr-o pagină web",
+      "originatedFromWebParam": "Provine dintr-un parametru de campanie",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "Conversie anunț",
       "lastUserInputTypes": {
         "text": "Text",
@@ -2600,7 +2632,13 @@
         "lead": "Lead",
         "purchase": "Achiziție"
       },
-      "pipelineItem": "Element din pipeline"
+      "pipelineItem": "Element din pipeline",
+      "botState": "Starea botului",
+      "firstMessageAt": "Primul mesaj",
+      "orderMarked": "Comentariu marcat ca comandă creată",
+      "commentedDuringLive": "A comentat în timpul unui live",
+      "reviewRecommendation": "Recenzia paginii",
+      "orderStatus": "Starea comenzii"
     },
     "fieldGroups": {
       "opportunity": "Oportunitate",
@@ -2667,6 +2705,7 @@
     },
     "noTopic": "Fără subiect",
     "trackingSince": "Urmărit din {date}. Activitatea anterioară nu este inclusă.",
+    "channelOrderCreatedHint": "Comenzile din magazinul online sunt numărate la \"Număr de comenzi\".",
     "pipelineItem": {
       "anyPipeline": "Orice pipeline",
       "anyStatus": "Orice stare",
@@ -2705,7 +2744,8 @@
     "restricted": {
       "value": "Ascuns",
       "label": "Nu aveți permisiunea de a vedea sau de a modifica această condiție."
-    }
+    },
+    "reviewRecommendationUnknown": "Recomandare neprecizată"
   },
   "fields": {
     "optionalHint": "(opțional)",
@@ -4321,7 +4361,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4701,6 +4742,11 @@
     "commentMediaUnavailable": "Acest comentariu conține un GIF, un sticker sau o imagine care nu poate fi afișată",
     "unsupportedContent": "Acest mesaj (de exemplu un GIF sau un mesaj vocal) nu poate fi afișat aici. Deschide aplicația pentru a-l vedea.",
     "unsupportedContentPreview": "A trimis un mesaj neacceptat",
+    "unsupportedContentOpenApp": "Deschide aplicația pentru a o vedea.",
+    "channelOrder": {
+      "title": "Comandă: {amountText}",
+      "note": "Creată în inboxul canalului. Vezi starea acolo."
+    },
     "messageDeleted": "Mesajul a fost șters.",
     "sendFailed": "Trimiterea a eșuat",
     "repliedToStory": "A răspuns la story-ul tău",
@@ -4900,7 +4946,12 @@
     "sendChannelPostPostRequired": "Alege o postare de trimis.",
     "mediaCaptionUnsupported": "Acest canal nu poate trimite o descriere împreună cu media. Elimină descrierea sau îndreaptă acest nod spre un canal care acceptă descrieri.",
     "mediaCaptionTooLongForChannel": "Descrierea este mai lungă decât permite acest canal. Scurtează-o.",
-    "mediaNoteUnsupported": "Acest canal nu poate trimite mesaje vocale sau mesaje video rotunde. Dezactivează opțiunea de notă."
+    "mediaNoteUnsupported": "Acest canal nu poate trimite mesaje vocale sau mesaje video rotunde. Dezactivează opțiunea de notă.",
+    "tiktokAd": {
+      "cameFrom": "A venit din reclama TikTok:",
+      "adId": "ID reclamă: {adId}",
+      "watchVideo": "Vezi videoclipul"
+    }
   },
   "instagram": {
     "description": "Această integrare îți permite să creezi boți Instagram.",
@@ -6470,6 +6521,7 @@
       "userAskedAboutProduct": "Contactul a întrebat despre un produs",
       "cartAbandoned": "Coș abandonat",
       "newOrder": "Comandă nouă",
+      "channelOrderCreated": "Comandă nouă din Meta Business Suite",
       "orderAccepted": "Comandă acceptată",
       "orderShipped": "Comandă expediată",
       "orderConcluded": "Comandă finalizată",
@@ -8012,7 +8064,8 @@
     "paymentMethods": {
       "cod": "Plata la livrare",
       "stripe": "Card",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Transfer bancar"
     },
     "shippingTypes": {
       "delivery": "Livrare la client",
@@ -8075,6 +8128,64 @@
       "loading": "Se încarcă...",
       "loadError": "Nu s-au putut încărca detaliile comenzii",
       "close": "Închide"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Informații",
+        "createOrder": "Creează comandă"
+      },
+      "customer": "Client",
+      "products": "Produse",
+      "quantityShort": "Cant. ({count})",
+      "unitPrice": "Preț unitar",
+      "noProducts": "Încă nu există produse. Caută pentru a adăuga.",
+      "payment": "Plată",
+      "freeShipping": "Livrare gratuită",
+      "bankTransferPaid": "Transfer bancar (plătit)",
+      "orderValue": "Valoarea comenzii",
+      "due": "Rămas de încasat",
+      "confirmHint": "La confirmare, clientul primește confirmarea comenzii.",
+      "reset": "Resetează",
+      "create": "Creează comanda",
+      "created": "Comanda #{number} a fost creată",
+      "createError": "Comanda nu a putut fi creată",
+      "phoneUsed": "Acest telefon are deja comanda #{number}, creată la {date}",
+      "removeLine": "Elimină rândul",
+      "chooseVariant": "Alege o variantă",
+      "searchProducts": "Caută produse",
+      "stock": "Stoc: {count}",
+      "productUnavailable": "Stoc epuizat sau indisponibil",
+      "ordersTitle": "Comenzi ({count})",
+      "noOrders": "Încă nu există comenzi.",
+      "confirm": "Confirmă",
+      "confirmed": "Comandă confirmată",
+      "markPaid": "Marchează ca plătită",
+      "paidMarked": "Marcată ca plătită",
+      "paidAndPurchaseSent": "Marcată ca plătită, iar achiziția a fost trimisă la Meta",
+      "markPaidError": "Comanda nu a putut fi marcată ca plătită",
+      "phoneRequired": "Comanda nu are numărul de telefon al destinatarului",
+      "noPhone": "Fără telefon",
+      "edit": "Editează",
+      "editTitle": "Editează comanda #{number}",
+      "save": "Salvează",
+      "saved": "Comanda #{number} a fost actualizată",
+      "saveError": "Comanda nu a putut fi salvată",
+      "createdAt": "Creată",
+      "shipTo": "Livrare la",
+      "viewOrder": "Deschide comanda",
+      "moreActions": "Mai multe acțiuni",
+      "quoteError": "Prețul comenzii nu a putut fi calculat. Verifică produsele și încearcă din nou.",
+      "discountTooLarge": "Reducerea este mai mare decât valoarea produselor.",
+      "productDiscount": "Reducere produs"
+    },
+    "adSource": {
+      "label": "Sursa reclamei",
+      "options": {
+        "meta": "Reclamă Facebook / Instagram",
+        "tiktok": "Reclamă TikTok",
+        "google": "Reclamă Google",
+        "none": "Nu provine dintr-o reclamă"
+      }
     }
   },
   "platformAdmin": {
@@ -8201,7 +8312,6 @@
       "checkUpdate": "Verifică actualizarea licenței",
       "exportUsage": "Export usage",
       "refreshOutcome": "Reîmprospătarea licenței: {outcome}",
-      "pasteDescription": "Implementări offline: lipiți noul token de licență primit. Trebuie să aparțină aceleiași licențe.",
       "pastePlaceholder": "Lipiți tokenul de licență",
       "pasteButton": "Apply token",
       "pasteStored": "Tokenul de licență a fost aplicat",
@@ -8215,15 +8325,90 @@
       "redeemed": "Codul de licență a fost valorificat.",
       "redeemFailed": "Codul nu a putut fi valorificat ({reason}).",
       "redeemedNotStored": "Codul a fost aplicat, dar noua cheie de licență nu a fost salvată. Folosiți „Verifică actualizarea licenței”.",
-      "refreshFailed": "Reîmprospătarea licenței a eșuat ({reason}).",
-      "refreshSuperseded": "O cheie de licență mai nouă este deja în uz.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Momentan nu sunt disponibile pachete de capacitate.",
       "buyFailed": "Plata nu a putut fi pornită ({reason}).",
-      "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise."
+      "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise.",
+      "activate": {
+        "title": "Activează cu un cod",
+        "description": "Introdu un cod de răscumpărare pentru a licenția această instalare. Ulterior poți răscumpăra mai multe coduri pentru a urca de nivel.",
+        "placeholder": "Cod de licență",
+        "button": "Activează",
+        "success": "Licența a fost activată.",
+        "failed": "Activarea nu a reușit ({reason}).",
+        "errors": {
+          "already_activated": "Această instalare are deja o licență.",
+          "not_enterprise": "Licențele se aplică doar ediției enterprise.",
+          "not_found": "Acest cod nu există.",
+          "void": "Acest cod nu mai este valabil.",
+          "already_redeemed": "Acest cod a fost deja folosit.",
+          "not_a_tier_code": "Acest cod adaugă capacitate unei licențe existente. Activează mai întâi cu un cod de licență.",
+          "no_tier_configured": "Codurile de licență nu sunt disponibile momentan. Contactează asistența.",
+          "rate_limited": "Prea multe încercări. Încearcă din nou peste o oră.",
+          "below_minimum_tier": "O primă licență necesită cel puțin {minimum} coduri; ai adăugat {have}. Adaugă mai multe coduri.",
+          "license_revoked": "Această licență a fost revocată. Contactează asistența.",
+          "max_tier_reached": "Sunt mai multe coduri decât acceptă cel mai înalt nivel de licență. Eliminați codurile în plus și încercați din nou."
+        },
+        "addCode": "Adaugă cod",
+        "removeCode": "Elimină codul",
+        "duplicateCode": "Acest cod este deja în listă.",
+        "codesAdded": "{count, plural, one {# cod pregătit} other {# coduri pregătite}}",
+        "progress": "{count}/{minimum} coduri",
+        "notStored": "Codurile au fost folosite, dar licența nu a putut fi salvată ({reason}). Contactează asistența și menționează licența {licenseId}."
+      },
+      "daysRemaining": "Zile rămase: {count}",
+      "lifetime": "Pe viață",
+      "graceEnds": "Perioada de grație se încheie",
+      "copyInstallationId": "Copiază ID-ul instalării",
+      "copied": "Copiat",
+      "unlimited": "Nelimitat",
+      "noLicenseUsage": "Încă nu există licență. Limitele de utilizare apar după activarea unei licențe.",
+      "redeemLabel": "Cod de licență",
+      "refreshOutcomes": {
+        "refreshed": "Actualizată",
+        "unchanged": "Deja actualizată",
+        "skipped": "Omisă: {reason}",
+        "failed": "Eșuată: {reason}",
+        "reasons": {
+          "requestFailed": "serverul de licențe nu a putut fi contactat",
+          "http": "eroare HTTP {status}",
+          "badBody": "răspuns neașteptat de la server",
+          "rejectedToken": "licența returnată a fost respinsă",
+          "superseded": "este deja folosită o cheie de licență mai nouă",
+          "exception": "eroare neașteptată",
+          "unreadable": "licența salvată nu poate fi citită",
+          "community": "ediția comunitară",
+          "disabled": "reîmprospătarea licenței este dezactivată",
+          "noLicense": "nicio licență de reîmprospătat",
+          "unknown": "motiv necunoscut"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Actualizarea licenței",
+          "description": "Cere acum serverului de licențe un token mai nou. Rulează și automat în fiecare oră."
+        },
+        "redeem": {
+          "title": "Valorifică un cod",
+          "description": "Adaugă capacitate sau prelungește licența cu un cod de valorificare."
+        },
+        "token": {
+          "title": "Token offline",
+          "description": "Instalări offline: lipește noul token de licență primit. Trebuie să aparțină aceleiași licențe."
+        },
+        "export": {
+          "title": "Exportă utilizarea",
+          "description": "Descarcă utilizarea acestei instalări ca fișier JSON."
+        },
+        "buy": {
+          "title": "Cumpără mai mult",
+          "description": "Adaugă capacitate licenței printr-un pachet unic sau recurent."
+        }
+      },
+      "setLicenseKey": "Această licență nu poate fi verificată. Setează LICENSE_KEY cu cheia de licență de la furnizor și repornește."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
@@ -8522,7 +8707,8 @@
     },
     "event": {
       "custom": "Eveniment personalizat",
-      "googleConversion": "Conversie Google Ads"
+      "googleConversion": "Conversie Google Ads",
+      "tiktokEvent": "Eveniment TikTok"
     },
     "fix": {
       "addRule": "Adaugă o regulă",
@@ -8537,7 +8723,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Pagină Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Pixel TikTok"
     },
     "outcome": {
       "channelUnsupported": "Indisponibil pentru acest tip de autentificare",
@@ -8566,7 +8753,8 @@
         "platform": "Platformă",
         "platformAll": "Toate platformele",
         "platformMeta": "Meta",
-        "range": "Perioadă"
+        "range": "Perioadă",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "După eveniment",
@@ -8877,7 +9065,8 @@
           "testEvent": "Un eveniment de test nu poate fi retrimis.",
           "tooOld": "Meta nu mai acceptă un eveniment atât de vechi.",
           "contactNotAccessible": "Nu ai acces la acest client. Cere unui administrator al spațiului de lucru.",
-          "assignedContactsOnly": "Membrii limitați la contactele atribuite nu pot retrimite evenimente din magazin."
+          "assignedContactsOnly": "Membrii limitați la contactele atribuite nu pot retrimite evenimente din magazin.",
+          "superAdminOnly": "Doar un super administrator al spațiului de lucru poate reîncerca o conversie Google Ads."
         }
       },
       "detail": {
@@ -8913,7 +9102,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Produse",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefon sau e-mail"
+        "matchedByInStore": "Telefon sau e-mail",
+        "receivedTiktok": "Ce a primit TikTok"
+      },
+      "tiktokStatus": {
+        "sent": "Primit de TikTok",
+        "failed": "TikTok nu l-a acceptat"
       }
     },
     "send": {
@@ -10841,6 +11035,11 @@
         "note": "Google poate dura ore pentru a-și actualiza rapoartele, iar numărătoarea urmează setările proprii ale acțiunii, deci mici diferențe sunt normale.",
         "unavailable": "Raportarea Google Ads nu este disponibilă momentan."
       }
+    },
+    "orderPurchase": {
+      "title": "Comenzi din Inbox",
+      "description": "Raportarea comenzilor confirmate și plătite din Inbox către Google Ads se activează împreună cu celelalte platforme în setările magazinului.",
+      "openAdSignals": "Deschide Raportează comenzile către reclame"
     }
   },
   "minigames": {
@@ -12284,6 +12483,7 @@
       "payments": "Plăți",
       "shipping": "Livrare",
       "checkout": "Finalizare comandă",
+      "adSignals": "Raportează comenzile către reclame",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12612,6 +12812,83 @@
           "succeeded": "Ultima sincronizare a reușit",
           "failed": "Ultima sincronizare a eșuat"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Confirmare comandă pe WhatsApp",
+      "whatsappDescription": "Confirmă comenzile create în Inbox cu un șablon aprobat al fiecărui număr WhatsApp. Un șablon ajunge la client chiar și la 24 de ore după ultimul său mesaj. Un număr fără șablon primește textul de confirmare.",
+      "noWhatsappInboxes": "Niciun număr WhatsApp conectat.",
+      "template": "Șablon",
+      "templatePlaceholder": "Alege un șablon aprobat",
+      "noTemplates": "Niciun șablon aprobat",
+      "templateMissing": "Acest șablon nu mai este aprobat. Alege altul.",
+      "fieldPlaceholder": "Alege ce îl completează",
+      "fixedText": "Text fix",
+      "remove": "Elimină șablonul",
+      "fields": {
+        "orderNumber": "Număr comandă",
+        "customerName": "Numele clientului",
+        "customerPhone": "Telefon",
+        "total": "Total comandă",
+        "itemCount": "Număr de produse",
+        "itemsSummary": "Produse",
+        "paymentMethod": "Metodă de plată",
+        "paymentStatus": "Stare plată",
+        "shippingAddress": "Adresă de livrare",
+        "orderDate": "Data comenzii"
+      },
+      "zaloTitle": "Confirmare comandă prin Zalo ZNS",
+      "zaloDescription": "Confirmă comenzile create în Inbox pe un cont oficial Zalo cu un șablon ZNS aprobat, trimis la numărul de telefon al comenzii. Zalo taxează fiecare mesaj. Când Zalo refuză unul, clientul primește textul de confirmare.",
+      "znsNoPermission": "Fără permisiune ZNS",
+      "znsPermissionDenied": "Zalo nu a acordat acestui cont oficial permisiunea de a trimite ZNS. Înregistrează contul pentru ZNS în ZBS Account din Zalo, apoi reîncarcă pagina.",
+      "znsTag": {
+        "transaction": "Eticheta 1 – Tranzacție",
+        "customerCare": "Eticheta 2 – Asistență clienți",
+        "promotion": "Eticheta 3 – Promoție"
+      },
+      "znsTagHoursWarning": "Zalo trimite șabloanele cu eticheta 2 și 3 doar între 7:00 și 22:00. O comandă confirmată în afara acestui interval primește în schimb textul de confirmare. Alege un șablon cu eticheta 1 – Tranzacție."
+    },
+    "adSignals": {
+      "description": "Alege ce platforme de reclame află despre o comandă confirmată și plătită creată în Inbox. Fiecare comandă este raportată o singură dată pe platformă.",
+      "connected": "Conectat",
+      "notConnected": "Neconectat",
+      "eventsHint": "Evenimentele trimise, erorile și reîncercările sunt în",
+      "eventsLink": "Conversii → Evenimente",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Trimite un Purchase în setul de date al canalului comenzii (Messenger, Instagram sau WhatsApp). Comenzile din alte canale nu sunt trimise.",
+        "destinations": "{count, plural, one {# destinație conectată} other {# destinații conectate}}",
+        "connect": "Conectează un set de date în Conversii → Destinații",
+        "orderEvents": {
+          "title": "Evenimente trimise după starea comenzii",
+          "description": "Achiziția este trimisă conform setării de mai sus. Celelalte sunt trimise automat când o comandă ajunge în acea stare, doar pentru clienții veniți dintr-o reclamă Meta, cu totalul comenzii.",
+          "purchase": "Achiziție",
+          "events": {
+            "orderCreated": "Comandă creată",
+            "orderShipped": "Comandă expediată",
+            "orderDelivered": "Comandă livrată",
+            "orderCanceled": "Comandă anulată",
+            "orderReturned": "Comandă returnată"
+          },
+          "partial": "{count, plural, one {doar pe # canal} other {doar pe # canale}}",
+          "hint": "Fiecare eveniment bifat devine o regulă de trimitere automată pe fiecare canal conectat. Le poți vedea și modifica în Conversions → Surse."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Trimite totalul comenzii către acțiunea de conversie aleasă. Sunt raportați doar clienții veniți dintr-o reclamă Google.",
+        "conversionAction": "Acțiune de conversie",
+        "conversionActionPlaceholder": "Alege o acțiune de conversie",
+        "hint": "Totalul și moneda comenzii sunt trimise ca valoare a conversiei.",
+        "connect": "Conectează Google Ads în Setări → Integrări"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Trimite un Purchase către pixelul TikTok. TikTok recunoaște cumpărătorii după telefon sau e-mail.",
+        "sendAllOrders": "Raportează și comenzile din alte canale",
+        "connect": "Conectează TikTok Events în Setări → Integrări",
+        "reconnectNeeded": "Reconectare necesară",
+        "testMode": "Mod de test"
       }
     }
   },
@@ -15980,5 +16257,240 @@
       "some": "{channel}: doar {styles}",
       "none": "{channel} afișează simbolurile ca atare"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Conectează un pixel TikTok ca să raportezi comenzile confirmate și plătite ca Purchase, iar reclamele TikTok să se optimizeze pentru cumpărători.",
+    "pixelCode": "Cod pixel",
+    "accessToken": "Token de acces",
+    "accessTokenSaved": "Salvat — lipește unul nou pentru a-l înlocui",
+    "accessTokenHint": "Events Manager → pixelul tău → Setări → Events API → Generează token de acces.",
+    "testEventCode": "Cod eveniment de test",
+    "testEventCodeHint": "Events Manager → Evenimente de test. Cât timp este setat, fiecare eveniment e trimis ca test; golește-l pentru evenimente reale.",
+    "matchingNote": "TikTok recunoaște cumpărătorii după telefonul și e-mailul criptate, nu după clicul pe reclamă. Comenzile fără telefon sau e-mail nu sunt trimise.",
+    "connect": "Conectează",
+    "save": "Salvează",
+    "saved": "Salvat",
+    "saveFailed": "Nu s-a putut salva",
+    "disconnect": "Deconectează",
+    "disconnected": "Deconectat",
+    "sendTest": "Trimite eveniment de test",
+    "testSent": "Eveniment de test trimis. Vezi Events Manager → Evenimente de test.",
+    "testRefused": "TikTok a refuzat evenimentul: {message}",
+    "eventsTitle": "Evenimente trimise",
+    "eventsDescription": "Ultimele evenimente trimise la TikTok, o dată per comandă.",
+    "noEvents": "Încă nu există evenimente.",
+    "columns": {
+      "time": "Ora",
+      "event": "Eveniment",
+      "value": "Valoare",
+      "status": "Stare"
+    },
+    "status": {
+      "pending": "În așteptare",
+      "sent": "Trimis",
+      "failed": "Eșuat",
+      "skipped": "Omis"
+    },
+    "connectionStatus": {
+      "connected": "Conectat",
+      "notConnected": "Neconectat",
+      "testMode": "Mod de test",
+      "reconnectNeeded": "Reconectare necesară"
+    },
+    "reconnectTitle": "TikTok a refuzat tokenul de acces",
+    "reconnectDescription": "Tokenul a fost revocat sau nu mai are acces la acest pixel, așa că nu se trimit evenimente. Generează un token nou în Events Manager și lipește-l mai jos.",
+    "tokenUnverified": "Salvat, dar TikTok nu a putut fi contactat pentru verificarea tokenului. Trimite un eveniment de test ca să fii sigur.",
+    "ordersHint": "Activează sau dezactivează raportarea comenzilor în setările magazinului:",
+    "openAdSignals": "Deschide Raportează comenzile către reclame"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "Filtre rapide",
+      "all": "Toate conversațiile ({count} afișate)",
+      "unread": "Necitite",
+      "comments": "Comentarii",
+      "messages": "Mesaje",
+      "unreplied": "Fără răspuns",
+      "unrepliedNewest": "Cele mai noi mai întâi",
+      "unrepliedLongest": "În așteptare cel mai mult",
+      "unrepliedReadNoReply": "Citite, fără răspuns",
+      "source": "Sursă",
+      "optionAll": "Toate",
+      "commentsNotPrivatelyMessaged": "Încă fără mesaj privat",
+      "commentsOrderMarked": "Marcate ca comandă creată",
+      "commentsLive": "Din transmisiune live",
+      "commentsNotLive": "Nu din transmisiune live",
+      "aiHandling": "AI se ocupă",
+      "aiTurnedOff": "AI dezactivat",
+      "aiHandedOver": "AI a predat unui om",
+      "hasPhone": "Cu număr de telefon",
+      "noPhone": "Fără număr de telefon",
+      "phone": "Telefon",
+      "email": "E-mail",
+      "hasEmail": "Cu adresă de e-mail",
+      "noEmail": "Fără adresă de e-mail",
+      "date": "Data",
+      "tags": "Filtrează după etichete",
+      "tagsActive": "Filtrează după etichete ({count})",
+      "handledBy": "Gestionat de",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "Recenzii",
+      "reviewsRecommends": "Recomandă",
+      "reviewsDoesNotRecommend": "Nu recomandă"
+    },
+    "funnel": {
+      "active": "Filtre ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "Are etichete",
+      "tagsExclude": "Exclude etichetele",
+      "tagMatch": "Condiție etichete",
+      "orders": "Comenzi",
+      "assignee": "Responsabil",
+      "searchTags": "Caută etichete",
+      "searchAssignees": "Caută responsabili",
+      "untagged": "Fără etichete",
+      "matchAll": "Eticheta A și eticheta B (le are pe toate)",
+      "matchAny": "Eticheta A sau eticheta B (are cel puțin una)",
+      "matchNeedsTags": "Alege mai întâi cel puțin o etichetă la „Are etichete”.",
+      "orderAny": "Oricare",
+      "orderHas": "Are o comandă",
+      "orderNone": "Fără comandă",
+      "statusIs": "Starea comenzii este",
+      "statusIsNot": "Starea comenzii nu este",
+      "unassigned": "Neatribuite",
+      "loadError": "Etichetele nu au putut fi încărcate.",
+      "limit": "Cel mult {max} pot fi alese"
+    },
+    "source": {
+      "title": "Postări",
+      "commentsHint": "Afișează conversațiile de comentarii ale postărilor selectate.",
+      "search": "Caută postări",
+      "selected": "{count, plural, one {# postare selectată} other {# postări selectate}}",
+      "limit": "Cel mult {max} postări",
+      "applyExclude": "Filtrează (exclude)",
+      "loadError": "Postările nu au putut fi încărcate.",
+      "noPosts": "Nu s-a găsit nicio postare.",
+      "postMode": {
+        "label": "Mod",
+        "privateReplyDm": "Mesaje din comentarii"
+      },
+      "privateReplyHint": "Afișează conversațiile clienților care au primit un răspuns privat de la postările selectate.",
+      "noExclude": "„Filtrează (exclude)” funcționează doar cu Comentarii.",
+      "replacesMessages": "Filtrarea afișează comentariile și dezactivează filtrele Mesajelor.",
+      "replacesComments": "Filtrarea afișează mesajele și dezactivează filtrele Comentariilor.",
+      "replacesReviews": "Filtrarea dezactivează filtrul Recenzii.",
+      "notApplied": "Încă neaplicat",
+      "valuesSelected": "{count, plural, one {# valoare selectată} other {# valori selectate}}",
+      "valueLimit": "Cel mult {max} valori",
+      "selectedValues": "Valori selectate",
+      "remove": "Elimină {value}",
+      "loadValuesError": "Valorile nu au putut fi încărcate.",
+      "match": {
+        "label": "Combină valorile",
+        "any": "Oricare dintre ele (A sau B)",
+        "all": "Toate (A și B)",
+        "allLimit": "„A și B” acceptă cel mult {max} valori. Elimină câteva pentru a-l folosi."
+      },
+      "relation": {
+        "label": "Relație",
+        "touch": "Conține",
+        "origin": "Provine din",
+        "touchHint": "Clientul a întâlnit-o la un moment dat.",
+        "originHint": "De aici a venit clientul prima dată."
+      },
+      "ads": {
+        "title": "Reclame",
+        "choice": "Filtrează după",
+        "byAd": "Reclamă",
+        "byPlatform": "Platformă de reclame",
+        "exclusive": "Alege reclame sau o platformă de reclame, nu pe amândouă.",
+        "search": "Caută reclame după id sau titlu",
+        "empty": "Nicio reclamă nu a fost înregistrată încă. Reclamele apar aici după ce clienții încep o conversație dintr-una.",
+        "noMatch": "Nicio reclamă nu corespunde acestei căutări.",
+        "useId": "Folosește id-ul reclamei {id}"
+      },
+      "website": {
+        "title": "Site",
+        "kind": "Tipul valorii",
+        "pages": "Pagini",
+        "params": "Parametri de campanie",
+        "searchPages": "Caută pagini",
+        "searchPagesHint": "Scrie începutul adresei. https:// este opțional: shop.example.com/pricing găsește https://shop.example.com/pricing.",
+        "searchParams": "Caută parametri de campanie",
+        "searchParamsHint": "Scrie începutul parametrului, mai întâi numele: utm_campaign=spring.",
+        "noPages": "Nicio pagină nu a fost înregistrată încă. Paginile apar după ce vizitatorii îți scriu din web chat-ul site-ului tău.",
+        "noParams": "Niciun parametru de campanie nu a fost înregistrat încă. Apar după ce vizitatorii ajung printr-un link cu parametri utm_ sau ref.",
+        "noMatch": "Nimic nu începe cu acest text.",
+        "linkLimit": "Aceste adrese sunt prea lungi pentru un singur link. Elimină unele pentru a adăuga altele."
+      }
+    },
+    "postShortcut": {
+      "label": "Filtrează conversațiile din această postare",
+      "notFound": "Această postare nu este încă în lista ta de postări.",
+      "error": "Postarea nu a putut fi căutată."
+    },
+    "empty": "Nicio conversație",
+    "invalid": "Aceste filtre nu pot fi aplicate.",
+    "invalidFilter": "Filtrul \"{filter}\" face referire la ceva ce nu mai există.",
+    "clearFilters": "Șterge filtrele",
+    "date": {
+      "field": "Data după care se filtrează",
+      "created": "Creată",
+      "updated": "Actualizată",
+      "createdHint": "Ziua primului mesaj al clientului.",
+      "updatedHint": "Un mesaj nou, o sarcină finalizată sau redeschisă sau o modificare de atribuire sau etichetă.",
+      "presetsLabel": "Intervale rapide",
+      "presets": {
+        "thisWeek": "Săptămâna aceasta",
+        "lastWeek": "Săptămâna trecută",
+        "last60": "Ultimele 60 de zile"
+      },
+      "pickRange": "Alege o zi sau două zile pentru un interval.",
+      "range": "{from} – {to}",
+      "hours": "Orele zilei",
+      "hourFrom": "Ora de început",
+      "hourTo": "Ora de sfârșit",
+      "timezoneHint": "Orele sunt citite în fusul tău orar ({timezone}).",
+      "timezoneHintShared": "Orele sunt citite în {timezone}, fusul orar al acestui link. Dacă schimbi intervalul sau orele, se folosește fusul tău orar ({ownTimezone}).",
+      "updatedSpan": "Datele de actualizare pot acoperi cel mult {days} zile. Alege un interval mai scurt.",
+      "hoursSpan": "Cu un interval orar, perioada poate acoperi cel mult {days} zile. Alege un interval mai scurt.",
+      "clockChangeSpan": "Schimbarea orei adaugă o oră, așa că acest interval depășește puțin {days} zile. Alege o zi mai puțin."
+    },
+    "orderMark": {
+      "label": "Comandă creată",
+      "error": "Nu s-a putut actualiza marcajul de comandă.",
+      "mark": "Marchează ca comandă creată",
+      "unmark": "Elimină marcajul comenzii"
+    },
+    "tasks": {
+      "label": "Sarcini",
+      "open": "Deschise",
+      "closed": "Închise",
+      "complete": "Finalizează sarcina",
+      "reopen": "Redeschide sarcina"
+    }
+  },
+  "reviews": {
+    "headerLabel": "Recenzie",
+    "recommends": "{name} recomandă {page}",
+    "doesNotRecommend": "{name} nu recomandă {page}",
+    "reviewerFallback": "Un recenzor",
+    "pageFallback": "această Pagină",
+    "rating": "{rating} din {max} stele",
+    "reviewedOn": "Recenzat la {date}",
+    "firstSeenOn": "Văzută prima dată la {date}",
+    "deletedByReviewer": "Recenzorul a eliminat această recenzie.",
+    "repliesClosed": "Răspunsurile sunt închise, deoarece autorul a eliminat această recenzie.",
+    "inboxDisconnected": "Această Pagină este deconectată. Reconectați-o pentru a răspunde.",
+    "noContactInbox": "Acest contact nu are nicio conversație pe Pagina acestei recenzii, deci nu se poate trimite un răspuns.",
+    "detailsNotReceived": "Detaliile recenziei nu au fost primite încă",
+    "unavailable": "Această recenzie nu mai este disponibilă în {brand}.",
+    "rootReplyFailed": "Este posibil ca Facebook să nu accepte răspunsuri la această recenzie din {brand}. Puteți răspunde pe Facebook.",
+    "rowRecommends": "Recomandă",
+    "rowDoesNotRecommend": "Nu recomandă",
+    "rowDeleted": "Recenzie ștearsă",
+    "empty": "Recenziile apar aici când Facebook raportează o recenzie nouă sau un comentariu la una. Recenziile scrise înainte de activare nu sunt importate."
   }
 }

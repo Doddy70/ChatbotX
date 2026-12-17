@@ -75,6 +75,11 @@ export type ReceivedMessageResult = {
    * resolves it against the workspace catalog.
    */
   commerce?: IncomingCommerceEvent | null
+  /**
+   * Set when the message is an order created in the channel's own inbox.
+   * `createdAt` is the channel's own time for the order.
+   */
+  channelOrder?: { title?: string; amountText: string; createdAt: Date } | null
 }
 
 /**
@@ -108,6 +113,20 @@ export type CommentAnchor = {
    * Absent for a comment reply an agent sent by hand from the inbox.
    */
   automationId?: string
+  /**
+   * `private` only: the comment conversation this reply answers. The worker
+   * marks it (`Conversation.privateReplyAt`) before the first anchored send.
+   * Absent on a job enqueued before the field existed, which then sends
+   * unmarked.
+   */
+  sourceCommentConversationId?: string
+  /**
+   * `private` only: the internal `ChannelPost.id` of the post the comment was
+   * made on, recorded as the contact's private-reply source once the anchored
+   * DM is accepted. Absent on a job enqueued before the field existed (no
+   * source is recorded) and never the provider's post id.
+   */
+  channelPostId?: string
   /**
    * `private` only: the comment's single anchored DM has already been sent by
    * an earlier message in this run. Every later message must go out as a normal

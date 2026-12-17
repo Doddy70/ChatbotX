@@ -141,7 +141,7 @@ chatbotx working-hours-holidays delete <id>          # Delete a holiday
 
 ### `response-sla` (scope `inbox`)
 
-How long a customer message may wait for a human reply, counted in the assigned agent's working hours (clock time for unassigned conversations and agents without a schedule). Filter the inbox with `chatbotx conversations list --tags '["slaBreaching"]'` / `slaBreached`; the share of replies that met it is in `chatbotx analytics human-agent-stats` (`responseSlaMetPercent`). See `docs/working-hours.md`.
+How long a customer message may wait for a human reply, counted in the assigned agent's working hours (clock time for unassigned conversations and agents without a schedule). Filter the inbox with `chatbotx conversations list --tags slaBreaching` / `slaBreached`; the share of replies that met it is in `chatbotx analytics human-agent-stats` (`responseSlaMetPercent`). See `docs/working-hours.md`.
 
 ```bash
 chatbotx response-sla get                            # The policy, or null when none is set
@@ -383,12 +383,38 @@ chatbotx contacts coupons list <identifier>          # List coupons issued to co
 ### `conversations`
 
 ```bash
-chatbotx conversations list                          # [--botCategory --assignedId --channel --status --keyword
-                                                     #  --botEnabled --tags --contactFilter --cursor --perPage --sort --view]
-                                                     # Array/object filters are JSON strings: --status '["open"]'
+chatbotx conversations list                          # [--botCategory --assignedId --channel --keyword
+                                                     #  --botEnabled --tags --contactFilter --cursor --perPage --sort --view
+                                                     #  --kind --recommendation --replyState --order --resolution --tagIds --tagMatch --excludeTagIds
+                                                     #  --untagged --assignedIds --hasOrder --orderStatuses --excludeOrderStatuses
+                                                     #  --postIds --excludePostIds --postSourceMode
+                                                     #  --adIds --adProviders --adMatch --adRelation
+                                                     #  --websiteUrls --websiteParams --websiteMatch --websiteRelation
+                                                     #  --hasPhone --hasEmail --orderMarked --privateReplyStatus --postLiveState --aiState --providerAiState
+                                                     #  --dateField --from --to --hourFrom --hourTo --timezone]
+                                                     # Open conversations by default; filters combine with AND; perPage default 20, max 500 (see docs/inbox-filters.md)
+                                                     # --hasPhone / --hasEmail (the contact's phone / email field is present or empty) / --orderMarked true|false  --privateReplyStatus sent|notSent  --postLiveState live|notLive
+                                                     # --aiState handling|paused|turnedOff|handedOver (not with --botCategory / --botEnabled)
+                                                     # --providerAiState handling|turnedOff|handedOver (the channel provider's business AI on WhatsApp / Messenger; combines with --aiState, --botCategory, --botEnabled)
+                                                     # --dateField created|updated needs --from and --to (ISO 8601 date-time with Z or an offset, to exclusive; updated spans at most 92 days);
+                                                     #   an hour window needs --hourFrom, --hourTo (0-24) and --timezone (IANA name), at most 92 days
+                                                     # --kind direct|comment|review  --recommendation positive|negative|unknown (review threads only; implies kind review)
+                                                     # --replyState unreplied|readNoReply  --resolution open|closed|all
+                                                     # --order waitingLongest needs --replyState; a --cursor only works with the --order it came from
+                                                     # Id filters are repeated flags: --tagIds <id> --tagIds <id> (ids from `tags list`),
+                                                     #   --assignedIds u_<userId> --assignedIds t_<teamId> --assignedIds unassigned,
+                                                     #   --postIds <id> (ids from `channel-posts list-managed`; up to 20)
+                                                     # Source filters (direct conversations of customers who came from an ad / page / post):
+                                                     #   --adIds <adId> (ids from `ads referral-ads`) or --adProviders meta|google, with --adMatch any|all (`all` takes at most 10 values) and --adRelation touch|origin;
+                                                     #   --websiteUrls <page URL> and --websiteParams utm_campaign=<value> (values from `conversations website-sources`), with --websiteMatch any|all (`all` takes at most 10 values, pages and parameters together) and --websiteRelation touch|origin;
+                                                     #   --postSourceMode privateReplyDm --postIds <id> = customers who received a private reply from the post
+                                                     # --tags is a repeated flag: --tags slaBreaching --tags unread (a JSON array also works: --tags '["unread"]')
+                                                     # --contactFilter is the JSON of the criteria object; invalid JSON is rejected (422)
+                                                     # --status and --sort are deprecated: accepted and ignored
                                                      # --view compact drops ad attribution and thread-control metadata from contactInboxes (default full)
 chatbotx conversations get <id>
 chatbotx conversations participants list <id>   # [--perPage --cursor] members who replied, newest first (see docs/inbox-participants.md)
+chatbotx conversations website-sources --referenceType webPage|webParam   # [--search --perPage --cursor] pages (`https://host/path`) or campaign parameters (`utm_source=value`) visitors came through, oldest recorded first; --search is an anchored prefix of the stored value (the scheme is optional, the case of the scheme and host does not matter, the path is matched exactly, a parameter name is case-insensitive, a Unicode host matches once complete); the values feed `conversations list --websiteUrls / --websiteParams` (see docs/inbox-filters.md)
 chatbotx conversations assign add <id> --assignedId <assignedId>  # null clears the assignee
 chatbotx conversations archive add <id>
 chatbotx conversations unarchive add <id>
@@ -398,6 +424,8 @@ chatbotx conversations follow add <id>
 chatbotx conversations unfollow add <id>
 chatbotx conversations enable-bot add <id>
 chatbotx conversations disable-bot add <id>
+chatbotx conversations mark-order add <id>          # comment conversations only: mark as an order created (idempotent; 422 orderMarkNotSupported on any conversation that is not a post comment thread: direct, email or review); returns orderMarkedAt
+chatbotx conversations unmark-order add <id>        # reverse mark-order (idempotent); returns orderMarkedAt: null
 chatbotx conversations sync-message add <id>       # [--contactInboxId] re-read Messenger/Instagram history (90 days) and store missing messages; 409 while one runs
 
 # Messages
@@ -594,6 +622,23 @@ chatbotx saved-replies delete <id>
 
 ---
 
+### `reviews` (scope `inbox`)
+
+```bash
+chatbotx reviews list                                # [--inboxIds <id> (repeatable, up to 50) --recommendation positive|negative|unknown
+                                                     #  --includeDeleted true --from <ISO 8601 with Z or offset> --to <exclusive> --limit 1-100 --cursor]
+                                                     # Reviews left on connected Facebook pages, newest first seen first; each has the reviewer's
+                                                     # conversationId and how many review conversations it has
+chatbotx reviews get <id>
+chatbotx reviews reply <id> [--text <text>] [--mediaLibraryFileId <id>]
+                                                     # Public reply to the review itself (text, one image, or both); queued, follow it with
+                                                     # `messages get`. 409 reviewUnavailable: data.reason deleted|inboxDisconnected|
+                                                     # detailsNotReceived|rootNotFound. Reply to a comment under a review with `messages create`
+                                                     # (replyToMessageId + replyToMessageCreatedAt)
+```
+
+---
+
 ### `whatsapp`
 
 ```bash
@@ -726,6 +771,7 @@ chatbotx triggers update <id> --conditions <conditions> --actions <actions>
                                                      # One trigger runs at most about 20 times per contact per minute (fixed window); further runs are skipped.
                                                      # Condition `type`s contactCommentedOnPost / contactFirstCommentedOnPost fire on a Messenger, Instagram, Threads or TikTok post comment (every / the contact's first on that post);
                                                      # optional `sourceId` (inbox, from `inboxes list`) and `value` {scope: any|selected|publishedFromPosts, channelPostIds} (ids from `channel-posts list`).
+                                                     # Condition `type` channelOrderCreated (no other field) fires when an order is created in a Messenger Page's own inbox (Meta Business Suite); webhooks take it too, event channel_order_created.
                                                      # Those runs render {{post.link}} {{post.text}} {{post.published_at}} {{post.page_name}} {{post.id}} {{comment.text}} {{comment.id}} in their actions and flows
 chatbotx triggers settings update <id>               # [--name --active]  name/active only, conditions untouched
 chatbotx triggers delete <id>
@@ -787,10 +833,10 @@ chatbotx conversions settings get                    # orderEventDedup: oncePerO
 chatbotx conversions settings update --orderEventDedup <oncePerOrder|perSource>
 chatbotx conversion-destinations list                # [--classification --platform --channel --hasAdCustomers --connected --search --sort --limit --cursor] Pages / WhatsApp numbers / Google Ads with state, stuck setup step, counts
 chatbotx conversion-destinations get <destinationKey>
-chatbotx conversion-events list                      # [--platform --destinationKey --destinationKeys --event --source --status --importId --ruleId --search --from --to --limit --cursor]
-chatbotx conversion-events get <id>                  # mc_ (Meta), ac_ (Auto send), ga_ (Google Ads); detail carries products, errorCode, importRow, resentAs, actions
+chatbotx conversion-events list                      # Meta, Google Ads and TikTok (--platform meta|google|tiktok) [--platform --destinationKey --destinationKeys --event --source --status --importId --ruleId --search --from --to --limit --cursor]
+chatbotx conversion-events get <id>                  # mc_ (Meta), ac_ (Auto send), ga_ (Google Ads), tt_ (TikTok, read-only); detail carries products, errorCode, importRow, resentAs, actions
 chatbotx conversion-events create --destinationKey <key> --events '[...]'  # Send up to 100 sales or leads to Meta (in-store customers too); [--dryRun --testEventCode]; 5 calls / 10 s / workspace
-chatbotx conversion-events retry <id>                # Retry a failed Meta event once (notRetryable + data.reason when not allowed)
+chatbotx conversion-events retry <id>                # Retry a failed Meta event or Google Ads conversion (ga_) once (notRetryable + data.reason when not allowed)
 chatbotx conversion-events resend <id> [--idempotencyKey]  # Send a copy of a finished Meta event as a new one
 chatbotx conversion-events import-template           # [--language] XLSX template as base64
 chatbotx conversion-events imports-upload-url        # Step 1: declare the file, get a presigned URL + fileId
@@ -822,7 +868,7 @@ chatbotx ads funnel                                  # Get ad conversion funnel
 chatbotx ads funnel-timeseries                       # Get daily ad conversion funnel
 chatbotx ads capi-delivery                           # Get Conversions API delivery status
 chatbotx ads conversions-export                      # Export conversion rows [--allChannels]
-chatbotx ads referral-ads                            # List ads contacts recently came from [--search --limit]
+chatbotx ads referral-ads                            # List ads contacts recently came from, each with its ad platform (`provider`: meta | google) [--search --provider --limit]
 chatbotx ads referral-stats                          # Contacts and conversions per ad [--from --to --tz --channel --limit]
 chatbotx ads ad-accounts list <channel>               # List channel ad accounts
 chatbotx ads analytics-overview                      # Get ad analytics overview
@@ -1191,12 +1237,27 @@ chatbotx folders delete <id>
 
 ### `google-ads`
 
-Read-only (scope `ads`); recording conversions, retrying and connecting stay in the Google Ads settings UI.
+Scope `ads`. Read-only except the Inbox order setting; recording conversions, retrying and connecting stay in the Google Ads settings UI.
 
 ```bash
 chatbotx google-ads stats --from <YYYY-MM-DD> --to <YYYY-MM-DD>  # Conversion statistics [--tz --channel --conversionActionId]
 chatbotx google-ads events                            # List conversion events [--status --channel --conversionActionId --since --until --page --perPage]
 chatbotx google-ads connection                        # Connection status, consent and synced conversion actions
+chatbotx google-ads order-settings get                # Inbox order reporting: chosen conversion action and the usable ones
+chatbotx google-ads order-settings update --enabled true --conversionActionId <id>  # Report confirmed, paid Inbox orders to Google Ads
+```
+
+### `tiktok-events`
+
+`connection create` asks TikTok to accept the token first (422 `tiktokPermissionDenied` otherwise).
+
+```bash
+chatbotx tiktok-events connection get                 # Pixel, status, test event code, order switches (never the token)
+chatbotx tiktok-events connection create --pixelCode <code> --accessToken <token>  # Connect [--testEventCode --sendAllOrders]
+chatbotx tiktok-events connection update              # [--testEventCode <code|null> --sendAllOrders <bool> --orderPurchaseEnabled <bool>]
+chatbotx tiktok-events connection delete              # Disconnect (history stays)
+chatbotx tiktok-events test-event                     # Send a test Purchase [--testEventCode]
+chatbotx tiktok-events events                         # Sent events, newest first [--limit --cursor]
 ```
 
 ---
@@ -1570,12 +1631,15 @@ chatbotx contacts pipeline-items list <identifier>      # A contact's items acro
 ### `orders`
 
 ```bash
-chatbotx orders list                                    # [--status --source --paymentStatus --fulfillmentStatus --contactId --from --to --keyword --page --perPage]
+chatbotx orders list                                    # [--status --source --paymentStatus --fulfillmentStatus --adSource --contactId --from --to --keyword --page --perPage]
 chatbotx orders export                                  # The same filters as list, as one CSV (up to 5000 rows)
 chatbotx orders get <id>                                # Lines, totals and status history
-chatbotx orders create --items <json>                   # From product ids [--paymentMethod cod|stripe|paypal --contact --customerName --customerPhone --shippingAddress --note]
+chatbotx orders quote --items <json>                    # What create would charge now [--shippingType --shippingTotal --discountAmount --discountCode]; writes nothing
+chatbotx orders create --items <json>                   # From product ids [--paymentMethod cod|stripe|paypal|bankTransfer --markPaid --conversationId --shippingTotal --discountAmount --contact --customerName --customerPhone --shippingAddress --note]; a line may carry `unitPrice`
+chatbotx orders update <id>                             # Customer details only [--customerName --customerPhone --customerEmail --shippingAddress --note]
+chatbotx orders mark-paid <id>                          # Cash on delivery / bank transfer → paid; answers whether a Purchase went to Meta
 chatbotx orders payment-link add <id>                   # Stripe/PayPal page to pay a pending online order; send `url` to the customer
-chatbotx orders accept <id>                             # pending → accepted; an online order only once paid [--message, sent to the customer]
+chatbotx orders accept <id>                             # pending → accepted; an online order only once paid; a manual order needs a phone [--message, sent to the customer]
 chatbotx orders ship <id>                               # accepted → shipped [--message]
 chatbotx orders conclude <id>                           # → completed; COD becomes paid [--message]
 chatbotx orders cancel <id>                             # [--message as the reason] puts stock back; refunds an online payment first
@@ -1672,6 +1736,10 @@ chatbotx open-hours delete <id>                         # Users become always op
 ```bash
 chatbotx ecommerce settings get                         # Store settings (general/payments/shipping/checkout)
 chatbotx ecommerce settings update                      # [--general <json> --payments <json> --shipping <json> --checkout <json>] partial per group
+chatbotx ecommerce order-message-templates get          # Templates Inbox orders are confirmed with, per inbox (WhatsApp, Zalo ZNS)
+chatbotx ecommerce order-message-templates update       # [--whatsapp <json> --zaloZns <json>] replaces them; {} = the confirmation text
+chatbotx ecommerce ad-signals get                       # Which ad platforms paid Inbox orders are reported to (Meta, Google Ads, TikTok)
+chatbotx ecommerce ad-signals update                    # [--meta <json> --googleAds <json> --tiktok <json>] only the platforms given
 chatbotx ecommerce analytics                            # Sales dashboard [--from YYYY-MM-DD --to YYYY-MM-DD], workspace timezone; today by default
 ```
 
@@ -1901,6 +1969,8 @@ chatbotx webchats delete <id>
 ```bash
 chatbotx zalo-channels list|get <id>
 chatbotx zalo-channels tag-sync update <id> --enabled <enabled>
+chatbotx zalo-channels zns-templates list <id>              # Approved ZNS templates of the OA (permission: denied when Zalo refuses ZNS for it)
+chatbotx zalo-channels zns-template get <id> <templateId>   # One ZNS template with its variables
 ```
 
 ---

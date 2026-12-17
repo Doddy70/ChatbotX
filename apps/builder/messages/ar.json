@@ -23,7 +23,6 @@
     "syncMessagesDone": "تمت مزامنة {count} من الرسائل المفقودة",
     "syncMessagesUpToDate": "الرسائل محدّثة",
     "archive": "أرشفة",
-    "unarchive": "إلغاء الأرشفة",
     "archiveConversation": "أرشفة المحادثة",
     "assign": "إسناد",
     "assignConversation": "إسناد المحادثة",
@@ -1180,6 +1179,7 @@
       "boughtItems": "اشترى العناصر",
       "totalSpent": "إجمالي الإنفاق",
       "numberOfOrders": "عدد الطلبات",
+      "channelOrderCreated": "الطلبات من Meta Business Suite",
       "shoppingCartTotal": "إجمالي سلة التسوق",
       "shoppingCartSubtotal": "المجموع الفرعي لسلة التسوق",
       "shoppingCartIsEmpty": "سلة التسوق فارغة",
@@ -1189,11 +1189,24 @@
       "lastUserInputType": "نوع آخر إدخال من المستخدم",
       "archived": "مؤرشف",
       "blocked": "محظور",
-      "noAdminReply": "لا يوجد رد من المشرف",
       "contactCreatedAt": "تاريخ إنشاء جهة الاتصال",
       "fromCtwaAd": "من الإعلانات",
       "fromGoogleAd": "من إعلانات Google",
+      "fromTiktokAd": "من إعلان TikTok",
       "clickedAd": "نقر على الإعلان",
+      "clickedAdProvider": "منصة الإعلانات التي نقر عليها",
+      "visitedWebPage": "صفحة الويب التي زارها",
+      "visitedWebParam": "زار بمعلمة حملة",
+      "privateReplyReceived": "تلقى رداً خاصاً من منشور",
+      "originatedFromAd": "المصدر: إعلان",
+      "originatedFromAdProvider": "المصدر: منصة إعلانات",
+      "originatedFromWebPage": "المصدر: صفحة ويب",
+      "originatedFromWebParam": "المصدر: معلمة حملة",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "تحويل الإعلان",
       "lastUserInputTypes": {
         "text": "نص",
@@ -1211,7 +1224,13 @@
         "lead": "عميل محتمل",
         "purchase": "شراء"
       },
-      "pipelineItem": "عنصر في خط سير العمل"
+      "pipelineItem": "عنصر في خط سير العمل",
+      "botState": "حالة البوت",
+      "firstMessageAt": "أول رسالة",
+      "orderMarked": "تعليق مُعلَّم بإنشاء طلب",
+      "commentedDuringLive": "علّق أثناء بث مباشر",
+      "reviewRecommendation": "مراجعة الصفحة",
+      "orderStatus": "حالة الطلب"
     },
     "fieldGroups": {
       "opportunity": "الفرصة",
@@ -1278,6 +1297,7 @@
     },
     "noTopic": "بدون موضوع",
     "trackingSince": "يتم التتبع منذ {date}. لا يتم تضمين النشاط السابق.",
+    "channelOrderCreatedHint": "تُحتسب طلبات المتجر الإلكتروني ضمن \"عدد الطلبات\".",
     "pipelineItem": {
       "anyPipeline": "أي خط سير عمل",
       "anyStatus": "أي حالة",
@@ -1316,7 +1336,8 @@
     "restricted": {
       "value": "مخفي",
       "label": "ليس لديك إذن لعرض هذا الشرط أو تغييره."
-    }
+    },
+    "reviewRecommendationUnknown": "التوصية غير محددة"
   },
   "channels": {
     "title": "القنوات",
@@ -3139,7 +3160,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3455,7 +3477,8 @@
       "sendChannelPost": "إرسال منشور",
       "zaloPersonal": "Zalo الشخصي",
       "zaloPersonalFindUser": "البحث عن مستخدم Zalo/إضافته",
-      "zaloPersonalFriendRequest": "إرسال طلب صداقة على Zalo"
+      "zaloPersonalFriendRequest": "إرسال طلب صداقة على Zalo",
+      "sendTiktokEvent": "إرسال حدث TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3833,6 +3856,24 @@
     },
     "getUserData": {
       "voiceHint": "يجيب المتصلون بالتحدث أو باستخدام لوحة المفاتيح مع إنهاء الإدخال بـ #. غالبًا ما يُساء سماع البريد الإلكتروني والروابط."
+    },
+    "adEventChannel": {
+      "unsupported": "هذه القناة غير مدعومة. سيتم تخطي الخطوة.",
+      "partial": "تعمل فقط لجهات اتصال {channels}. يتم تخطي جهات الاتصال على القنوات الأخرى."
+    },
+    "sendTiktokEvent": {
+      "description": "يُبلغ بكيل TikTok الخاص بك عن جهة الاتصال هذه. تتم المطابقة بالهاتف أو البريد الإلكتروني؛ لا تُرسل جهة اتصال بدونهما.",
+      "connectLink": "ربط TikTok Events",
+      "eventName": "الحدث",
+      "orderId": "معرّف الطلب",
+      "orderIdHint": "اختياري. يُبلغ عن نفس المعرّف مرة واحدة. اتركه فارغًا للإبلاغ في كل تشغيل.",
+      "validation": {
+        "valueInvalid": "أدخل رقمًا، مثل 49.90",
+        "currencyInvalid": "أدخل رمز عملة من 3 أحرف، مثل VND",
+        "orderIdTooLong": "حتى 64 حرفًا",
+        "currencyRequired": "أدخل العملة أيضًا",
+        "valueRequired": "أدخل القيمة أيضًا"
+      }
     }
   },
   "folders": {
@@ -4701,6 +4742,11 @@
     "commentMediaUnavailable": "يحتوي هذا التعليق على صورة GIF أو ملصق أو صورة لا يمكن عرضها",
     "unsupportedContent": "لا يمكن عرض هذه الرسالة (مثل صورة GIF أو رسالة صوتية) هنا. افتح التطبيق لعرضها.",
     "unsupportedContentPreview": "أرسل رسالة غير مدعومة",
+    "unsupportedContentOpenApp": "افتح التطبيق لعرضه.",
+    "channelOrder": {
+      "title": "طلب: {amountText}",
+      "note": "تم إنشاؤه في صندوق وارد القناة. راجع حالته هناك."
+    },
     "messageDeleted": "تم حذف الرسالة.",
     "sendFailed": "فشل الإرسال",
     "repliedToStory": "رد على قصتك",
@@ -4900,7 +4946,12 @@
     "sendChannelPostPostRequired": "اختر منشورًا لإرساله.",
     "mediaCaptionUnsupported": "لا يمكن لهذه القناة إرسال تسمية توضيحية مع الوسائط. احذف التسمية، أو وجّه هذه العقدة إلى قناة تدعمها.",
     "mediaCaptionTooLongForChannel": "التسمية التوضيحية أطول مما تسمح به هذه القناة. اختصرها.",
-    "mediaNoteUnsupported": "لا يمكن لهذه القناة إرسال رسائل صوتية أو رسائل فيديو دائرية. أوقف خيار الإرسال كملاحظة."
+    "mediaNoteUnsupported": "لا يمكن لهذه القناة إرسال رسائل صوتية أو رسائل فيديو دائرية. أوقف خيار الإرسال كملاحظة.",
+    "tiktokAd": {
+      "cameFrom": "جاء من إعلان TikTok:",
+      "adId": "معرّف الإعلان: {adId}",
+      "watchVideo": "مشاهدة الفيديو"
+    }
   },
   "instagram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Instagram.",
@@ -6470,6 +6521,7 @@
       "userAskedAboutProduct": "جهة الاتصال سألت عن منتج",
       "cartAbandoned": "تم التخلي عن السلة",
       "newOrder": "طلب جديد",
+      "channelOrderCreated": "طلب جديد من Meta Business Suite",
       "orderAccepted": "تم قبول الطلب",
       "orderShipped": "تم شحن الطلب",
       "orderConcluded": "تم إكمال الطلب",
@@ -7731,7 +7783,6 @@
       "checkUpdate": "التحقق من تحديث الترخيص",
       "exportUsage": "Export usage",
       "refreshOutcome": "تحديث الترخيص: {outcome}",
-      "pasteDescription": "للنشر دون اتصال: الصق رمز الترخيص الجديد الذي استلمته. يجب أن يعود إلى الترخيص نفسه.",
       "pastePlaceholder": "الصق رمز الترخيص",
       "pasteButton": "Apply token",
       "pasteStored": "تم تطبيق رمز الترخيص",
@@ -7745,15 +7796,90 @@
       "redeemed": "تم استرداد رمز الترخيص.",
       "redeemFailed": "تعذّر استرداد الرمز ({reason}).",
       "redeemedNotStored": "تم تطبيق الرمز، لكن لم يتم حفظ مفتاح الترخيص الجديد. استخدم «التحقق من تحديث الترخيص».",
-      "refreshFailed": "فشل تحديث الترخيص ({reason}).",
-      "refreshSuperseded": "مفتاح ترخيص أحدث قيد الاستخدام بالفعل.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "لا توجد حزم سعة متاحة حاليًا.",
       "buyFailed": "تعذّر بدء الدفع ({reason}).",
-      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات."
+      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات.",
+      "activate": {
+        "title": "التفعيل برمز",
+        "description": "أدخل رمز استرداد لترخيص هذا النظام. يمكنك استرداد رموز إضافية لاحقًا لرفع فئتك.",
+        "placeholder": "رمز الترخيص",
+        "button": "تفعيل",
+        "success": "تم تفعيل الترخيص.",
+        "failed": "تعذّر التفعيل ({reason}).",
+        "errors": {
+          "already_activated": "هذا النظام مرخّص بالفعل.",
+          "not_enterprise": "التراخيص خاصة بإصدار المؤسسات فقط.",
+          "not_found": "هذا الرمز غير موجود.",
+          "void": "لم يعد هذا الرمز صالحًا.",
+          "already_redeemed": "تم استخدام هذا الرمز من قبل.",
+          "not_a_tier_code": "يضيف هذا الرمز سعة إلى ترخيص قائم. فعّل برمز ترخيص أولًا.",
+          "no_tier_configured": "رموز الترخيص غير متاحة حاليًا. تواصل مع الدعم.",
+          "rate_limited": "محاولات كثيرة جدًا. حاول مرة أخرى بعد ساعة.",
+          "below_minimum_tier": "يحتاج أول ترخيص إلى {minimum} رموز على الأقل؛ لقد أضفت {have}. أضف المزيد من الرموز.",
+          "license_revoked": "تم إلغاء هذا الترخيص. تواصل مع الدعم.",
+          "max_tier_reached": "عدد الرموز أكبر مما تقبله أعلى فئة ترخيص. أزل الرموز الزائدة وحاول مرة أخرى."
+        },
+        "addCode": "إضافة رمز",
+        "removeCode": "إزالة الرمز",
+        "duplicateCode": "هذا الرمز موجود بالفعل في القائمة.",
+        "codesAdded": "{count, plural, one {# رمز جاهز} other {# رموز جاهزة}}",
+        "progress": "{count}/{minimum} رموز",
+        "notStored": "استُخدمت الرموز، لكن تعذّر حفظ الترخيص ({reason}). تواصل مع الدعم واذكر الترخيص {licenseId}."
+      },
+      "daysRemaining": "الأيام المتبقية: {count}",
+      "lifetime": "دائم",
+      "graceEnds": "تنتهي فترة السماح",
+      "copyInstallationId": "نسخ معرّف التثبيت",
+      "copied": "تم النسخ",
+      "unlimited": "غير محدود",
+      "noLicenseUsage": "لا يوجد ترخيص بعد. تظهر حدود الاستخدام بمجرد تفعيل ترخيص.",
+      "redeemLabel": "رمز الترخيص",
+      "refreshOutcomes": {
+        "refreshed": "تم التحديث",
+        "unchanged": "محدّث بالفعل",
+        "skipped": "تم التخطي: {reason}",
+        "failed": "فشل: {reason}",
+        "reasons": {
+          "requestFailed": "تعذّر الوصول إلى خادم التراخيص",
+          "http": "خطأ HTTP {status}",
+          "badBody": "استجابة غير متوقعة من الخادم",
+          "rejectedToken": "تم رفض الترخيص المُرجَع",
+          "superseded": "مفتاح ترخيص أحدث قيد الاستخدام بالفعل",
+          "exception": "خطأ غير متوقع",
+          "unreadable": "الترخيص المخزّن غير قابل للقراءة",
+          "community": "إصدار المجتمع",
+          "disabled": "تحديث الترخيص معطّل",
+          "noLicense": "لا يوجد ترخيص للتحديث",
+          "unknown": "سبب غير معروف"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "تحديث الترخيص",
+          "description": "اطلب الآن رمزًا أحدث من خادم التراخيص. يعمل أيضًا تلقائيًا كل ساعة."
+        },
+        "redeem": {
+          "title": "استبدال رمز",
+          "description": "أضف سعة أو مدّد ترخيصك برمز استبدال."
+        },
+        "token": {
+          "title": "رمز غير متصل",
+          "description": "عمليات النشر غير المتصلة: الصق رمز الترخيص الجديد الذي استلمته. يجب أن يعود لنفس الترخيص."
+        },
+        "export": {
+          "title": "تصدير الاستخدام",
+          "description": "نزّل استخدام هذا النشر كملف JSON."
+        },
+        "buy": {
+          "title": "شراء المزيد",
+          "description": "أضف سعة إلى ترخيصك عبر باقة لمرة واحدة أو متكررة."
+        }
+      },
+      "setLicenseKey": "تعذّر التحقق من هذا الترخيص. اضبط LICENSE_KEY على مفتاح الترخيص من المورّد وأعد التشغيل."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
@@ -8103,7 +8229,8 @@
     "paymentMethods": {
       "cod": "الدفع عند الاستلام",
       "stripe": "بطاقة",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "تحويل بنكي"
     },
     "shippingTypes": {
       "delivery": "التوصيل إلى العميل",
@@ -8166,6 +8293,64 @@
       "loading": "جارٍ التحميل...",
       "loadError": "تعذر تحميل تفاصيل الطلب",
       "close": "إغلاق"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "المعلومات",
+        "createOrder": "إنشاء طلب"
+      },
+      "customer": "العميل",
+      "products": "المنتجات",
+      "quantityShort": "الكمية ({count})",
+      "unitPrice": "سعر الوحدة",
+      "noProducts": "لا توجد منتجات بعد. ابحث لإضافة منتج.",
+      "payment": "الدفع",
+      "freeShipping": "شحن مجاني",
+      "bankTransferPaid": "تحويل بنكي (مدفوع)",
+      "orderValue": "قيمة الطلب",
+      "due": "المتبقي للتحصيل",
+      "confirmHint": "عند التأكيد يتلقى العميل تأكيد الطلب.",
+      "reset": "إعادة تعيين",
+      "create": "إنشاء طلب",
+      "created": "تم إنشاء الطلب #{number}",
+      "createError": "تعذر إنشاء الطلب",
+      "phoneUsed": "رقم الهاتف هذا لديه الطلب #{number} الذي أُنشئ في {date}",
+      "removeLine": "إزالة السطر",
+      "chooseVariant": "اختر خيارًا",
+      "searchProducts": "ابحث عن المنتجات",
+      "stock": "المخزون: {count}",
+      "productUnavailable": "نفد من المخزون أو غير متاح",
+      "ordersTitle": "الطلبات ({count})",
+      "noOrders": "لا توجد طلبات بعد.",
+      "confirm": "تأكيد",
+      "confirmed": "تم تأكيد الطلب",
+      "markPaid": "تحديد كمدفوع",
+      "paidMarked": "تم التحديد كمدفوع",
+      "paidAndPurchaseSent": "تم التحديد كمدفوع وإرسال الشراء إلى Meta",
+      "markPaidError": "تعذر تحديد الطلب كمدفوع",
+      "phoneRequired": "لا يوجد رقم هاتف للمستلم في الطلب",
+      "noPhone": "لا يوجد هاتف",
+      "edit": "تعديل",
+      "editTitle": "تعديل الطلب #{number}",
+      "save": "حفظ",
+      "saved": "تم تحديث الطلب #{number}",
+      "saveError": "تعذر حفظ الطلب",
+      "createdAt": "تاريخ الإنشاء",
+      "shipTo": "الشحن إلى",
+      "viewOrder": "فتح الطلب",
+      "moreActions": "إجراءات أخرى",
+      "quoteError": "تعذر حساب سعر الطلب. تحقق من المنتجات وحاول مرة أخرى.",
+      "discountTooLarge": "الخصم أكبر من قيمة المنتجات.",
+      "productDiscount": "خصم المنتج"
+    },
+    "adSource": {
+      "label": "مصدر الإعلان",
+      "options": {
+        "meta": "إعلان فيسبوك / إنستغرام",
+        "tiktok": "إعلان تيك توك",
+        "google": "إعلان جوجل",
+        "none": "ليس من إعلان"
+      }
     }
   },
   "products": {
@@ -9035,7 +9220,8 @@
     },
     "event": {
       "custom": "حدث مخصص",
-      "googleConversion": "تحويل Google Ads"
+      "googleConversion": "تحويل Google Ads",
+      "tiktokEvent": "حدث تيك توك"
     },
     "fix": {
       "addRule": "إضافة قاعدة",
@@ -9050,7 +9236,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "صفحة Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "بكسل تيك توك"
     },
     "outcome": {
       "channelUnsupported": "غير متاح لنوع تسجيل الدخول هذا",
@@ -9079,7 +9266,8 @@
         "platform": "المنصة",
         "platformAll": "كل المنصات",
         "platformMeta": "Meta",
-        "range": "الفترة"
+        "range": "الفترة",
+        "platformTiktok": "تيك توك"
       },
       "results": {
         "byEvent": "حسب الحدث",
@@ -9390,7 +9578,8 @@
           "testEvent": "لا يمكن إعادة إرسال حدث تجريبي.",
           "tooOld": "لم تعد Meta تقبل حدثًا بهذا القدم.",
           "contactNotAccessible": "ليس لديك صلاحية الوصول إلى هذا العميل. اسأل مشرف مساحة العمل.",
-          "assignedContactsOnly": "لا يمكن للأعضاء المقيّدين بجهات الاتصال المعيّنة لهم إعادة إرسال أحداث المتجر."
+          "assignedContactsOnly": "لا يمكن للأعضاء المقيّدين بجهات الاتصال المعيّنة لهم إعادة إرسال أحداث المتجر.",
+          "superAdminOnly": "يمكن للمشرف الأعلى لمساحة العمل فقط إعادة محاولة تحويل Google Ads."
         }
       },
       "detail": {
@@ -9426,7 +9615,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "المنتجات",
         "matchedByChat": "الدردشة",
-        "matchedByInStore": "الهاتف أو البريد الإلكتروني"
+        "matchedByInStore": "الهاتف أو البريد الإلكتروني",
+        "receivedTiktok": "ما استلمه تيك توك"
+      },
+      "tiktokStatus": {
+        "sent": "استلمه تيك توك",
+        "failed": "لم يقبله تيك توك"
       }
     },
     "send": {
@@ -10841,6 +11035,11 @@
         "note": "قد تستغرق Google ساعات لتحديث تقاريرها، وتتبع الأعداد إعدادات الإجراء نفسه، لذا فالفروق الصغيرة طبيعية.",
         "unavailable": "تقارير Google Ads غير متاحة حاليًا."
       }
+    },
+    "orderPurchase": {
+      "title": "طلبات صندوق الوارد",
+      "description": "يُفعَّل إبلاغ Google Ads بطلبات صندوق الوارد المؤكدة والمدفوعة مع منصات الإعلانات الأخرى في إعدادات المتجر.",
+      "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
     }
   },
   "minigames": {
@@ -12284,6 +12483,7 @@
       "payments": "المدفوعات",
       "shipping": "الشحن",
       "checkout": "إتمام الشراء",
+      "adSignals": "إبلاغ الإعلانات بالطلبات",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12612,6 +12812,83 @@
           "succeeded": "نجحت آخر مزامنة",
           "failed": "فشلت آخر مزامنة"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "تأكيد الطلب عبر WhatsApp",
+      "whatsappDescription": "أكّد الطلبات المنشأة في صندوق الوارد بقالب معتمد لكل رقم WhatsApp. يصل القالب إلى العميل حتى بعد 24 ساعة من آخر رسالة له. الرقم الذي ليس له قالب يتلقى نص التأكيد.",
+      "noWhatsappInboxes": "لا يوجد رقم WhatsApp متصل.",
+      "template": "القالب",
+      "templatePlaceholder": "اختر قالبًا معتمدًا",
+      "noTemplates": "لا يوجد قالب معتمد",
+      "templateMissing": "لم يعد هذا القالب معتمدًا. اختر قالبًا آخر.",
+      "fieldPlaceholder": "اختر ما يملؤه",
+      "fixedText": "نص ثابت",
+      "remove": "إزالة القالب",
+      "fields": {
+        "orderNumber": "رقم الطلب",
+        "customerName": "اسم العميل",
+        "customerPhone": "رقم الهاتف",
+        "total": "إجمالي الطلب",
+        "itemCount": "عدد المنتجات",
+        "itemsSummary": "المنتجات",
+        "paymentMethod": "طريقة الدفع",
+        "paymentStatus": "حالة الدفع",
+        "shippingAddress": "عنوان التوصيل",
+        "orderDate": "تاريخ الطلب"
+      },
+      "zaloTitle": "تأكيد الطلب عبر Zalo ZNS",
+      "zaloDescription": "أكّد الطلبات المنشأة في صندوق الوارد على حساب Zalo الرسمي بقالب ZNS معتمد يُرسل إلى رقم هاتف الطلب. تفرض Zalo رسومًا على كل رسالة. عندما ترفض Zalo رسالة، يتلقى العميل نص التأكيد.",
+      "znsNoPermission": "لا يوجد إذن ZNS",
+      "znsPermissionDenied": "لم تمنح Zalo هذا الحساب الرسمي إذن إرسال ZNS. سجّل الحساب في ZNS من خلال ZBS Account في Zalo، ثم أعد تحميل هذه الصفحة.",
+      "znsTag": {
+        "transaction": "الوسم 1 – معاملة",
+        "customerCare": "الوسم 2 – خدمة العملاء",
+        "promotion": "الوسم 3 – ترويج"
+      },
+      "znsTagHoursWarning": "ترسل Zalo قوالب الوسمين 2 و3 من 7:00 إلى 22:00 فقط. الطلب المؤكَّد خارج هذه الساعات يتلقى نص التأكيد بدلاً منها. اختر قالباً بالوسم 1 – معاملة."
+    },
+    "adSignals": {
+      "description": "اختر منصات الإعلانات التي تُبلَّغ بالطلب المؤكد والمدفوع الذي أُنشئ في صندوق الوارد. يُبلَّغ عن كل طلب مرة واحدة لكل منصة.",
+      "connected": "متصل",
+      "notConnected": "غير متصل",
+      "eventsHint": "الأحداث المرسلة والأخطاء وإعادة المحاولة موجودة في",
+      "eventsLink": "التحويلات ← الأحداث",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "يرسل حدث Purchase إلى مجموعة بيانات قناة الطلب (Messenger أو Instagram أو WhatsApp). لا تُرسل طلبات القنوات الأخرى.",
+        "destinations": "{count, plural, one {# وجهة متصلة} other {# وجهة متصلة}}",
+        "connect": "اربط مجموعة بيانات في التحويلات ← الوجهات",
+        "orderEvents": {
+          "title": "الأحداث المرسلة حسب حالة الطلب",
+          "description": "يُرسل الشراء حسب الإعداد أعلاه. تُرسل الأحداث الأخرى تلقائيًا عندما يصل الطلب إلى تلك الحالة، فقط للعملاء القادمين من إعلان Meta، مع إجمالي الطلب.",
+          "purchase": "شراء",
+          "events": {
+            "orderCreated": "تم إنشاء الطلب",
+            "orderShipped": "تم شحن الطلب",
+            "orderDelivered": "تم تسليم الطلب",
+            "orderCanceled": "تم إلغاء الطلب",
+            "orderReturned": "تم إرجاع الطلب"
+          },
+          "partial": "{count, plural, one {على # قناة فقط} other {على # قنوات فقط}}",
+          "hint": "يصبح كل حدث محدد قاعدة إرسال تلقائي على كل قناة متصلة. يمكنك عرضها وتعديلها في Conversions → المصادر."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "يرسل إجمالي الطلب إلى إجراء التحويل المختار. يُبلَّغ فقط عن العملاء القادمين من إعلان Google.",
+        "conversionAction": "إجراء التحويل",
+        "conversionActionPlaceholder": "اختر إجراء تحويل",
+        "hint": "يُرسل إجمالي الطلب وعملته كقيمة للتحويل.",
+        "connect": "اربط Google Ads في الإعدادات ← التكاملات"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "يرسل حدث Purchase إلى بكسل TikTok. يطابق TikTok المشترين برقم الهاتف أو البريد الإلكتروني.",
+        "sendAllOrders": "الإبلاغ أيضًا عن طلبات القنوات الأخرى",
+        "connect": "اربط TikTok Events في الإعدادات ← التكاملات",
+        "reconnectNeeded": "يلزم إعادة الاتصال",
+        "testMode": "وضع الاختبار"
       }
     }
   },
@@ -15980,5 +16257,240 @@
       "some": "{channel}: {styles} فقط",
       "none": "{channel} يعرض الرموز كما كُتبت"
     }
+  },
+  "tiktokEvents": {
+    "title": "أحداث TikTok",
+    "description": "اربط بكسل TikTok للإبلاغ عن الطلبات المؤكدة والمدفوعة كأحداث Purchase حتى تُحسِّن إعلانات TikTok للمشترين.",
+    "pixelCode": "رمز البكسل",
+    "accessToken": "رمز الوصول",
+    "accessTokenSaved": "محفوظ — الصق رمزًا جديدًا لاستبداله",
+    "accessTokenHint": "Events Manager ← البكسل ← الإعدادات ← Events API ← إنشاء رمز وصول.",
+    "testEventCode": "رمز الحدث التجريبي",
+    "testEventCodeHint": "Events Manager ← الأحداث التجريبية. أثناء تعيينه تُرسل كل الأحداث كأحداث تجريبية؛ امسحه لإرسال أحداث حقيقية.",
+    "matchingNote": "تطابق TikTok المشترين برقم الهاتف والبريد الإلكتروني المشفّرين، لا بالنقر على الإعلان. لا تُرسل الطلبات بدون هاتف أو بريد.",
+    "connect": "اتصال",
+    "save": "حفظ",
+    "saved": "تم الحفظ",
+    "saveFailed": "تعذر الحفظ",
+    "disconnect": "قطع الاتصال",
+    "disconnected": "تم قطع الاتصال",
+    "sendTest": "إرسال حدث تجريبي",
+    "testSent": "تم إرسال الحدث التجريبي. راجع Events Manager ← الأحداث التجريبية.",
+    "testRefused": "رفضت TikTok الحدث: {message}",
+    "eventsTitle": "الأحداث المرسلة",
+    "eventsDescription": "أحدث الأحداث المرسلة إلى TikTok، مرة لكل طلب.",
+    "noEvents": "لا توجد أحداث بعد.",
+    "columns": {
+      "time": "الوقت",
+      "event": "الحدث",
+      "value": "القيمة",
+      "status": "الحالة"
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "sent": "تم الإرسال",
+      "failed": "فشل",
+      "skipped": "تم التخطي"
+    },
+    "connectionStatus": {
+      "connected": "متصل",
+      "notConnected": "غير متصل",
+      "testMode": "وضع الاختبار",
+      "reconnectNeeded": "يلزم إعادة الاتصال"
+    },
+    "reconnectTitle": "رفض TikTok رمز الوصول",
+    "reconnectDescription": "أُلغي الرمز أو لم يعد لديه وصول إلى هذا البكسل، لذلك لا تُرسل أي أحداث. أنشئ رمزًا جديدًا في Events Manager والصقه أدناه.",
+    "tokenUnverified": "تم الحفظ، لكن تعذر الوصول إلى TikTok للتحقق من الرمز. أرسل حدثًا تجريبيًا للتأكد من أنه يعمل.",
+    "ordersHint": "فعّل أو أوقف الإبلاغ عن الطلبات في إعدادات المتجر:",
+    "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "عوامل التصفية السريعة",
+      "all": "كل المحادثات (عرض {count})",
+      "unread": "غير مقروء",
+      "comments": "التعليقات",
+      "messages": "الرسائل",
+      "unreplied": "بدون رد",
+      "unrepliedNewest": "الأحدث أولاً",
+      "unrepliedLongest": "الأطول انتظاراً",
+      "unrepliedReadNoReply": "مقروءة بلا رد",
+      "source": "المصدر",
+      "optionAll": "الكل",
+      "commentsNotPrivatelyMessaged": "لم تُرسل رسالة خاصة بعد",
+      "commentsOrderMarked": "تم وضع علامة طلب منشأ",
+      "commentsLive": "من بث مباشر",
+      "commentsNotLive": "ليست من بث مباشر",
+      "aiHandling": "الذكاء الاصطناعي يتولى المحادثة",
+      "aiTurnedOff": "تم إيقاف الذكاء الاصطناعي",
+      "aiHandedOver": "حوّل الذكاء الاصطناعي إلى موظف",
+      "hasPhone": "لديه رقم هاتف",
+      "noPhone": "بدون رقم هاتف",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "hasEmail": "لديه بريد إلكتروني",
+      "noEmail": "بدون بريد إلكتروني",
+      "date": "التاريخ",
+      "tags": "التصفية حسب الوسوم",
+      "tagsActive": "التصفية حسب الوسوم ({count})",
+      "handledBy": "يتولاها",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "المراجعات",
+      "reviewsRecommends": "يوصي",
+      "reviewsDoesNotRecommend": "لا يوصي"
+    },
+    "funnel": {
+      "active": "الفلاتر ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "لديها وسوم",
+      "tagsExclude": "تستثني الوسوم",
+      "tagMatch": "شرط الوسوم",
+      "orders": "الطلبات",
+      "assignee": "المسؤول",
+      "searchTags": "بحث في الوسوم",
+      "searchAssignees": "بحث في المسؤولين",
+      "untagged": "بدون وسوم",
+      "matchAll": "الوسم A والوسم B (لديها كلاهما)",
+      "matchAny": "الوسم A أو الوسم B (لديها واحداً على الأقل)",
+      "matchNeedsTags": "اختر وسماً واحداً على الأقل ضمن «لديها وسوم» أولاً.",
+      "orderAny": "أي",
+      "orderHas": "لديها طلب",
+      "orderNone": "بدون طلب",
+      "statusIs": "حالة الطلب هي",
+      "statusIsNot": "حالة الطلب ليست",
+      "unassigned": "غير مسندة",
+      "loadError": "تعذّر تحميل الوسوم.",
+      "limit": "يمكن اختيار {max} كحد أقصى"
+    },
+    "source": {
+      "title": "المنشورات",
+      "commentsHint": "تعرض محادثات التعليقات الخاصة بالمنشورات المحددة.",
+      "search": "بحث في المنشورات",
+      "selected": "{count, plural, one {تم تحديد # منشور} other {تم تحديد # منشورات}}",
+      "limit": "بحد أقصى {max} منشورات",
+      "applyExclude": "تصفية (استبعاد)",
+      "loadError": "تعذّر تحميل المنشورات.",
+      "noPosts": "لم يتم العثور على منشورات.",
+      "postMode": {
+        "label": "الوضع",
+        "privateReplyDm": "رسائل من التعليقات"
+      },
+      "privateReplyHint": "تعرض محادثات العملاء الذين تلقوا ردًا خاصًا من المنشورات المحددة.",
+      "noExclude": "«تصفية (استبعاد)» تعمل مع التعليقات فقط.",
+      "replacesMessages": "تعرض التصفية التعليقات وتُوقف عوامل تصفية الرسائل.",
+      "replacesComments": "تعرض التصفية الرسائل وتُوقف عوامل تصفية التعليقات.",
+      "replacesReviews": "التصفية تُوقف مرشح المراجعات.",
+      "notApplied": "لم يُطبَّق بعد",
+      "valuesSelected": "{count, plural, one {تم تحديد # قيمة} other {تم تحديد # قيم}}",
+      "valueLimit": "بحد أقصى {max} قيمة",
+      "selectedValues": "القيم المحددة",
+      "remove": "إزالة {value}",
+      "loadValuesError": "تعذّر تحميل القيم.",
+      "match": {
+        "label": "دمج القيم",
+        "any": "أي منها (أ أو ب)",
+        "all": "جميعها (أ و ب)",
+        "allLimit": "«أ و ب» تقبل {max} قيم كحد أقصى. أزل بعضها لاستخدامها."
+      },
+      "relation": {
+        "label": "العلاقة",
+        "touch": "يحتوي على",
+        "origin": "منبثق من",
+        "touchHint": "صادف العميل هذه القيمة في أي وقت.",
+        "originHint": "من هنا جاء العميل أول مرة."
+      },
+      "ads": {
+        "title": "الإعلانات",
+        "choice": "التصفية حسب",
+        "byAd": "إعلان",
+        "byPlatform": "منصة الإعلانات",
+        "exclusive": "اختر إعلانات أو منصة إعلانات، وليس كليهما.",
+        "search": "البحث عن الإعلانات بالمعرّف أو العنوان",
+        "empty": "لم يُسجَّل أي إعلان بعد. تظهر الإعلانات هنا بعد أن يبدأ العملاء محادثة من أحدها.",
+        "noMatch": "لا يوجد إعلان يطابق هذا البحث.",
+        "useId": "استخدام معرّف الإعلان {id}"
+      },
+      "website": {
+        "title": "الموقع",
+        "kind": "نوع القيمة",
+        "pages": "الصفحات",
+        "params": "معلمات الحملة",
+        "searchPages": "البحث في الصفحات",
+        "searchPagesHint": "اكتب بداية العنوان. https:// اختياري: shop.example.com/pricing يعثر على https://shop.example.com/pricing.",
+        "searchParams": "البحث في معلمات الحملة",
+        "searchParamsHint": "اكتب بداية المعلمة، الاسم أولًا: utm_campaign=spring.",
+        "noPages": "لم تُسجَّل أي صفحة بعد. تظهر الصفحات بعد أن يراسلك الزوار من الدردشة على موقعك.",
+        "noParams": "لم تُسجَّل أي معلمة حملة بعد. تظهر بعد أن يصل الزوار عبر رابط يحمل معلمات utm_ أو ref.",
+        "noMatch": "لا شيء يبدأ بهذا النص.",
+        "linkLimit": "هذه العناوين طويلة جدًا لرابط واحد. أزل بعضها لإضافة المزيد."
+      }
+    },
+    "postShortcut": {
+      "label": "تصفية المحادثات من هذا المنشور",
+      "notFound": "هذا المنشور غير موجود في قائمة منشوراتك بعد.",
+      "error": "تعذّر البحث عن هذا المنشور."
+    },
+    "empty": "لا توجد محادثات",
+    "invalid": "لا يمكن تطبيق هذه المرشحات.",
+    "invalidFilter": "المرشح \"{filter}\" يشير إلى عنصر لم يعد موجودًا.",
+    "clearFilters": "مسح المرشحات",
+    "date": {
+      "field": "التاريخ المراد التصفية به",
+      "created": "تاريخ الإنشاء",
+      "updated": "تاريخ التحديث",
+      "createdHint": "يوم أول رسالة من العميل.",
+      "updatedHint": "رسالة جديدة، أو إكمال المهمة أو إعادة فتحها، أو تغيير في التعيين أو الوسوم.",
+      "presetsLabel": "نطاقات سريعة",
+      "presets": {
+        "thisWeek": "هذا الأسبوع",
+        "lastWeek": "الأسبوع الماضي",
+        "last60": "آخر 60 يومًا"
+      },
+      "pickRange": "اختر يومًا، أو يومين لتحديد نطاق.",
+      "range": "{from} – {to}",
+      "hours": "ساعات اليوم",
+      "hourFrom": "ساعة البداية",
+      "hourTo": "ساعة النهاية",
+      "timezoneHint": "تُحتسب الساعات حسب منطقتك الزمنية ({timezone}).",
+      "timezoneHintShared": "تُقرأ الساعات حسب {timezone}، المنطقة الزمنية لهذا الرابط. تغيير النطاق أو الساعات يستخدم منطقتك الزمنية ({ownTimezone}).",
+      "updatedSpan": "يمكن أن يمتد نطاق تواريخ التحديث إلى {days} يومًا كحد أقصى. اختر نطاقًا أقصر.",
+      "hoursSpan": "مع نافذة الساعات، يمكن أن يمتد النطاق إلى {days} يومًا كحد أقصى. اختر نطاقًا أقصر.",
+      "clockChangeSpan": "تغيّر الساعة يضيف ساعة، لذا يتجاوز هذا النطاق {days} يومًا بقليل. اختر يومًا أقل."
+    },
+    "orderMark": {
+      "label": "تم إنشاء طلب",
+      "error": "تعذّر تحديث علامة الطلب.",
+      "mark": "وضع علامة: تم إنشاء طلب",
+      "unmark": "إزالة علامة الطلب"
+    },
+    "tasks": {
+      "label": "المهام",
+      "open": "مفتوحة",
+      "closed": "مكتملة",
+      "complete": "إكمال المهمة",
+      "reopen": "إعادة فتح المهمة"
+    }
+  },
+  "reviews": {
+    "headerLabel": "مراجعة",
+    "recommends": "{name} يوصي بـ {page}",
+    "doesNotRecommend": "{name} لا يوصي بـ {page}",
+    "reviewerFallback": "مراجِع",
+    "pageFallback": "هذه الصفحة",
+    "rating": "{rating} من {max} نجوم",
+    "reviewedOn": "روجعت في {date}",
+    "firstSeenOn": "شوهدت لأول مرة في {date}",
+    "deletedByReviewer": "أزال المراجِع هذه المراجعة.",
+    "repliesClosed": "الردود مغلقة لأن صاحب المراجعة حذفها.",
+    "inboxDisconnected": "هذه الصفحة غير متصلة. أعد توصيلها للرد.",
+    "noContactInbox": "ليس لدى جهة الاتصال هذه محادثة على الصفحة التي كُتبت عليها هذه المراجعة، لذا لا يمكن إرسال رد.",
+    "detailsNotReceived": "لم تُستلم تفاصيل المراجعة بعد",
+    "unavailable": "لم تعد هذه المراجعة متاحة في {brand}.",
+    "rootReplyFailed": "قد لا يقبل Facebook الردود على هذه المراجعة من {brand}. يمكنك الرد على Facebook.",
+    "rowRecommends": "يوصي",
+    "rowDoesNotRecommend": "لا يوصي",
+    "rowDeleted": "تم حذف المراجعة",
+    "empty": "تظهر المراجعات هنا عندما يبلغ Facebook عن مراجعة جديدة أو تعليق عليها. المراجعات المكتوبة قبل تشغيل هذه الميزة لا تُستورد."
   }
 }

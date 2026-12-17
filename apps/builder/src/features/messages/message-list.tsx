@@ -4,6 +4,7 @@ import { previewTextFormatting } from "@chatbotx.io/flow-config"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { cn } from "@chatbotx.io/ui/lib/utils"
+import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
 import { ArrowDownIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
@@ -22,12 +23,21 @@ import { INBOX_MESSAGES_PER_PAGE } from "../chat/store/chat-store"
 import { useChatStore } from "../chat/store/chat-store-provider"
 import { ConversationInfo } from "../conversations/components/conversation-info"
 import { useConversationParticipants } from "../conversations/hooks/use-conversation-participants"
+import {
+  composerContactInbox,
+  isFailedReplyToReviewRoot,
+  isReviewRootMessage,
+} from "../conversations/lib/review-thread"
 import type { ConversationParticipantResource } from "../conversations/schema/resource"
 import { changeMessageAttributesAction } from "./actions/change-message-attributes.action"
 import { deleteMessageAction } from "./actions/delete-message.action"
 import { editMessageAction } from "./actions/edit-message.action"
 import { MessageItem } from "./components/message-item"
 import { ResendMessageButton } from "./components/resend-message-button"
+import {
+  selectConversationTiktokAd,
+  TiktokAdCard,
+} from "./components/tiktok-ad-card"
 import { findLatestMessageIdByAuthor } from "./lib/find-latest-message-id-by-author"
 import { canPrivateReplyToComment } from "./lib/private-reply"
 import type { MessageResourceWithRelations } from "./schema/resource"
@@ -107,13 +117,16 @@ export function MessageList() {
   useRequestTranslations()
 
   // Which channel this conversation belongs to, for the private-reply gate
-  // below. The same `contactInboxes[0].channel` the store reads elsewhere.
-  const activeChannel = conversations.find(
-    (conversation) => conversation.id === activeConversationId,
-  )?.contactInboxes?.[0]?.channel
+  // below: the contact inbox the composer sends through (the review's own
+  // inbox on a review thread, the first one otherwise).
+  const activeChannel =
+    activeConversation && composerContactInbox(activeConversation)?.channel
   // Bubbles show formatting the way the contact's channel renders it, so the
   // inbox matches what the contact sees.
   const bubbleFormatting = previewTextFormatting(activeChannel)
+  const tiktokAd = selectConversationTiktokAd(
+    activeConversation?.contactInboxes,
+  )
 
   const { execute: deleteMessage } = useAction(
     deleteMessageAction.bind(null, workspaceId, activeConversationId ?? ""),
@@ -359,6 +372,7 @@ export function MessageList() {
     // is floored at the full list height and pushes the composer below the fold
     // instead of scrolling inside itself.
     <div className="relative flex min-h-0 flex-1 flex-col px-3">
+      {tiktokAd ? <TiktokAdCard ad={tiktokAd} /> : null}
       <Virtuoso
         alignToBottom={true}
         atBottomStateChange={handleAtBottomStateChange}
@@ -381,9 +395,21 @@ export function MessageList() {
                   canPrivateReply={(comment) =>
                     canPrivateReplyToComment({
                       channel: activeChannel,
+                      conversationKind: conversationKindOfSource(
+                        activeConversation?.sourceId,
+                      ),
                       message: comment,
                     })
                   }
+                  isFailedReviewRootReply={isFailedReplyToReviewRoot(
+                    message,
+                    messages,
+                    activeConversation?.review,
+                  )}
+                  isReviewRoot={isReviewRootMessage(
+                    message,
+                    activeConversation?.review,
+                  )}
                   key={message.id}
                   message={message}
                   onChangeHide={() => handleChangeHideState(message)}

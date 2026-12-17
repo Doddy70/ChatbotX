@@ -117,6 +117,7 @@ import { questionnairesPublicRouter } from "@/features/questionnaires/api/public
 import { realtimePublicRouter } from "@/features/realtime/api/public"
 import { reflinksPublicRouter } from "@/features/reflinks/api/public"
 import { responseSlaPublicRouter } from "@/features/response-sla/api/public"
+import { reviewsPublicRouter } from "@/features/reviews/api/public"
 import { savedRepliesPublicRouter } from "@/features/saved-replies/api/public"
 import { sequencesPublicRouter } from "@/features/sequences/api/public"
 import { commentAutomationsPublicRouter } from "@/features/shared/comment-automation/api/public"
@@ -139,6 +140,7 @@ import {
 } from "@/features/templates/api/public"
 import { threadsCommentsPublicRouter } from "@/features/threads-comments/api/public"
 import { tiktokCommentsPublicRouter } from "@/features/tiktok-comments/api/public"
+import { tiktokEventsPublicRouter } from "@/features/tiktok-events/api/public"
 import { tokenPublicRouter } from "@/features/token/api/public"
 import { translationPublicRouter } from "@/features/translation/api/public"
 import { triggersPublicRouter } from "@/features/triggers/api/public"
@@ -210,6 +212,7 @@ export const publicRouter = {
   flows: flowsPublicRouter,
   folders: foldersPublicRouter,
   googleAds: googleAdsPublicRouter,
+  tiktokEvents: tiktokEventsPublicRouter,
   igComments: igCommentsPublicRouter,
   igStories: igStoriesPublicRouter,
   channelIntegrations: channelIntegrationsPublicRouter,
@@ -260,6 +263,7 @@ export const publicRouter = {
   questionnaires: questionnairesPublicRouter,
   realtime: realtimePublicRouter,
   reflinks: reflinksPublicRouter,
+  reviews: reviewsPublicRouter,
   savedReplies: savedRepliesPublicRouter,
   schemas: schemasPublicRouter,
   sequences: sequencesPublicRouter,

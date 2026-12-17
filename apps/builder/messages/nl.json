@@ -23,7 +23,6 @@
     "syncMessagesDone": "{count} ontbrekende berichten gesynchroniseerd",
     "syncMessagesUpToDate": "Berichten zijn up-to-date",
     "archive": "Archiveren",
-    "unarchive": "Uit archief halen",
     "archiveConversation": "Gesprek archiveren",
     "assign": "Toewijzen",
     "assignConversation": "Gesprek toewijzen",
@@ -2690,7 +2689,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -2923,6 +2923,7 @@
       "boughtItems": "Heeft de artikelen gekocht",
       "totalSpent": "Totaal besteed",
       "numberOfOrders": "Aantal bestellingen",
+      "channelOrderCreated": "Bestellingen uit Meta Business Suite",
       "shoppingCartTotal": "Totaal winkelwagen",
       "shoppingCartSubtotal": "Subtotaal winkelwagen",
       "shoppingCartIsEmpty": "Winkelwagen is leeg",
@@ -2932,11 +2933,24 @@
       "lastUserInputType": "Type laatste gebruikersinvoer",
       "archived": "Gearchiveerd",
       "blocked": "Geblokkeerd",
-      "noAdminReply": "Geen antwoord van beheerder",
       "contactCreatedAt": "Contact aangemaakt op",
       "fromCtwaAd": "Van advertentie",
       "fromGoogleAd": "Van Google Ads",
+      "fromTiktokAd": "Via TikTok-advertentie",
       "clickedAd": "Op advertentie geklikt",
+      "clickedAdProvider": "Aangeklikt advertentieplatform",
+      "visitedWebPage": "Bezochte webpagina",
+      "visitedWebParam": "Bezocht met campagneparameter",
+      "privateReplyReceived": "Privébericht ontvangen van een bericht",
+      "originatedFromAd": "Afkomstig van advertentie",
+      "originatedFromAdProvider": "Afkomstig van advertentieplatform",
+      "originatedFromWebPage": "Afkomstig van webpagina",
+      "originatedFromWebParam": "Afkomstig van campagneparameter",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "Advertentieconversie",
       "lastUserInputTypes": {
         "text": "Tekst",
@@ -2954,7 +2968,13 @@
         "lead": "Lead",
         "purchase": "Aankoop"
       },
-      "pipelineItem": "Pipeline-item"
+      "pipelineItem": "Pipeline-item",
+      "botState": "Botstatus",
+      "firstMessageAt": "Eerste bericht",
+      "orderMarked": "Reactie gemarkeerd als bestelling aangemaakt",
+      "commentedDuringLive": "Reageerde tijdens een livestream",
+      "reviewRecommendation": "Paginarecensie",
+      "orderStatus": "Bestelstatus"
     },
     "fieldGroups": {
       "opportunity": "Verkoopkans",
@@ -3021,6 +3041,7 @@
     },
     "noTopic": "Geen onderwerp",
     "trackingSince": "Bijgehouden sinds {date}. Eerdere activiteit is niet inbegrepen.",
+    "channelOrderCreatedHint": "Bestellingen uit de webshop worden geteld onder \"Aantal bestellingen\".",
     "pipelineItem": {
       "anyPipeline": "Elke pipeline",
       "anyStatus": "Elke status",
@@ -3059,7 +3080,8 @@
     "restricted": {
       "value": "Verborgen",
       "label": "Je hebt geen toestemming om deze voorwaarde te bekijken of te wijzigen."
-    }
+    },
+    "reviewRecommendationUnknown": "Aanbeveling niet opgegeven"
   },
   "flows": {
     "export": {
@@ -3248,7 +3270,8 @@
       "sendChannelPost": "Bericht versturen",
       "zaloPersonal": "Zalo Persoonlijk",
       "zaloPersonalFindUser": "Zalo-gebruiker zoeken/toevoegen",
-      "zaloPersonalFriendRequest": "Zalo-vriendschapsverzoek sturen"
+      "zaloPersonalFriendRequest": "Zalo-vriendschapsverzoek sturen",
+      "sendTiktokEvent": "TikTok-gebeurtenis versturen"
     },
     "externalRequest": {
       "errors": {
@@ -3626,6 +3649,24 @@
     },
     "getUserData": {
       "voiceHint": "Bellers antwoorden door te spreken of via het toetsenbord, afgesloten met #. E-mailadressen en links worden vaak verkeerd verstaan."
+    },
+    "adEventChannel": {
+      "unsupported": "Dit kanaal wordt niet ondersteund. De stap wordt overgeslagen.",
+      "partial": "Werkt alleen voor {channels}-contacten. Contacten op andere kanalen worden overgeslagen."
+    },
+    "sendTiktokEvent": {
+      "description": "Meldt dit contact aan je TikTok-pixel. Herkenning via telefoon of e-mail; een contact zonder beide wordt niet verstuurd.",
+      "connectLink": "TikTok Events koppelen",
+      "eventName": "Gebeurtenis",
+      "orderId": "Order-ID",
+      "orderIdHint": "Optioneel. Dezelfde ID wordt één keer gemeld. Laat leeg om elke run te melden.",
+      "validation": {
+        "valueInvalid": "Voer een getal in, bijv. 49.90",
+        "currencyInvalid": "Voer een valutacode van 3 letters in, bijv. VND",
+        "orderIdTooLong": "Maximaal 64 tekens",
+        "currencyRequired": "Voer ook de valuta in",
+        "valueRequired": "Voer ook de waarde in"
+      }
     }
   },
   "folders": {
@@ -4701,6 +4742,11 @@
     "commentMediaUnavailable": "Deze reactie bevat een GIF, sticker of afbeelding die niet kan worden weergegeven",
     "unsupportedContent": "Dit bericht (zoals een GIF of spraakbericht) kan hier niet worden weergegeven. Open de app om het te bekijken.",
     "unsupportedContentPreview": "Heeft een niet-ondersteund bericht gestuurd",
+    "unsupportedContentOpenApp": "Open de app om het te bekijken.",
+    "channelOrder": {
+      "title": "Bestelling: {amountText}",
+      "note": "Aangemaakt in de inbox van het kanaal. Bekijk de status daar."
+    },
     "messageDeleted": "Het bericht is verwijderd.",
     "sendFailed": "Verzenden mislukt",
     "repliedToStory": "Heeft op je story gereageerd",
@@ -4900,7 +4946,12 @@
     "sendChannelPostPostRequired": "Kies een bericht om te versturen.",
     "mediaCaptionUnsupported": "Dit kanaal kan geen bijschrift met media verzenden. Verwijder het bijschrift of richt deze node op een kanaal dat bijschriften ondersteunt.",
     "mediaCaptionTooLongForChannel": "Het bijschrift is langer dan dit kanaal toestaat. Maak het korter.",
-    "mediaNoteUnsupported": "Dit kanaal kan geen spraakberichten of ronde videoberichten verzenden. Zet de notitie-optie uit."
+    "mediaNoteUnsupported": "Dit kanaal kan geen spraakberichten of ronde videoberichten verzenden. Zet de notitie-optie uit.",
+    "tiktokAd": {
+      "cameFrom": "Kwam via TikTok-advertentie:",
+      "adId": "Advertentie-ID: {adId}",
+      "watchVideo": "Video bekijken"
+    }
   },
   "instagram": {
     "description": "Met deze integratie kun je Instagram-bots maken.",
@@ -6470,6 +6521,7 @@
       "userAskedAboutProduct": "Contact vroeg naar product",
       "cartAbandoned": "Winkelwagen verlaten",
       "newOrder": "Nieuwe bestelling",
+      "channelOrderCreated": "Nieuwe bestelling uit Meta Business Suite",
       "orderAccepted": "Bestelling geaccepteerd",
       "orderShipped": "Bestelling verzonden",
       "orderConcluded": "Bestelling afgerond",
@@ -8127,7 +8179,6 @@
       "checkUpdate": "Controleren op licentie-update",
       "exportUsage": "Export usage",
       "refreshOutcome": "Licentie vernieuwen: {outcome}",
-      "pasteDescription": "Offline implementaties: plak het nieuwe licentietoken dat je hebt ontvangen. Het moet bij dezelfde licentie horen.",
       "pastePlaceholder": "Plak licentietoken",
       "pasteButton": "Apply token",
       "pasteStored": "Licentietoken toegepast",
@@ -8141,15 +8192,90 @@
       "redeemed": "Licentiecode ingewisseld.",
       "redeemFailed": "Kon de code niet inwisselen ({reason}).",
       "redeemedNotStored": "Code toegepast, maar de nieuwe licentiesleutel is niet opgeslagen. Gebruik “Controleren op licentie-update”.",
-      "refreshFailed": "Licentie vernieuwen mislukt ({reason}).",
-      "refreshSuperseded": "Er is al een nieuwere licentiesleutel in gebruik.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Er zijn momenteel geen capaciteitspakketten beschikbaar.",
       "buyFailed": "Kon de checkout niet starten ({reason}).",
-      "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden."
+      "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden.",
+      "activate": {
+        "title": "Activeren met een code",
+        "description": "Voer een inwisselcode in om deze installatie te licentiëren. Daarna kunt u meer codes inwisselen om uw niveau te verhogen.",
+        "placeholder": "Licentiecode",
+        "button": "Activeren",
+        "success": "Licentie geactiveerd.",
+        "failed": "Activeren is niet gelukt ({reason}).",
+        "errors": {
+          "already_activated": "Deze installatie heeft al een licentie.",
+          "not_enterprise": "Licenties gelden alleen voor de enterprise-editie.",
+          "not_found": "Deze code bestaat niet.",
+          "void": "Deze code is niet meer geldig.",
+          "already_redeemed": "Deze code is al gebruikt.",
+          "not_a_tier_code": "Deze code voegt capaciteit toe aan een bestaande licentie. Activeer eerst met een licentiecode.",
+          "no_tier_configured": "Licentiecodes zijn nu niet beschikbaar. Neem contact op met support.",
+          "rate_limited": "Te veel pogingen. Probeer het over een uur opnieuw.",
+          "below_minimum_tier": "Een eerste licentie heeft minstens {minimum} codes nodig; u hebt er {have} toegevoegd. Voeg meer codes toe.",
+          "license_revoked": "Deze licentie is ingetrokken. Neem contact op met support.",
+          "max_tier_reached": "Dit zijn meer codes dan het hoogste licentieniveau aankan. Verwijder de overtollige codes en probeer het opnieuw."
+        },
+        "addCode": "Code toevoegen",
+        "removeCode": "Code verwijderen",
+        "duplicateCode": "Deze code staat al in de lijst.",
+        "codesAdded": "{count, plural, one {# code klaar} other {# codes klaar}}",
+        "progress": "{count}/{minimum} codes",
+        "notStored": "De codes zijn gebruikt, maar de licentie kon niet worden opgeslagen ({reason}). Neem contact op met support en vermeld licentie {licenseId}."
+      },
+      "daysRemaining": "Resterende dagen: {count}",
+      "lifetime": "Levenslang",
+      "graceEnds": "Coulanceperiode eindigt",
+      "copyInstallationId": "Installatie-ID kopiëren",
+      "copied": "Gekopieerd",
+      "unlimited": "Onbeperkt",
+      "noLicenseUsage": "Nog geen licentie. Gebruikslimieten verschijnen zodra een licentie actief is.",
+      "redeemLabel": "Licentiecode",
+      "refreshOutcomes": {
+        "refreshed": "Bijgewerkt",
+        "unchanged": "Al up-to-date",
+        "skipped": "Overgeslagen: {reason}",
+        "failed": "Mislukt: {reason}",
+        "reasons": {
+          "requestFailed": "de licentieserver is niet bereikbaar",
+          "http": "HTTP-fout {status}",
+          "badBody": "onverwachte serverreactie",
+          "rejectedToken": "de teruggegeven licentie is geweigerd",
+          "superseded": "er is al een nieuwere licentiesleutel in gebruik",
+          "exception": "onverwachte fout",
+          "unreadable": "de opgeslagen licentie is onleesbaar",
+          "community": "community-editie",
+          "disabled": "licentieverversing is uitgeschakeld",
+          "noLicense": "geen licentie om te verversen",
+          "unknown": "onbekende reden"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Licentie-update",
+          "description": "Vraag de licentieserver nu om een nieuwer token. Dit gebeurt ook elk uur automatisch."
+        },
+        "redeem": {
+          "title": "Code inwisselen",
+          "description": "Voeg capaciteit toe of verleng uw licentie met een inwisselcode."
+        },
+        "token": {
+          "title": "Offline token",
+          "description": "Offline-installaties: plak het nieuwe licentietoken dat u hebt ontvangen. Het moet bij dezelfde licentie horen."
+        },
+        "export": {
+          "title": "Gebruik exporteren",
+          "description": "Download het gebruik van deze installatie als JSON-bestand."
+        },
+        "buy": {
+          "title": "Meer kopen",
+          "description": "Voeg capaciteit toe aan je licentie met een eenmalig of terugkerend pakket."
+        }
+      },
+      "setLicenseKey": "Deze licentie kan niet worden geverifieerd. Stel LICENSE_KEY in op de licentiesleutel van je leverancier en start opnieuw."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
@@ -8499,7 +8625,8 @@
     "paymentMethods": {
       "cod": "Rembours",
       "stripe": "Kaart",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bankoverschrijving"
     },
     "shippingTypes": {
       "delivery": "Bezorgen bij de klant",
@@ -8562,6 +8689,64 @@
       "loading": "Laden...",
       "loadError": "Kan de bestelgegevens niet laden",
       "close": "Sluiten"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Bestelling maken"
+      },
+      "customer": "Klant",
+      "products": "Producten",
+      "quantityShort": "Aantal ({count})",
+      "unitPrice": "Stukprijs",
+      "noProducts": "Nog geen producten. Zoek om er een toe te voegen.",
+      "payment": "Betaling",
+      "freeShipping": "Gratis verzending",
+      "bankTransferPaid": "Bankoverschrijving (betaald)",
+      "orderValue": "Bestelwaarde",
+      "due": "Nog te innen",
+      "confirmHint": "Bij bevestigen ontvangt de klant de orderbevestiging.",
+      "reset": "Opnieuw instellen",
+      "create": "Bestelling maken",
+      "created": "Bestelling #{number} is aangemaakt",
+      "createError": "Kan de bestelling niet maken",
+      "phoneUsed": "Dit telefoonnummer heeft al bestelling #{number}, gemaakt op {date}",
+      "removeLine": "Regel verwijderen",
+      "chooseVariant": "Kies een variant",
+      "searchProducts": "Producten zoeken",
+      "stock": "Voorraad: {count}",
+      "productUnavailable": "Uitverkocht of niet beschikbaar",
+      "ordersTitle": "Bestellingen ({count})",
+      "noOrders": "Nog geen bestellingen.",
+      "confirm": "Bevestigen",
+      "confirmed": "Bestelling bevestigd",
+      "markPaid": "Markeren als betaald",
+      "paidMarked": "Gemarkeerd als betaald",
+      "paidAndPurchaseSent": "Gemarkeerd als betaald en de aankoop is naar Meta verzonden",
+      "markPaidError": "Kan de bestelling niet als betaald markeren",
+      "phoneRequired": "De bestelling heeft geen telefoonnummer van de ontvanger",
+      "noPhone": "Geen telefoon",
+      "edit": "Bewerken",
+      "editTitle": "Bestelling #{number} bewerken",
+      "save": "Opslaan",
+      "saved": "Bestelling #{number} is bijgewerkt",
+      "saveError": "Kan de bestelling niet opslaan",
+      "createdAt": "Aangemaakt",
+      "shipTo": "Verzenden naar",
+      "viewOrder": "Bestelling openen",
+      "moreActions": "Meer acties",
+      "quoteError": "De bestelling kon niet worden geprijsd. Controleer de producten en probeer het opnieuw.",
+      "discountTooLarge": "De korting is hoger dan de producten.",
+      "productDiscount": "Productkorting"
+    },
+    "adSource": {
+      "label": "Advertentiebron",
+      "options": {
+        "meta": "Facebook-/Instagram-advertentie",
+        "tiktok": "TikTok-advertentie",
+        "google": "Google-advertentie",
+        "none": "Niet via een advertentie"
+      }
     }
   },
   "products": {
@@ -9014,7 +9199,8 @@
     },
     "event": {
       "custom": "Aangepaste gebeurtenis",
-      "googleConversion": "Google Ads-conversie"
+      "googleConversion": "Google Ads-conversie",
+      "tiktokEvent": "TikTok-gebeurtenis"
     },
     "fix": {
       "addRule": "Een regel toevoegen",
@@ -9029,7 +9215,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-pagina",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-pixel"
     },
     "outcome": {
       "channelUnsupported": "Niet beschikbaar voor dit type inlog",
@@ -9058,7 +9245,8 @@
         "platform": "Platform",
         "platformAll": "Alle platforms",
         "platformMeta": "Meta",
-        "range": "Periode"
+        "range": "Periode",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Per gebeurtenis",
@@ -9369,7 +9557,8 @@
           "testEvent": "Een testgebeurtenis kan niet opnieuw worden verzonden.",
           "tooOld": "Meta accepteert zo'n oude gebeurtenis niet meer.",
           "contactNotAccessible": "Je hebt geen toegang tot deze klant. Vraag een beheerder van de werkruimte.",
-          "assignedContactsOnly": "Leden die beperkt zijn tot hun toegewezen contacten kunnen winkelgebeurtenissen niet opnieuw verzenden."
+          "assignedContactsOnly": "Leden die beperkt zijn tot hun toegewezen contacten kunnen winkelgebeurtenissen niet opnieuw verzenden.",
+          "superAdminOnly": "Alleen een superbeheerder van de werkruimte kan een Google Ads-conversie opnieuw proberen."
         }
       },
       "detail": {
@@ -9405,7 +9594,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Producten",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Telefoon of e-mail"
+        "matchedByInStore": "Telefoon of e-mail",
+        "receivedTiktok": "Wat TikTok ontving"
+      },
+      "tiktokStatus": {
+        "sent": "Ontvangen door TikTok",
+        "failed": "TikTok heeft het niet geaccepteerd"
       }
     },
     "send": {
@@ -10841,6 +11035,11 @@
         "note": "Google kan uren nodig hebben om rapporten bij te werken en de aantallen volgen de eigen instellingen van de actie, dus kleine verschillen zijn normaal.",
         "unavailable": "Google Ads-rapportage is momenteel niet beschikbaar."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-bestellingen",
+      "description": "Het melden van bevestigde, betaalde inbox-bestellingen aan Google Ads zet je samen met de andere advertentieplatforms aan in de winkelinstellingen.",
+      "openAdSignals": "Bestellingen melden aan advertenties openen"
     }
   },
   "minigames": {
@@ -12284,6 +12483,7 @@
       "payments": "Betalingen",
       "shipping": "Verzending",
       "checkout": "Afrekenen",
+      "adSignals": "Bestellingen melden aan advertenties",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12612,6 +12812,83 @@
           "succeeded": "Laatste synchronisatie geslaagd",
           "failed": "Laatste synchronisatie mislukt"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Bestelbevestiging via WhatsApp",
+      "whatsappDescription": "Bevestig bestellingen uit de Inbox met een goedgekeurde sjabloon van elk WhatsApp-nummer. Een sjabloon bereikt de klant ook 24 uur na zijn laatste bericht. Een nummer zonder sjabloon krijgt de bevestigingstekst.",
+      "noWhatsappInboxes": "Er is geen WhatsApp-nummer gekoppeld.",
+      "template": "Sjabloon",
+      "templatePlaceholder": "Kies een goedgekeurde sjabloon",
+      "noTemplates": "Geen goedgekeurde sjabloon",
+      "templateMissing": "Deze sjabloon is niet meer goedgekeurd. Kies een andere.",
+      "fieldPlaceholder": "Kies waarmee hij wordt gevuld",
+      "fixedText": "Vaste tekst",
+      "remove": "Sjabloon verwijderen",
+      "fields": {
+        "orderNumber": "Bestelnummer",
+        "customerName": "Naam klant",
+        "customerPhone": "Telefoonnummer",
+        "total": "Totaal bestelling",
+        "itemCount": "Aantal artikelen",
+        "itemsSummary": "Artikelen",
+        "paymentMethod": "Betaalmethode",
+        "paymentStatus": "Betaalstatus",
+        "shippingAddress": "Afleveradres",
+        "orderDate": "Besteldatum"
+      },
+      "zaloTitle": "Bestelbevestiging via Zalo ZNS",
+      "zaloDescription": "Bevestig bestellingen uit de Inbox op een officieel Zalo-account met een goedgekeurde ZNS-sjabloon, verzonden naar het telefoonnummer van de bestelling. Zalo rekent per bericht. Als Zalo er een weigert, krijgt de klant de bevestigingstekst.",
+      "znsNoPermission": "Geen ZNS-toestemming",
+      "znsPermissionDenied": "Zalo heeft dit officiële account geen toestemming gegeven om ZNS te versturen. Registreer het account voor ZNS in het ZBS Account van Zalo en laad deze pagina daarna opnieuw.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transactie",
+        "customerCare": "Tag 2 – Klantenzorg",
+        "promotion": "Tag 3 – Promotie"
+      },
+      "znsTagHoursWarning": "Zalo verstuurt sjablonen met tag 2 en tag 3 alleen van 7:00 tot 22:00. Een bestelling die buiten deze uren wordt bevestigd, krijgt in plaats daarvan de bevestigingstekst. Kies een sjabloon met tag 1 – Transactie."
+    },
+    "adSignals": {
+      "description": "Kies welke advertentieplatforms een bevestigde, betaalde bestelling uit de inbox te horen krijgen. Elke bestelling wordt één keer per platform gemeld.",
+      "connected": "Verbonden",
+      "notConnected": "Niet verbonden",
+      "eventsHint": "Verzonden gebeurtenissen, fouten en nieuwe pogingen staan in",
+      "eventsLink": "Conversies → Gebeurtenissen",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Stuurt een Purchase naar de dataset van het kanaal van de bestelling (Messenger, Instagram of WhatsApp). Bestellingen uit andere kanalen worden niet verzonden.",
+        "destinations": "{count, plural, one {# bestemming verbonden} other {# bestemmingen verbonden}}",
+        "connect": "Verbind een dataset in Conversies → Bestemmingen",
+        "orderEvents": {
+          "title": "Gebeurtenissen verzonden op orderstatus",
+          "description": "Aankoop wordt verzonden zoals hierboven ingesteld. De andere worden vanzelf verzonden wanneer een order die status bereikt, alleen voor klanten die via een Meta-advertentie kwamen, met het ordertotaal.",
+          "purchase": "Aankoop",
+          "events": {
+            "orderCreated": "Order aangemaakt",
+            "orderShipped": "Order verzonden",
+            "orderDelivered": "Order bezorgd",
+            "orderCanceled": "Order geannuleerd",
+            "orderReturned": "Order geretourneerd"
+          },
+          "partial": "{count, plural, one {alleen op # kanaal} other {alleen op # kanalen}}",
+          "hint": "Elke aangevinkte gebeurtenis wordt een regel voor automatisch verzenden op elk verbonden kanaal. Je kunt ze bekijken en bewerken in Conversions → Bronnen."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Stuurt het totaal van de bestelling naar de gekozen conversieactie. Alleen klanten die via een Google-advertentie kwamen, worden gemeld.",
+        "conversionAction": "Conversieactie",
+        "conversionActionPlaceholder": "Kies een conversieactie",
+        "hint": "Het totaal en de valuta van de bestelling worden als conversiewaarde verzonden.",
+        "connect": "Verbind Google Ads in Instellingen → Integraties"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Stuurt een Purchase naar je TikTok-pixel. TikTok herkent kopers aan telefoonnummer of e-mail.",
+        "sendAllOrders": "Ook bestellingen uit andere kanalen melden",
+        "connect": "Verbind TikTok Events in Instellingen → Integraties",
+        "reconnectNeeded": "Opnieuw verbinden nodig",
+        "testMode": "Testmodus"
       }
     }
   },
@@ -15980,5 +16257,240 @@
       "some": "{channel}: alleen {styles}",
       "none": "{channel} toont de symbolen zoals getypt"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Verbind een TikTok-pixel zodat bevestigde, betaalde bestellingen als Purchase worden gemeld en TikTok-advertenties op kopers optimaliseren.",
+    "pixelCode": "Pixelcode",
+    "accessToken": "Toegangstoken",
+    "accessTokenSaved": "Opgeslagen — plak een nieuwe om te vervangen",
+    "accessTokenHint": "Events Manager → je pixel → Instellingen → Events API → Toegangstoken genereren.",
+    "testEventCode": "Testeventcode",
+    "testEventCodeHint": "Events Manager → Testevents. Zolang ingesteld wordt elk event als test verzonden; maak leeg om echte events te sturen.",
+    "matchingNote": "TikTok herkent kopers aan gehasht telefoonnummer en e-mail, niet aan een advertentieklik. Bestellingen zonder telefoon of e-mail worden niet verzonden.",
+    "connect": "Koppelen",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "saveFailed": "Opslaan mislukt",
+    "disconnect": "Ontkoppelen",
+    "disconnected": "Ontkoppeld",
+    "sendTest": "Testevent verzenden",
+    "testSent": "Testevent verzonden. Bekijk Events Manager → Testevents.",
+    "testRefused": "TikTok weigerde het event: {message}",
+    "eventsTitle": "Verzonden events",
+    "eventsDescription": "De laatste events naar TikTok, één keer per bestelling.",
+    "noEvents": "Nog geen events.",
+    "columns": {
+      "time": "Tijd",
+      "event": "Event",
+      "value": "Waarde",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "In afwachting",
+      "sent": "Verzonden",
+      "failed": "Mislukt",
+      "skipped": "Overgeslagen"
+    },
+    "connectionStatus": {
+      "connected": "Verbonden",
+      "notConnected": "Niet verbonden",
+      "testMode": "Testmodus",
+      "reconnectNeeded": "Opnieuw verbinden nodig"
+    },
+    "reconnectTitle": "TikTok heeft het toegangstoken geweigerd",
+    "reconnectDescription": "Het token is ingetrokken of heeft geen toegang meer tot deze pixel, dus er worden geen gebeurtenissen verzonden. Maak een nieuw token aan in Events Manager en plak het hieronder.",
+    "tokenUnverified": "Opgeslagen, maar TikTok was niet bereikbaar om het token te controleren. Stuur een testgebeurtenis om zeker te zijn.",
+    "ordersHint": "Zet het melden van bestellingen aan of uit in de winkelinstellingen:",
+    "openAdSignals": "Bestellingen melden aan advertenties openen"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "Snelfilters",
+      "all": "Alle gesprekken ({count} getoond)",
+      "unread": "Ongelezen",
+      "comments": "Reacties",
+      "messages": "Berichten",
+      "unreplied": "Onbeantwoord",
+      "unrepliedNewest": "Nieuwste eerst",
+      "unrepliedLongest": "Langst wachtend",
+      "unrepliedReadNoReply": "Gelezen, niet beantwoord",
+      "source": "Bron",
+      "optionAll": "Alle",
+      "commentsNotPrivatelyMessaged": "Nog geen privébericht gestuurd",
+      "commentsOrderMarked": "Gemarkeerd als bestelling aangemaakt",
+      "commentsLive": "Uit livestream",
+      "commentsNotLive": "Niet uit livestream",
+      "aiHandling": "AI behandelt",
+      "aiTurnedOff": "AI uitgeschakeld",
+      "aiHandedOver": "AI overgedragen",
+      "hasPhone": "Met telefoonnummer",
+      "noPhone": "Zonder telefoonnummer",
+      "phone": "Telefoon",
+      "email": "E-mail",
+      "hasEmail": "Met e-mailadres",
+      "noEmail": "Zonder e-mailadres",
+      "date": "Datum",
+      "tags": "Filteren op tags",
+      "tagsActive": "Filteren op tags ({count})",
+      "handledBy": "Behandeld door",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "Beoordelingen",
+      "reviewsRecommends": "Beveelt aan",
+      "reviewsDoesNotRecommend": "Beveelt niet aan"
+    },
+    "funnel": {
+      "active": "Filters ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "Heeft tags",
+      "tagsExclude": "Sluit tags uit",
+      "tagMatch": "Tagvoorwaarde",
+      "orders": "Bestellingen",
+      "assignee": "Toegewezen aan",
+      "searchTags": "Tags zoeken",
+      "searchAssignees": "Verantwoordelijken zoeken",
+      "untagged": "Geen tags",
+      "matchAll": "Tag A en tag B (heeft alle)",
+      "matchAny": "Tag A of tag B (heeft minstens één)",
+      "matchNeedsTags": "Kies eerst minstens één tag onder \"Heeft tags\".",
+      "orderAny": "Alle",
+      "orderHas": "Heeft een bestelling",
+      "orderNone": "Geen bestelling",
+      "statusIs": "Bestelstatus is",
+      "statusIsNot": "Bestelstatus is niet",
+      "unassigned": "Niet toegewezen",
+      "loadError": "Tags konden niet worden geladen.",
+      "limit": "Maximaal {max} te kiezen"
+    },
+    "source": {
+      "title": "Berichten",
+      "commentsHint": "Toont de reactiegesprekken van de geselecteerde berichten.",
+      "search": "Berichten zoeken",
+      "selected": "{count, plural, one {# bericht geselecteerd} other {# berichten geselecteerd}}",
+      "limit": "Maximaal {max} berichten",
+      "applyExclude": "Filteren (uitsluiten)",
+      "loadError": "Berichten konden niet worden geladen.",
+      "noPosts": "Geen berichten gevonden.",
+      "postMode": {
+        "label": "Modus",
+        "privateReplyDm": "Berichten uit reacties"
+      },
+      "privateReplyHint": "Toont de chats van klanten die een privéantwoord ontvingen van de geselecteerde berichten.",
+      "noExclude": "‘Filteren (uitsluiten)’ werkt alleen met Reacties.",
+      "replacesMessages": "Filteren toont reacties en zet de filters Berichten uit.",
+      "replacesComments": "Filteren toont berichten en zet de Reacties-filters uit.",
+      "replacesReviews": "Filteren schakelt het filter Beoordelingen uit.",
+      "notApplied": "Nog niet toegepast",
+      "valuesSelected": "{count, plural, one {# waarde geselecteerd} other {# waarden geselecteerd}}",
+      "valueLimit": "Maximaal {max} waarden",
+      "selectedValues": "Geselecteerde waarden",
+      "remove": "{value} verwijderen",
+      "loadValuesError": "De waarden konden niet worden geladen.",
+      "match": {
+        "label": "Waarden combineren",
+        "any": "Een van hen (A of B)",
+        "all": "Alle (A en B)",
+        "allLimit": "‘A en B’ accepteert maximaal {max} waarden. Verwijder er een paar om het te gebruiken."
+      },
+      "relation": {
+        "label": "Relatie",
+        "touch": "Bevat",
+        "origin": "Afkomstig van",
+        "touchHint": "De klant is het op enig moment tegengekomen.",
+        "originHint": "Hier kwam de klant voor het eerst vandaan."
+      },
+      "ads": {
+        "title": "Advertenties",
+        "choice": "Filteren op",
+        "byAd": "Advertentie",
+        "byPlatform": "Advertentieplatform",
+        "exclusive": "Kies advertenties of een advertentieplatform, niet beide.",
+        "search": "Advertenties zoeken op id of kop",
+        "empty": "Er is nog geen advertentie geregistreerd. Advertenties verschijnen hier nadat klanten een chat starten vanuit een advertentie.",
+        "noMatch": "Geen advertentie komt overeen met deze zoekopdracht.",
+        "useId": "Advertentie-id {id} gebruiken"
+      },
+      "website": {
+        "title": "Website",
+        "kind": "Soort waarde",
+        "pages": "Pagina’s",
+        "params": "Campagneparameters",
+        "searchPages": "Pagina’s zoeken",
+        "searchPagesHint": "Typ het begin van het adres. https:// is optioneel: shop.example.com/pricing vindt https://shop.example.com/pricing.",
+        "searchParams": "Campagneparameters zoeken",
+        "searchParamsHint": "Typ het begin van de parameter, eerst de naam: utm_campaign=spring.",
+        "noPages": "Er is nog geen pagina geregistreerd. Pagina’s verschijnen nadat bezoekers u schrijven via de webchat van uw website.",
+        "noParams": "Er is nog geen campagneparameter geregistreerd. Ze verschijnen nadat bezoekers binnenkomen via een link met utm_- of ref-parameters.",
+        "noMatch": "Niets begint met deze tekst.",
+        "linkLimit": "Deze adressen zijn te lang voor één link. Verwijder er enkele om meer toe te voegen."
+      }
+    },
+    "postShortcut": {
+      "label": "Gesprekken van dit bericht filteren",
+      "notFound": "Dit bericht staat nog niet in je berichtenlijst.",
+      "error": "Dit bericht kon niet worden opgezocht."
+    },
+    "empty": "Geen gesprekken",
+    "invalid": "Deze filters kunnen niet worden toegepast.",
+    "invalidFilter": "Het filter \"{filter}\" verwijst naar iets dat niet meer bestaat.",
+    "clearFilters": "Filters wissen",
+    "date": {
+      "field": "Datum om op te filteren",
+      "created": "Aangemaakt",
+      "updated": "Bijgewerkt",
+      "createdHint": "De dag van het eerste bericht van de klant.",
+      "updatedHint": "Een nieuw bericht, een afgeronde of heropende taak, of een wijziging van toewijzing of label.",
+      "presetsLabel": "Snelle bereiken",
+      "presets": {
+        "thisWeek": "Deze week",
+        "lastWeek": "Vorige week",
+        "last60": "Laatste 60 dagen"
+      },
+      "pickRange": "Kies een dag, of twee dagen voor een periode.",
+      "range": "{from} – {to}",
+      "hours": "Uren van de dag",
+      "hourFrom": "Beginuur",
+      "hourTo": "Einduur",
+      "timezoneHint": "Uren worden gelezen in jouw tijdzone ({timezone}).",
+      "timezoneHintShared": "Uren worden gelezen in {timezone}, de tijdzone van deze link. Als je de periode of de uren wijzigt, wordt jouw tijdzone ({ownTimezone}) gebruikt.",
+      "updatedSpan": "Bijwerkdatums kunnen maximaal {days} dagen beslaan. Kies een kortere periode.",
+      "hoursSpan": "Met een uurvenster kan de periode maximaal {days} dagen beslaan. Kies een kortere periode.",
+      "clockChangeSpan": "Een klokwijziging voegt een uur toe, dus deze periode is net iets meer dan {days} dagen. Kies een dag minder."
+    },
+    "orderMark": {
+      "label": "Bestelling aangemaakt",
+      "error": "De bestelmarkering kon niet worden bijgewerkt.",
+      "mark": "Markeren als bestelling aangemaakt",
+      "unmark": "Bestelmarkering verwijderen"
+    },
+    "tasks": {
+      "label": "Taken",
+      "open": "Open",
+      "closed": "Afgerond",
+      "complete": "Taak afronden",
+      "reopen": "Taak heropenen"
+    }
+  },
+  "reviews": {
+    "headerLabel": "Beoordeling",
+    "recommends": "{name} beveelt {page} aan",
+    "doesNotRecommend": "{name} beveelt {page} niet aan",
+    "reviewerFallback": "Een beoordelaar",
+    "pageFallback": "deze Pagina",
+    "rating": "{rating} van {max} sterren",
+    "reviewedOn": "Beoordeeld op {date}",
+    "firstSeenOn": "Voor het eerst gezien op {date}",
+    "deletedByReviewer": "De beoordelaar heeft deze beoordeling verwijderd.",
+    "repliesClosed": "Reacties zijn gesloten omdat de schrijver deze beoordeling heeft verwijderd.",
+    "inboxDisconnected": "Deze Pagina is losgekoppeld. Koppel opnieuw om te reageren.",
+    "noContactInbox": "Dit contact heeft geen gesprek op de Pagina van deze beoordeling, dus er kan geen antwoord worden verstuurd.",
+    "detailsNotReceived": "Details van de beoordeling nog niet ontvangen",
+    "unavailable": "Deze beoordeling is niet meer beschikbaar in {brand}.",
+    "rootReplyFailed": "Facebook accepteert reacties op deze beoordeling vanuit {brand} mogelijk niet. Je kunt op Facebook reageren.",
+    "rowRecommends": "Beveelt aan",
+    "rowDoesNotRecommend": "Beveelt niet aan",
+    "rowDeleted": "Beoordeling verwijderd",
+    "empty": "Beoordelingen verschijnen hier wanneer Facebook een nieuwe beoordeling of een reactie erop meldt. Beoordelingen die zijn geschreven voordat dit werd ingeschakeld, worden niet geïmporteerd."
   }
 }

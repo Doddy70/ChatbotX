@@ -22,7 +22,6 @@
     "syncMessagesDone": "{count} çatışmayan mesaj sinxronlaşdırıldı",
     "syncMessagesUpToDate": "Mesajlar aktualdır",
     "archive": "Arxivləşdir",
-    "unarchive": "Arxivdən çıxar",
     "archiveConversation": "Söhbəti arxivləşdir",
     "assign": "Təyin et",
     "assignConversation": "Söhbətə icraçı təyin et",
@@ -1222,6 +1221,7 @@
       "boughtItems": "Məhsulları alıb",
       "totalSpent": "Ümumi xərclənən məbləğ",
       "numberOfOrders": "Sifarişlərin sayı",
+      "channelOrderCreated": "Meta Business Suite-dən sifarişlər",
       "shoppingCartTotal": "Alış səbətinin yekun məbləği",
       "shoppingCartSubtotal": "Alış səbətinin aralıq məbləği",
       "shoppingCartIsEmpty": "Alış səbəti boşdur",
@@ -1231,11 +1231,24 @@
       "lastUserInputType": "İstifadəçinin son daxil etdiyi məlumatın növü",
       "archived": "Arxivlənmiş",
       "blocked": "Bloklanmış",
-      "noAdminReply": "Administrator cavabı yoxdur",
       "contactCreatedAt": "Kontaktın yaradılma vaxtı",
       "fromCtwaAd": "Reklamlardan",
       "fromGoogleAd": "Google Ads-dən",
+      "fromTiktokAd": "TikTok reklamından",
       "clickedAd": "Reklama klikləyib",
+      "clickedAdProvider": "Klik edilmiş reklam platforması",
+      "visitedWebPage": "Ziyarət edilmiş veb səhifə",
+      "visitedWebParam": "Kampaniya parametri ilə ziyarət edib",
+      "privateReplyReceived": "Paylaşımdan şəxsi cavab alıb",
+      "originatedFromAd": "Mənşəyi reklam",
+      "originatedFromAdProvider": "Mənşəyi reklam platforması",
+      "originatedFromWebPage": "Mənşəyi veb səhifə",
+      "originatedFromWebParam": "Mənşəyi kampaniya parametri",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "Reklam çevrilməsi",
       "lastUserInputTypes": {
         "text": "Mətn",
@@ -1253,7 +1266,13 @@
         "lead": "Potensial müştəri",
         "purchase": "Alış"
       },
-      "pipelineItem": "Satış xəttindəki element"
+      "pipelineItem": "Satış xəttindəki element",
+      "botState": "Bot vəziyyəti",
+      "firstMessageAt": "İlk mesaj",
+      "orderMarked": "Sifariş yaradıldı kimi işarələnmiş şərh",
+      "commentedDuringLive": "Canlı yayım zamanı şərh yazıb",
+      "reviewRecommendation": "Səhifə rəyi",
+      "orderStatus": "Sifariş statusu"
     },
     "fieldGroups": {
       "opportunity": "Satış imkanı",
@@ -1320,6 +1339,7 @@
     },
     "noTopic": "Mövzusuz",
     "trackingSince": "{date} tarixindən izlənir. Əvvəlki fəaliyyət daxil deyil.",
+    "channelOrderCreatedHint": "Onlayn mağaza sifarişləri \"Sifarişlərin sayı\" ilə sayılır.",
     "pipelineItem": {
       "anyPipeline": "İstənilən satış xətti",
       "anyStatus": "İstənilən status",
@@ -1358,7 +1378,8 @@
     "restricted": {
       "value": "Gizlidir",
       "label": "Bu şərti görmək və ya dəyişmək üçün icazəniz yoxdur."
-    }
+    },
+    "reviewRecommendationUnknown": "Tövsiyə bildirilməyib"
   },
   "channels": {
     "title": "Kanallar",
@@ -3181,7 +3202,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Reklam mənbəyi"
@@ -4000,6 +4022,11 @@
         "note": "Google hesabatlarını yeniləmək üçün saatlarla vaxt apara bilər və say hərəkətin öz ayarlarına uyğundur, buna görə kiçik fərqlər normaldır.",
         "unavailable": "Google Ads hesabatı hazırda əlçatan deyil."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox sifarişləri",
+      "description": "Təsdiqlənmiş və ödənilmiş Inbox sifarişlərinin Google Ads-ə bildirilməsi digər reklam platformaları ilə birlikdə mağaza parametrlərində aktivləşdirilir.",
+      "openAdSignals": "Sifarişləri reklama bildir bölməsini aç"
     }
   },
   "flows": {
@@ -4189,7 +4216,8 @@
       "sendChannelPost": "Paylaşım göndər",
       "zaloPersonal": "Zalo Şəxsi",
       "zaloPersonalFindUser": "Zalo istifadəçisini tap/əlavə et",
-      "zaloPersonalFriendRequest": "Zalo dostluq sorğusu göndər"
+      "zaloPersonalFriendRequest": "Zalo dostluq sorğusu göndər",
+      "sendTiktokEvent": "TikTok hadisəsi göndər"
     },
     "externalRequest": {
       "errors": {
@@ -4567,6 +4595,24 @@
     },
     "getUserData": {
       "voiceHint": "Zəng edənlər danışaraq və ya # ilə bitən düymələrlə cavab verir. E-poçt və keçidlər tez-tez yanlış eşidilir."
+    },
+    "adEventChannel": {
+      "unsupported": "Bu kanal dəstəklənmir. Addım ötürüləcək.",
+      "partial": "Yalnız {channels} kontaktları üçün işləyir. Digər kanallardakı kontaktlar ötürülür."
+    },
+    "sendTiktokEvent": {
+      "description": "Bu kontaktı TikTok pikselinizə bildirir. Uyğunlaşdırma telefon və ya e-poçtla olur; heç biri olmayan kontakt göndərilmir.",
+      "connectLink": "TikTok Events-i qoş",
+      "eventName": "Hadisə",
+      "orderId": "Sifariş ID",
+      "orderIdHint": "İstəyə bağlı. Eyni ID bir dəfə bildirilir. Hər işə salmada bildirmək üçün boş saxlayın.",
+      "validation": {
+        "valueInvalid": "Rəqəm daxil edin, məs. 49.90",
+        "currencyInvalid": "3 hərfli valyuta kodu daxil edin, məs. VND",
+        "orderIdTooLong": "Ən çox 64 simvol",
+        "currencyRequired": "Valyutanı da daxil edin",
+        "valueRequired": "Dəyəri də daxil edin"
+      }
     }
   },
   "folders": {
@@ -5435,6 +5481,11 @@
     "commentMediaUnavailable": "Bu şərhdə göstərilməsi mümkün olmayan GIF, stiker və ya şəkil var",
     "unsupportedContent": "Bu mesaj (məsələn, GIF və ya səsli mesaj) burada göstərilə bilməz. Baxmaq üçün tətbiqi açın.",
     "unsupportedContentPreview": "Dəstəklənməyən mesaj göndərdi",
+    "unsupportedContentOpenApp": "Görmək üçün tətbiqi açın.",
+    "channelOrder": {
+      "title": "Sifariş: {amountText}",
+      "note": "Kanalın gələnlər qutusunda yaradılıb. Statusuna orada baxın."
+    },
     "messageDeleted": "Mesaj silinib.",
     "sendFailed": "Göndərmək mümkün olmadı",
     "repliedToStory": "Hekayənizə cavab verdi",
@@ -5634,7 +5685,12 @@
     "sendChannelPostPostRequired": "Göndərmək üçün paylaşım seçin.",
     "mediaCaptionUnsupported": "Bu kanal media ilə başlıq göndərə bilmir. Başlığı silin və ya bu node-u başlığı dəstəkləyən kanala yönəldin.",
     "mediaCaptionTooLongForChannel": "Başlıq bu kanalın icazə verdiyindən uzundur. Onu qısaldın.",
-    "mediaNoteUnsupported": "Bu kanal səsli və ya dairəvi video mesaj göndərə bilmir. Qeyd seçimini söndürün."
+    "mediaNoteUnsupported": "Bu kanal səsli və ya dairəvi video mesaj göndərə bilmir. Qeyd seçimini söndürün.",
+    "tiktokAd": {
+      "cameFrom": "TikTok reklamından gəlib:",
+      "adId": "Reklam ID: {adId}",
+      "watchVideo": "Videoya bax"
+    }
   },
   "instagram": {
     "description": "Bu inteqrasiya Instagram botları yaratmağa imkan verir.",
@@ -7204,6 +7260,7 @@
       "userAskedAboutProduct": "Kontakt məhsul haqqında soruşdu",
       "cartAbandoned": "Səbət tərk edilib",
       "newOrder": "Yeni sifariş",
+      "channelOrderCreated": "Meta Business Suite-dən yeni sifariş",
       "orderAccepted": "Sifariş qəbul edilib",
       "orderShipped": "Sifariş yola salınıb",
       "orderConcluded": "Sifariş tamamlanıb",
@@ -9057,7 +9114,6 @@
       "checkUpdate": "Lisenziya yeniləməsini yoxla",
       "exportUsage": "Export usage",
       "refreshOutcome": "Lisenziya yenilənməsi: {outcome}",
-      "pasteDescription": "Oflayn yerləşdirmələr: aldığınız yeni lisenziya tokenini yapışdırın. O, eyni lisenziyaya aid olmalıdır.",
       "pastePlaceholder": "Lisenziya tokenini yapışdırın",
       "pasteButton": "Apply token",
       "pasteStored": "Lisenziya tokeni tətbiq edildi",
@@ -9071,15 +9127,90 @@
       "redeemed": "Lisenziya kodu istifadə edildi.",
       "redeemFailed": "Kodu istifadə etmək mümkün olmadı ({reason}).",
       "redeemedNotStored": "Kod tətbiq olundu, lakin yeni lisenziya açarı saxlanmadı. «Lisenziya yeniləməsini yoxla» düyməsindən istifadə edin.",
-      "refreshFailed": "Lisenziya yeniləməsi uğursuz oldu ({reason}).",
-      "refreshSuperseded": "Daha yeni lisenziya açarı artıq istifadədədir.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Hazırda əlçatan tutum paketi yoxdur.",
       "buyFailed": "Ödənişi başlatmaq mümkün olmadı ({reason}).",
-      "superseded": "Bu lisenziya əvəz edilib. Müəssisə funksiyalarını saxlamaq üçün yeni lisenziya açarını yapışdırın."
+      "superseded": "Bu lisenziya əvəz edilib. Müəssisə funksiyalarını saxlamaq üçün yeni lisenziya açarını yapışdırın.",
+      "activate": {
+        "title": "Kodla aktivləşdirin",
+        "description": "Bu sistemi lisenziyalaşdırmaq üçün aktivləşdirmə kodunu daxil edin. Sonradan səviyyənizi artırmaq üçün daha çox kod istifadə edə bilərsiniz.",
+        "placeholder": "Lisenziya kodu",
+        "button": "Aktivləşdir",
+        "success": "Lisenziya aktivləşdirildi.",
+        "failed": "Aktivləşdirmək mümkün olmadı ({reason}).",
+        "errors": {
+          "already_activated": "Bu sistemin artıq lisenziyası var.",
+          "not_enterprise": "Lisenziyalar yalnız enterprise buraxılışına aiddir.",
+          "not_found": "Belə bir kod yoxdur.",
+          "void": "Bu kod artıq etibarlı deyil.",
+          "already_redeemed": "Bu kod artıq istifadə olunub.",
+          "not_a_tier_code": "Bu kod mövcud lisenziyaya tutum əlavə edir. Əvvəlcə lisenziya kodu ilə aktivləşdirin.",
+          "no_tier_configured": "Lisenziya kodları hazırda əlçatan deyil. Dəstək xidməti ilə əlaqə saxlayın.",
+          "rate_limited": "Həddən artıq cəhd. Bir saatdan sonra yenidən yoxlayın.",
+          "below_minimum_tier": "İlk lisenziya üçün ən azı {minimum} kod lazımdır; siz {have} əlavə etmisiniz. Daha çox kod əlavə edin.",
+          "license_revoked": "Bu lisenziya ləğv edilib. Dəstəklə əlaqə saxlayın.",
+          "max_tier_reached": "Kodların sayı ən yüksək lisenziya səviyyəsinin qəbul etdiyindən çoxdur. Artıq kodları silin və yenidən cəhd edin."
+        },
+        "addCode": "Kod əlavə et",
+        "removeCode": "Kodu sil",
+        "duplicateCode": "Bu kod artıq siyahıdadır.",
+        "codesAdded": "{count, plural, one {# kod hazırdır} other {# kod hazırdır}}",
+        "progress": "{count}/{minimum} kod",
+        "notStored": "Kodlar istifadə edildi, lakin lisenziya saxlanıla bilmədi ({reason}). {licenseId} lisenziyasını göstərərək dəstəklə əlaqə saxlayın."
+      },
+      "daysRemaining": "Qalan gün: {count}",
+      "lifetime": "Ömürlük",
+      "graceEnds": "Möhlət müddəti bitir",
+      "copyInstallationId": "Quraşdırma ID-sini kopyala",
+      "copied": "Kopyalandı",
+      "unlimited": "Limitsiz",
+      "noLicenseUsage": "Hələ lisenziya yoxdur. İstifadə limitləri lisenziya aktiv olduqda görünür.",
+      "redeemLabel": "Lisenziya kodu",
+      "refreshOutcomes": {
+        "refreshed": "Yeniləndi",
+        "unchanged": "Artıq yenidir",
+        "skipped": "Keçildi: {reason}",
+        "failed": "Uğursuz oldu: {reason}",
+        "reasons": {
+          "requestFailed": "lisenziya serverinə qoşulmaq mümkün olmadı",
+          "http": "HTTP xətası {status}",
+          "badBody": "gözlənilməz server cavabı",
+          "rejectedToken": "qaytarılan lisenziya rədd edildi",
+          "superseded": "daha yeni lisenziya açarı artıq istifadə olunur",
+          "exception": "gözlənilməz xəta",
+          "unreadable": "saxlanmış lisenziya oxunmur",
+          "community": "icma buraxılışı",
+          "disabled": "lisenziya yenilənməsi söndürülüb",
+          "noLicense": "yenilənəcək lisenziya yoxdur",
+          "unknown": "naməlum səbəb"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lisenziya yeniləməsi",
+          "description": "Lisenziya serverindən indi daha yeni token istəyin. Hər saat avtomatik də işləyir."
+        },
+        "redeem": {
+          "title": "Kodu istifadə et",
+          "description": "Aktivləşdirmə kodu ilə tutum əlavə edin və ya lisenziyanı uzadın."
+        },
+        "token": {
+          "title": "Oflayn token",
+          "description": "Oflayn quraşdırmalar: aldığınız yeni lisenziya tokenini yapışdırın. Eyni lisenziyaya aid olmalıdır."
+        },
+        "export": {
+          "title": "İstifadəni ixrac et",
+          "description": "Bu quraşdırmanın istifadəsini JSON faylı kimi yükləyin."
+        },
+        "buy": {
+          "title": "Daha çox alın",
+          "description": "Birdəfəlik və ya təkrarlanan paketlə lisenziyanıza tutum əlavə edin."
+        }
+      },
+      "setLicenseKey": "Bu lisenziyanı yoxlamaq mümkün deyil. LICENSE_KEY dəyərinə təchizatçının verdiyi lisenziya açarını yazın və yenidən başladın."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
@@ -9546,7 +9677,8 @@
     "paymentMethods": {
       "cod": "Çatdırılma zamanı ödəniş",
       "stripe": "Kart",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bank köçürməsi"
     },
     "shippingTypes": {
       "delivery": "Müştəriyə çatdırılma",
@@ -9609,6 +9741,64 @@
       "loading": "Yüklənir...",
       "loadError": "Sifariş təfərrüatlarını yükləmək mümkün olmadı",
       "close": "Bağla"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Məlumat",
+        "createOrder": "Sifariş yarat"
+      },
+      "customer": "Müştəri",
+      "products": "Məhsullar",
+      "quantityShort": "Say ({count})",
+      "unitPrice": "Vahid qiyməti",
+      "noProducts": "Hələ məhsul yoxdur. Əlavə etmək üçün axtarın.",
+      "payment": "Ödəniş",
+      "freeShipping": "Pulsuz çatdırılma",
+      "bankTransferPaid": "Bank köçürməsi (ödənilib)",
+      "orderValue": "Sifariş dəyəri",
+      "due": "Qalan ödəniş",
+      "confirmHint": "Təsdiq etdikdə müştəri sifariş təsdiqini alır.",
+      "reset": "Sıfırla",
+      "create": "Sifariş yarat",
+      "created": "Sifariş #{number} yaradıldı",
+      "createError": "Sifariş yaradıla bilmədi",
+      "phoneUsed": "Bu telefon nömrəsinin artıq #{number} sifarişi var, {date} yaradılıb",
+      "removeLine": "Sətri sil",
+      "chooseVariant": "Variant seçin",
+      "searchProducts": "Məhsul axtar",
+      "stock": "Stok: {count}",
+      "productUnavailable": "Stokda yoxdur və ya əlçatan deyil",
+      "ordersTitle": "Sifarişlər ({count})",
+      "noOrders": "Hələ sifariş yoxdur.",
+      "confirm": "Təsdiq et",
+      "confirmed": "Sifariş təsdiqləndi",
+      "markPaid": "Ödənilmiş kimi qeyd et",
+      "paidMarked": "Ödənilmiş kimi qeyd edildi",
+      "paidAndPurchaseSent": "Ödənilmiş kimi qeyd edildi və alış Meta-ya göndərildi",
+      "markPaidError": "Sifariş ödənilmiş kimi qeyd edilə bilmədi",
+      "phoneRequired": "Sifarişdə alıcının telefon nömrəsi yoxdur",
+      "noPhone": "Telefon yoxdur",
+      "edit": "Redaktə et",
+      "editTitle": "Sifariş #{number} redaktəsi",
+      "save": "Yadda saxla",
+      "saved": "Sifariş #{number} yeniləndi",
+      "saveError": "Sifariş yadda saxlanıla bilmədi",
+      "createdAt": "Yaradılıb",
+      "shipTo": "Çatdırılma ünvanı",
+      "viewOrder": "Sifarişi aç",
+      "moreActions": "Digər əməliyyatlar",
+      "quoteError": "Sifarişin qiymətini hesablamaq mümkün olmadı. Məhsulları yoxlayın və yenidən cəhd edin.",
+      "discountTooLarge": "Endirim məhsulların dəyərindən böyükdür.",
+      "productDiscount": "Məhsul endirimi"
+    },
+    "adSource": {
+      "label": "Reklam mənbəyi",
+      "options": {
+        "meta": "Facebook / Instagram reklamı",
+        "tiktok": "TikTok reklamı",
+        "google": "Google reklamı",
+        "none": "Reklamdan deyil"
+      }
     }
   },
   "products": {
@@ -10061,7 +10251,8 @@
     },
     "event": {
       "custom": "Fərdi hadisə",
-      "googleConversion": "Google Ads konversiyası"
+      "googleConversion": "Google Ads konversiyası",
+      "tiktokEvent": "TikTok hadisəsi"
     },
     "fix": {
       "addRule": "Qayda əlavə et",
@@ -10076,7 +10267,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger Səhifəsi",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok pikseli"
     },
     "outcome": {
       "channelUnsupported": "Bu giriş növü üçün əlçatan deyil",
@@ -10105,7 +10297,8 @@
         "platform": "Platforma",
         "platformAll": "Bütün platformalar",
         "platformMeta": "Meta",
-        "range": "Dövr"
+        "range": "Dövr",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Hadisəyə görə",
@@ -10416,7 +10609,8 @@
           "testEvent": "Test hadisəsi yenidən göndərilə bilməz.",
           "tooOld": "Meta artıq bu qədər köhnə hadisəni qəbul etmir.",
           "contactNotAccessible": "Bu müştəriyə girişiniz yoxdur. İş sahəsi administratorundan xahiş edin.",
-          "assignedContactsOnly": "Yalnız təyin olunmuş kontaktlarla məhdud üzvlər mağaza daxili hadisələri yenidən göndərə bilməz."
+          "assignedContactsOnly": "Yalnız təyin olunmuş kontaktlarla məhdud üzvlər mağaza daxili hadisələri yenidən göndərə bilməz.",
+          "superAdminOnly": "Google Ads dönüşümünü yalnız iş sahəsinin super admini yenidən göndərə bilər."
         }
       },
       "detail": {
@@ -10452,7 +10646,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Məhsullar",
         "matchedByChat": "Çat",
-        "matchedByInStore": "Telefon və ya e-poçt"
+        "matchedByInStore": "Telefon və ya e-poçt",
+        "receivedTiktok": "TikTok nə aldı"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok qəbul etdi",
+        "failed": "TikTok qəbul etmədi"
       }
     },
     "send": {
@@ -12300,6 +12499,7 @@
       "payments": "Ödənişlər",
       "shipping": "Çatdırılma",
       "checkout": "Ödəniş səhifəsi",
+      "adSignals": "Sifarişləri reklama bildir",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12628,6 +12828,83 @@
           "succeeded": "Son sinxronizasiya uğurlu oldu",
           "failed": "Son sinxronizasiya uğursuz oldu"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp ilə sifariş təsdiqi",
+      "whatsappDescription": "Inbox-da yaradılmış sifarişləri hər WhatsApp nömrəsinin təsdiqlənmiş şablonu ilə təsdiqləyin. Şablon müştəriyə son mesajından 24 saat sonra da çatır. Şablonu olmayan nömrə təsdiq mətnini alır.",
+      "noWhatsappInboxes": "Heç bir WhatsApp nömrəsi qoşulmayıb.",
+      "template": "Şablon",
+      "templatePlaceholder": "Təsdiqlənmiş şablon seçin",
+      "noTemplates": "Təsdiqlənmiş şablon yoxdur",
+      "templateMissing": "Bu şablon artıq təsdiqlənməyib. Başqasını seçin.",
+      "fieldPlaceholder": "Nə ilə doldurulacağını seçin",
+      "fixedText": "Sabit mətn",
+      "remove": "Şablonu sil",
+      "fields": {
+        "orderNumber": "Sifariş nömrəsi",
+        "customerName": "Müştərinin adı",
+        "customerPhone": "Telefon nömrəsi",
+        "total": "Sifarişin cəmi",
+        "itemCount": "Məhsul sayı",
+        "itemsSummary": "Məhsullar",
+        "paymentMethod": "Ödəniş üsulu",
+        "paymentStatus": "Ödəniş statusu",
+        "shippingAddress": "Çatdırılma ünvanı",
+        "orderDate": "Sifariş tarixi"
+      },
+      "zaloTitle": "Zalo ZNS ilə sifariş təsdiqi",
+      "zaloDescription": "Inbox-da yaradılmış sifarişləri Zalo rəsmi hesabında təsdiqlənmiş ZNS şablonu ilə sifarişin telefon nömrəsinə göndərərək təsdiqləyin. Zalo hər mesaj üçün ödəniş alır. Zalo rədd etdikdə müştəri təsdiq mətnini alır.",
+      "znsNoPermission": "ZNS icazəsi yoxdur",
+      "znsPermissionDenied": "Zalo bu Rəsmi Hesaba ZNS göndərmək icazəsi verməyib. Hesabı Zalo-nun ZBS Account səhifəsində ZNS üçün qeydiyyatdan keçirin, sonra bu səhifəni yeniləyin.",
+      "znsTag": {
+        "transaction": "Teq 1 – Əməliyyat",
+        "customerCare": "Teq 2 – Müştəri qayğısı",
+        "promotion": "Teq 3 – Təşviqat"
+      },
+      "znsTagHoursWarning": "Zalo Teq 2 və Teq 3 şablonlarını yalnız 7:00-dan 22:00-a qədər göndərir. Bu saatlardan kənar təsdiqlənən sifariş əvəzinə təsdiq mətnini alır. Teq 1 – Əməliyyat şablonu seçin."
+    },
+    "adSignals": {
+      "description": "Inbox-da yaradılmış, təsdiqlənmiş və ödənilmiş sifariş barədə hansı reklam platformalarının bilməli olduğunu seçin. Hər sifariş hər platformaya bir dəfə bildirilir.",
+      "connected": "Qoşulub",
+      "notConnected": "Qoşulmayıb",
+      "eventsHint": "Göndərilmiş hadisələr, xətalar və təkrar cəhdlər burada:",
+      "eventsLink": "Konversiyalar → Hadisələr",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Sifarişin kanalının datasetinə Purchase göndərir (Messenger, Instagram və ya WhatsApp). Digər kanalların sifarişləri göndərilmir.",
+        "destinations": "{count, plural, one {# təyinat qoşulub} other {# təyinat qoşulub}}",
+        "connect": "Konversiyalar → Təyinatlar bölməsində dataset qoşun",
+        "orderEvents": {
+          "title": "Sifariş statusuna görə göndərilən hadisələr",
+          "description": "Alış yuxarıdakı kimi göndərilir. Digərləri sifariş həmin statusa çatanda avtomatik göndərilir, yalnız Meta reklamından gələn müştərilər üçün, sifariş məbləği ilə.",
+          "purchase": "Alış",
+          "events": {
+            "orderCreated": "Sifariş yaradıldı",
+            "orderShipped": "Sifariş göndərildi",
+            "orderDelivered": "Sifariş çatdırıldı",
+            "orderCanceled": "Sifariş ləğv edildi",
+            "orderReturned": "Sifariş qaytarıldı"
+          },
+          "partial": "{count, plural, one {yalnız # kanalda} other {yalnız # kanalda}}",
+          "hint": "Seçilmiş hər hadisə hər qoşulmuş kanalda avtomatik göndərmə qaydasına çevrilir. Onlara Conversions → Mənbələr bölməsində baxa və dəyişə bilərsiniz."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Sifarişin cəmini seçilmiş konversiya əməliyyatına göndərir. Yalnız Google reklamından gələn müştərilər bildirilir.",
+        "conversionAction": "Konversiya əməliyyatı",
+        "conversionActionPlaceholder": "Konversiya əməliyyatı seçin",
+        "hint": "Sifarişin cəmi və valyutası konversiya dəyəri kimi göndərilir.",
+        "connect": "Google Ads-i Parametrlər → İnteqrasiyalar bölməsində qoşun"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "TikTok pikselinə Purchase göndərir. TikTok alıcıları telefon nömrəsi və ya e-poçt ilə uyğunlaşdırır.",
+        "sendAllOrders": "Digər kanalların sifarişlərini də bildir",
+        "connect": "TikTok Events-i Parametrlər → İnteqrasiyalar bölməsində qoşun",
+        "reconnectNeeded": "Yenidən qoşulmaq lazımdır",
+        "testMode": "Test rejimi"
       }
     }
   },
@@ -15980,5 +16257,240 @@
       "some": "{channel}: yalnız {styles}",
       "none": "{channel} simvolları yazıldığı kimi göstərir"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Təsdiqlənmiş və ödənilmiş sifarişləri Purchase hadisəsi kimi bildirmək üçün TikTok pikselini qoşun ki, TikTok reklamları alıcılara görə optimallaşsın.",
+    "pixelCode": "Piksel kodu",
+    "accessToken": "Giriş tokeni",
+    "accessTokenSaved": "Saxlanılıb — əvəz etmək üçün yenisini yapışdırın",
+    "accessTokenHint": "Events Manager → pikseliniz → Ayarlar → Events API → Giriş tokeni yaradın.",
+    "testEventCode": "Test hadisə kodu",
+    "testEventCodeHint": "Events Manager → Test hadisələri. Təyin olunduqda hər hadisə test kimi göndərilir; real hadisələr üçün silin.",
+    "matchingNote": "TikTok alıcıları reklam klikinə görə deyil, şifrələnmiş telefon və e-poçta görə tanıyır. Telefon və ya e-poçtu olmayan sifarişlər göndərilmir.",
+    "connect": "Qoş",
+    "save": "Saxla",
+    "saved": "Saxlanıldı",
+    "saveFailed": "Saxlamaq alınmadı",
+    "disconnect": "Əlaqəni kəs",
+    "disconnected": "Əlaqə kəsildi",
+    "sendTest": "Test hadisəsi göndər",
+    "testSent": "Test hadisəsi göndərildi. Events Manager → Test hadisələrinə baxın.",
+    "testRefused": "TikTok hadisəni rədd etdi: {message}",
+    "eventsTitle": "Göndərilmiş hadisələr",
+    "eventsDescription": "TikTok-a göndərilən son hadisələr, hər sifariş üçün bir dəfə.",
+    "noEvents": "Hələ hadisə yoxdur.",
+    "columns": {
+      "time": "Vaxt",
+      "event": "Hadisə",
+      "value": "Dəyər",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Gözləyir",
+      "sent": "Göndərildi",
+      "failed": "Uğursuz",
+      "skipped": "Ötürüldü"
+    },
+    "connectionStatus": {
+      "connected": "Qoşulub",
+      "notConnected": "Qoşulmayıb",
+      "testMode": "Test rejimi",
+      "reconnectNeeded": "Yenidən qoşulmaq lazımdır"
+    },
+    "reconnectTitle": "TikTok giriş tokenini rədd etdi",
+    "reconnectDescription": "Token ləğv edilib və ya artıq bu pikselə girişi yoxdur, buna görə hadisələr göndərilmir. Events Manager-də yeni token yaradın və aşağıya yapışdırın.",
+    "tokenUnverified": "Yadda saxlanıldı, lakin tokeni yoxlamaq üçün TikTok-a qoşulmaq mümkün olmadı. İşlədiyinə əmin olmaq üçün test hadisəsi göndərin.",
+    "ordersHint": "Sifarişlərin bildirilməsini mağaza parametrlərində yandırın və ya söndürün:",
+    "openAdSignals": "Sifarişləri reklama bildir bölməsini aç"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "Sürətli süzgəclər",
+      "all": "Bütün söhbətlər ({count} göstərilir)",
+      "unread": "Oxunmamış",
+      "comments": "Şərhlər",
+      "messages": "Mesajlar",
+      "unreplied": "Cavabsız",
+      "unrepliedNewest": "Əvvəlcə yenilər",
+      "unrepliedLongest": "Ən uzun gözləyən",
+      "unrepliedReadNoReply": "Oxunub, cavabsız",
+      "source": "Mənbə",
+      "optionAll": "Hamısı",
+      "commentsNotPrivatelyMessaged": "Hələ şəxsi mesaj göndərilməyib",
+      "commentsOrderMarked": "Sifariş yaradılıb kimi işarələnib",
+      "commentsLive": "Canlı yayımdan",
+      "commentsNotLive": "Canlı yayımdan deyil",
+      "aiHandling": "AI idarə edir",
+      "aiTurnedOff": "AI söndürülüb",
+      "aiHandedOver": "AI insana ötürüb",
+      "hasPhone": "Telefon nömrəsi var",
+      "noPhone": "Telefon nömrəsi yoxdur",
+      "phone": "Telefon",
+      "email": "E-poçt",
+      "hasEmail": "E-poçt ünvanı var",
+      "noEmail": "E-poçt ünvanı yoxdur",
+      "date": "Tarix",
+      "tags": "Etiketlərə görə süz",
+      "tagsActive": "Etiketlərə görə süz ({count})",
+      "handledBy": "Cavabdeh",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "Rəylər",
+      "reviewsRecommends": "Tövsiyə edir",
+      "reviewsDoesNotRecommend": "Tövsiyə etmir"
+    },
+    "funnel": {
+      "active": "Filtrlər ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "Etiketləri var",
+      "tagsExclude": "Etiketləri istisna et",
+      "tagMatch": "Etiket şərti",
+      "orders": "Sifarişlər",
+      "assignee": "Məsul şəxs",
+      "searchTags": "Etiketlərdə axtar",
+      "searchAssignees": "Məsul şəxslərdə axtar",
+      "untagged": "Etiketsiz",
+      "matchAll": "A etiketi və B etiketi (hamısı var)",
+      "matchAny": "A etiketi və ya B etiketi (ən azı biri var)",
+      "matchNeedsTags": "Əvvəlcə «Etiketləri var» altında ən azı bir etiket seçin.",
+      "orderAny": "İstənilən",
+      "orderHas": "Sifarişi var",
+      "orderNone": "Sifarişi yoxdur",
+      "statusIs": "Sifariş statusu",
+      "statusIsNot": "Sifariş statusu belə deyil",
+      "unassigned": "Təyin edilməyib",
+      "loadError": "Etiketləri yükləmək mümkün olmadı.",
+      "limit": "Ən çoxu {max} seçilə bilər"
+    },
+    "source": {
+      "title": "Paylaşımlar",
+      "commentsHint": "Seçilmiş paylaşımların şərh söhbətlərini göstərir.",
+      "search": "Paylaşımlarda axtar",
+      "selected": "{count, plural, one {# paylaşım seçilib} other {# paylaşım seçilib}}",
+      "limit": "Ən çox {max} paylaşım",
+      "applyExclude": "Süzgəc (istisna et)",
+      "loadError": "Paylaşımları yükləmək mümkün olmadı.",
+      "noPosts": "Paylaşım tapılmadı.",
+      "postMode": {
+        "label": "Rejim",
+        "privateReplyDm": "Şərhlərdən gələn mesajlar"
+      },
+      "privateReplyHint": "Seçilmiş paylaşımlardan şəxsi cavab almış müşterilərin söhbətlərini göstərir.",
+      "noExclude": "“Süzgəc (istisna et)” yalnız Şərhlərlə işləyir.",
+      "replacesMessages": "Süzgəc şərhləri göstərir və Mesajlar süzgəclərini söndürür.",
+      "replacesComments": "Süzgəc mesajları göstərir və Şərhlər süzgəclərini söndürür.",
+      "replacesReviews": "Filtrləmə Rəylər filtrini söndürür.",
+      "notApplied": "Hələ tətbiq edilməyib",
+      "valuesSelected": "{count, plural, one {# dəyər seçilib} other {# dəyər seçilib}}",
+      "valueLimit": "Ən çox {max} dəyər",
+      "selectedValues": "Seçilmiş dəyərlər",
+      "remove": "{value} dəyərini sil",
+      "loadValuesError": "Dəyərləri yükləmək mümkün olmadı.",
+      "match": {
+        "label": "Dəyərləri birləşdir",
+        "any": "Onlardan hər hansı biri (A və ya B)",
+        "all": "Hamısı (A və B)",
+        "allLimit": "“A və B” ən çox {max} dəyər qəbul edir. İstifadə etmək üçün bəzilərini silin."
+      },
+      "relation": {
+        "label": "Əlaqə",
+        "touch": "Ehtiva edir",
+        "origin": "Mənşəyi",
+        "touchHint": "Müştəri buna hansısa vaxt rast gəlib.",
+        "originHint": "Müştəri ilk dəfə buradan gəlib."
+      },
+      "ads": {
+        "title": "Reklamlar",
+        "choice": "Süzgəc əsası",
+        "byAd": "Reklam",
+        "byPlatform": "Reklam platforması",
+        "exclusive": "Reklamları və ya reklam platformasını seçin, ikisini birlikdə yox.",
+        "search": "Reklamları id və ya başlığa görə axtar",
+        "empty": "Hələ heç bir reklam qeydə alınmayıb. Müştərilər reklamdan söhbətə başlayandan sonra reklamlar burada görünür.",
+        "noMatch": "Bu axtarışa uyğun reklam yoxdur.",
+        "useId": "{id} reklam id-sindən istifadə et"
+      },
+      "website": {
+        "title": "Veb sayt",
+        "kind": "Dəyər növü",
+        "pages": "Səhifələr",
+        "params": "Kampaniya parametrləri",
+        "searchPages": "Səhifələri axtar",
+        "searchPagesHint": "Ünvanın əvvəlini yazın. https:// məcburi deyil: shop.example.com/pricing https://shop.example.com/pricing ünvanını tapır.",
+        "searchParams": "Kampaniya parametrlərini axtar",
+        "searchParamsHint": "Parametrin əvvəlini yazın, əvvəlcə ad: utm_campaign=spring.",
+        "noPages": "Hələ heç bir səhifə qeydə alınmayıb. Səhifələr ziyarətçilər veb sayt çatından sizə yazandan sonra görünür.",
+        "noParams": "Hələ heç bir kampaniya parametri qeydə alınmayıb. Ziyarətçilər utm_ və ya ref parametrləri olan keçidlə gələndən sonra görünürlər.",
+        "noMatch": "Bu mətnlə başlayan heç nə yoxdur.",
+        "linkLimit": "Bu ünvanlar bir keçid üçün çox uzundur. Daha çox əlavə etmək üçün bəzilərini silin."
+      }
+    },
+    "postShortcut": {
+      "label": "Söhbətləri bu paylaşıma görə süz",
+      "notFound": "Bu paylaşım hələ paylaşım siyahınızda yoxdur.",
+      "error": "Bu paylaşımı axtarmaq mümkün olmadı."
+    },
+    "empty": "Söhbət yoxdur",
+    "invalid": "Bu filtrləri tətbiq etmək mümkün deyil.",
+    "invalidFilter": "\"{filter}\" filtri artıq mövcud olmayan bir şeyə istinad edir.",
+    "clearFilters": "Filtrləri təmizlə",
+    "date": {
+      "field": "Filtr üçün tarix",
+      "created": "Yaradılıb",
+      "updated": "Yenilənib",
+      "createdHint": "Müştərinin ilk mesajının günü.",
+      "updatedHint": "Yeni mesaj, tapşırığın tamamlanması və ya yenidən açılması, təyinat və ya etiket dəyişikliyi.",
+      "presetsLabel": "Sürətli aralıqlar",
+      "presets": {
+        "thisWeek": "Bu həftə",
+        "lastWeek": "Keçən həftə",
+        "last60": "Son 60 gün"
+      },
+      "pickRange": "Bir gün və ya aralıq üçün iki gün seçin.",
+      "range": "{from} – {to}",
+      "hours": "Günün saatları",
+      "hourFrom": "Başlanğıc saatı",
+      "hourTo": "Bitmə saatı",
+      "timezoneHint": "Saatlar saat qurşağınızda oxunur ({timezone}).",
+      "timezoneHintShared": "Saatlar bu keçidin saat qurşağında, {timezone} üzrə oxunur. Aralığı və ya saatları dəyişsəniz, saat qurşağınız ({ownTimezone}) istifadə olunur.",
+      "updatedSpan": "Yenilənmə tarixləri ən çoxu {days} günü əhatə edə bilər. Daha qısa aralıq seçin.",
+      "hoursSpan": "Saat aralığı ilə tarix aralığı ən çoxu {days} günü əhatə edə bilər. Daha qısa aralıq seçin.",
+      "clockChangeSpan": "Saat dəyişikliyi bir saat əlavə edir, ona görə bu aralıq {days} gündən bir az çoxdur. Bir gün az seçin."
+    },
+    "orderMark": {
+      "label": "Sifariş yaradılıb",
+      "error": "Sifariş işarəsini yeniləmək alınmadı.",
+      "mark": "Sifariş yaradılıb kimi qeyd et",
+      "unmark": "Sifariş işarəsini sil"
+    },
+    "tasks": {
+      "label": "Tapşırıqlar",
+      "open": "Açıq",
+      "closed": "Bağlı",
+      "complete": "Tapşırığı tamamla",
+      "reopen": "Tapşırığı yenidən aç"
+    }
+  },
+  "reviews": {
+    "headerLabel": "Rəy",
+    "recommends": "{name} {page} səhifəsini tövsiyə edir",
+    "doesNotRecommend": "{name} {page} səhifəsini tövsiyə etmir",
+    "reviewerFallback": "Rəy müəllifi",
+    "pageFallback": "bu Səhifə",
+    "rating": "{max} ulduzdan {rating}",
+    "reviewedOn": "{date} tarixində rəy yazılıb",
+    "firstSeenOn": "İlk dəfə {date} tarixində görülüb",
+    "deletedByReviewer": "Rəy müəllifi bu rəyi sildi.",
+    "repliesClosed": "Rəy sahibi bu rəyi sildiyi üçün cavablar bağlıdır.",
+    "inboxDisconnected": "Bu Səhifənin bağlantısı kəsilib. Cavab vermək üçün yenidən qoşun.",
+    "noContactInbox": "Bu kontaktın bu rəyin yazıldığı Səhifədə söhbəti yoxdur, ona görə cavab göndərmək mümkün deyil.",
+    "detailsNotReceived": "Rəyin təfərrüatları hələ alınmayıb",
+    "unavailable": "Bu rəy artıq {brand} daxilində mövcud deyil.",
+    "rootReplyFailed": "Facebook bu rəyə {brand} vasitəsilə göndərilən cavabları qəbul etməyə bilər. Facebook-da cavab verə bilərsiniz.",
+    "rowRecommends": "Tövsiyə edir",
+    "rowDoesNotRecommend": "Tövsiyə etmir",
+    "rowDeleted": "Rəy silindi",
+    "empty": "Facebook yeni rəy və ya rəyə şərh bildirdikdə rəylər burada görünür. Bu aktiv edilməzdən əvvəl yazılmış rəylər idxal olunmur."
   }
 }

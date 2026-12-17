@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   sendCapiTestEventFor: vi.fn().mockResolvedValue({ contactId: "9" }),
   refusalCodeOf: vi.fn(),
   getEvent: vi.fn().mockResolvedValue({ customer: { contactId: "9" } }),
-  retryMetaCapiEvent: vi.fn().mockResolvedValue({ id: "mc_1" }),
+  retryConversionEvent: vi.fn().mockResolvedValue({ id: "mc_1" }),
   resendMetaCapiEvent: vi.fn().mockResolvedValue({ id: "mc_2" }),
   sendOfflineEvents: vi.fn().mockResolvedValue({ results: [] }),
   sendManualEvent: vi.fn().mockResolvedValue({ id: "5", status: "sent" }),
@@ -65,7 +65,7 @@ vi.mock("@chatbotx.io/business", async () => ({
   isSuperAdmin: mocks.isSuperAdmin,
   isWorkspaceScheduledForDeletion: mocks.isWorkspaceScheduledForDeletion,
   resolveWorkspaceAccess: mocks.resolveWorkspaceAccess,
-  retryMetaCapiEvent: mocks.retryMetaCapiEvent,
+  retryConversionEvent: mocks.retryConversionEvent,
   resendMetaCapiEvent: mocks.resendMetaCapiEvent,
   sendOfflineEvents: mocks.sendOfflineEvents,
   sendManualEvent: mocks.sendManualEvent,
@@ -127,12 +127,23 @@ vi.mock("@/features/contacts/permissions", () => ({
   buildContactPermissionScope: mocks.buildContactPermissionScope,
 }))
 
-vi.mock("@/lib/public-api/member-scope", () => ({
-  contactIdFor: mocks.contactIdFor,
-  assertConversationAccessForCaller: vi
-    .fn()
-    .mockResolvedValue({ id: "11", workspaceId: "123" }),
-}))
+vi.mock("@/lib/public-api/member-scope", async () => {
+  const { hasWorkspacePermission } = await vi.importActual<
+    typeof import("@chatbotx.io/business/workspace-member/permissions")
+  >("@chatbotx.io/business/workspace-member/permissions")
+  return {
+    contactIdFor: mocks.contactIdFor,
+    // The real rule: a workspace token has no member; a member needs `emailAndPhone`.
+    callerCanViewEmailAndPhone: (context: {
+      member?: { permissions: Record<string, boolean> } | null
+    }) =>
+      !context.member ||
+      hasWorkspacePermission(context.member.permissions, "emailAndPhone"),
+    assertConversationAccessForCaller: vi
+      .fn()
+      .mockResolvedValue({ id: "11", workspaceId: "123" }),
+  }
+})
 
 vi.mock("@/lib/tenant/request-tenant", async () =>
   (await import("./helpers/workspace-action-mocks")).requestTenantMock(),
@@ -296,7 +307,7 @@ const callers = {
 
 /** The one business function each action must reach. */
 const services = {
-  retry: mocks.retryMetaCapiEvent,
+  retry: mocks.retryConversionEvent,
   resend: mocks.resendMetaCapiEvent,
   send: mocks.sendOfflineEvents,
   contactSend: mocks.sendManualEvent,
@@ -1045,6 +1056,54 @@ describe("conversions actions: contact scope", () => {
   })
 })
 
+describe("conversions actions: email and phone matching", () => {
+  const withoutPermission = { conversions: true }
+  const withPermission = { conversions: true, emailAndPhone: true }
+
+  const forwarded = {
+    "an offline send": async () => {
+      await callers.send()
+      return mocks.sendOfflineEvents.mock.calls[0]?.[1]?.canMatchByEmailOrPhone
+    },
+    "a rule test": async () => {
+      await callers.testRule()
+      return mocks.testAdsConversionRule.mock.calls[0]?.[1]
+        ?.canMatchByEmailOrPhone
+    },
+    "an event test": async () => {
+      await callers.testSend()
+      return mocks.sendCapiTestEventFor.mock.calls[0]?.[0]
+        ?.canMatchByEmailOrPhone
+    },
+    "an import start": async () => {
+      await callers.startImport()
+      return mocks.startConversionEventImportFor.mock.calls[0]?.[0]?.request
+        ?.matchContactsByEmailOrPhone
+    },
+    "an import row test": async () => {
+      await callers.testImportRow()
+      return mocks.testConversionImportRowFor.mock.calls[0]?.[0]?.request
+        ?.matchContactsByEmailOrPhone
+    },
+  }
+
+  test.each(
+    Object.entries(forwarded),
+  )("%s cannot match by email or phone for a member without emailAndPhone", async (_name, run) => {
+    mockMember(withoutPermission)
+
+    expect(await run()).toBe(false)
+  })
+
+  test.each(
+    Object.entries(forwarded),
+  )("%s may match by email or phone for a member with emailAndPhone", async (_name, run) => {
+    mockMember(withPermission)
+
+    expect(await run()).toBe(true)
+  })
+})
+
 describe("conversions actions: test send", () => {
   beforeEach(() => mockMember({ conversions: true }))
 
@@ -1130,6 +1189,44 @@ describe("conversions actions: test send", () => {
   })
 })
 
+describe("conversions actions: retrying a Google Ads conversion", () => {
+  const retryGoogle = () =>
+    retryConversionEventAction(WORKSPACE_ID, { id: "ga_5" })
+
+  test("a member with only the conversions permission is told only a super admin can", async () => {
+    mockMember({ conversions: true })
+
+    const result = await retryGoogle()
+
+    expect(result?.data).toEqual({ success: false, refusal: "superAdminOnly" })
+    expect(mocks.retryConversionEvent).not.toHaveBeenCalled()
+  })
+
+  test("a support session is refused even with its synthetic super admin", async () => {
+    mocks.resolveWorkspaceAccess.mockResolvedValue({
+      workspace: { id: WORKSPACE_ID, ownerId: "owner-1" },
+      member: { userId: "user-1", permissions: { superAdmin: true } },
+      isSupportSession: true,
+    })
+
+    const result = await retryGoogle()
+
+    expect(result?.data).toEqual({ success: false, refusal: "superAdminOnly" })
+    expect(mocks.retryConversionEvent).not.toHaveBeenCalled()
+  })
+
+  test("a super admin retries it through the same function the public route calls", async () => {
+    mockMember({ superAdmin: true })
+
+    await retryGoogle()
+
+    expect(mocks.retryConversionEvent).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE_ID,
+      id: "ga_5",
+    })
+  })
+})
+
 describe("conversions actions: the same operation as the public route", () => {
   beforeEach(() => mockMember({ conversions: true }))
 
@@ -1148,16 +1245,16 @@ describe("conversions actions: the same operation as the public route", () => {
     expect(mocks.sendOfflineEvents).not.toHaveBeenCalled()
   })
 
-  test("a retry reaches retryMetaCapiEvent with the workspace and the event id", async () => {
+  test("a retry reaches retryConversionEvent with the workspace and the event id", async () => {
     await callers.retry()
 
-    expect(mocks.retryMetaCapiEvent).toHaveBeenCalledWith({
+    expect(mocks.retryConversionEvent).toHaveBeenCalledWith({
       workspaceId: WORKSPACE_ID,
       id: "mc_1",
     })
   })
   test("a retry or resend the server refuses comes back as its stable reason, not its English message", async () => {
-    mocks.retryMetaCapiEvent.mockRejectedValueOnce(
+    mocks.retryConversionEvent.mockRejectedValueOnce(
       eventActionRefusedError("tooOld"),
     )
     mocks.resendMetaCapiEvent.mockRejectedValueOnce(
@@ -1178,7 +1275,7 @@ describe("conversions actions: the same operation as the public route", () => {
   })
 
   test("a failure that is not a declared refusal is still thrown", async () => {
-    mocks.retryMetaCapiEvent.mockRejectedValueOnce(new Error("boom"))
+    mocks.retryConversionEvent.mockRejectedValueOnce(new Error("boom"))
 
     const result = await callers.retry()
 

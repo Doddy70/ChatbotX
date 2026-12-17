@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
-import { CONTACT_FILTER_FIELD_REFERENCE } from "../src/import-export/contact-filter-references"
+import {
+  CONTACT_FILTER_FIELD_REFERENCE,
+  contactFilterReferences,
+} from "../src/import-export/contact-filter-references"
 import { EXTERNAL_REFERENCE_KIND } from "../src/import-export/external-reference-kind"
 import {
   CROSS_FLOW_NODE_FIELD,
@@ -38,6 +41,8 @@ const NOT_A_WORKSPACE_REFERENCE: Readonly<Record<string, string>> = {
   conversionActionId: "Google Ads conversion action",
   customAudienceId: "Meta custom audience",
   dedupId: "event dedup key",
+  orderId:
+    "TikTok event dedup key: free text or a variable, never an Order row",
   groupId: "third-party group",
   listId: "third-party list",
   listIds: "third-party lists",
@@ -313,3 +318,19 @@ const slotShapeMismatches = (): string[] => {
     )
     .sort()
 }
+
+describe("channelOrderCreated template references", () => {
+  test("its page ids are inbox references, rewritten like the inbox filter", () => {
+    expect(
+      contactFilterReferences({
+        conditions: [
+          { field: "channelOrderCreated", operator: "in", value: ["11", "12"] },
+          { field: "channelOrderCreated", operator: "isNotEmpty" },
+        ],
+      }),
+    ).toEqual([
+      { kind: "inbox", id: "11" },
+      { kind: "inbox", id: "12" },
+    ])
+  })
+})

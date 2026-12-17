@@ -24,7 +24,6 @@
     "syncMessagesDone": "Đã đồng bộ {count} tin nhắn bị thiếu",
     "syncMessagesUpToDate": "Tin nhắn đã đầy đủ",
     "archive": "Lưu trữ",
-    "unarchive": "Bỏ lưu trữ",
     "archiveConversation": "Lưu trữ cuộc trò chuyện",
     "assign": "Gán",
     "assignConversation": "Gán cuộc trò chuyện",
@@ -1222,6 +1221,7 @@
       "boughtItems": "Đã mua sản phẩm",
       "totalSpent": "Tổng chi tiêu",
       "numberOfOrders": "Số đơn hàng",
+      "channelOrderCreated": "Đơn hàng từ Meta Business Suite",
       "shoppingCartTotal": "Tổng giỏ hàng",
       "shoppingCartSubtotal": "Tạm tính giỏ hàng",
       "shoppingCartIsEmpty": "Giỏ hàng trống",
@@ -1231,11 +1231,24 @@
       "lastUserInputType": "Loại đầu vào người dùng cuối",
       "archived": "Đã lưu trữ",
       "blocked": "Đã chặn",
-      "noAdminReply": "Không có phản hồi quản trị viên",
       "contactCreatedAt": "Ngày tạo liên hệ",
       "fromCtwaAd": "Đến từ quảng cáo",
       "fromGoogleAd": "Đến từ Google Ads",
+      "fromTiktokAd": "Đến từ TikTok Ads",
       "clickedAd": "Đã click quảng cáo",
+      "clickedAdProvider": "Đã click nền tảng quảng cáo",
+      "visitedWebPage": "Đã truy cập trang web",
+      "visitedWebParam": "Đã truy cập với tham số chiến dịch",
+      "privateReplyReceived": "Đã nhận tin nhắn riêng từ bài viết",
+      "originatedFromAd": "Bắt nguồn từ quảng cáo",
+      "originatedFromAdProvider": "Bắt nguồn từ nền tảng quảng cáo",
+      "originatedFromWebPage": "Bắt nguồn từ trang web",
+      "originatedFromWebParam": "Bắt nguồn từ tham số chiến dịch",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "Chuyển đổi quảng cáo",
       "lastUserInputTypes": {
         "text": "Văn bản",
@@ -1253,7 +1266,13 @@
         "lead": "Khách hàng tiềm năng",
         "purchase": "Mua hàng"
       },
-      "pipelineItem": "Mục pipeline"
+      "pipelineItem": "Mục pipeline",
+      "botState": "Trạng thái bot",
+      "firstMessageAt": "Tin nhắn đầu tiên",
+      "orderMarked": "Bình luận đã đánh dấu là đơn",
+      "commentedDuringLive": "Bình luận khi đang livestream",
+      "reviewRecommendation": "Đánh giá Trang",
+      "orderStatus": "Trạng thái đơn hàng"
     },
     "fieldGroups": {
       "opportunity": "Cơ hội",
@@ -1320,6 +1339,7 @@
     },
     "noTopic": "Không có chủ đề",
     "trackingSince": "Được theo dõi từ {date}. Hoạt động trước đó không được tính.",
+    "channelOrderCreatedHint": "Đơn hàng của cửa hàng trực tuyến được tính ở \"Số đơn hàng\".",
     "pipelineItem": {
       "anyPipeline": "Mọi pipeline",
       "anyStatus": "Mọi trạng thái",
@@ -1358,7 +1378,8 @@
     "restricted": {
       "value": "Đã ẩn",
       "label": "Bạn không có quyền xem hoặc thay đổi điều kiện này."
-    }
+    },
+    "reviewRecommendationUnknown": "Không rõ có đề xuất hay không"
   },
   "channels": {
     "title": "Kênh",
@@ -3181,7 +3202,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3497,7 +3519,8 @@
       "sendChannelPost": "Gửi bài viết",
       "zaloPersonal": "Zalo Cá nhân",
       "zaloPersonalFindUser": "Tìm/Thêm người dùng Zalo",
-      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo"
+      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo",
+      "sendTiktokEvent": "Gửi sự kiện TikTok"
     },
     "externalRequest": {
       "errors": {
@@ -3875,6 +3898,24 @@
     },
     "getUserData": {
       "voiceHint": "Người gọi trả lời bằng giọng nói hoặc bằng bàn phím và kết thúc bằng #. Email và liên kết thường bị nghe nhầm."
+    },
+    "adEventChannel": {
+      "unsupported": "Kênh này không hỗ trợ bước này, bước sẽ được bỏ qua.",
+      "partial": "Chỉ chạy với khách {channels}. Khách ở kênh khác sẽ được bỏ qua."
+    },
+    "sendTiktokEvent": {
+      "description": "Báo khách này lên Pixel TikTok của bạn. TikTok nhận ra khách qua số điện thoại hoặc email; khách không có cả hai thì không gửi.",
+      "connectLink": "Kết nối TikTok Events",
+      "eventName": "Sự kiện",
+      "orderId": "Mã đơn",
+      "orderIdHint": "Không bắt buộc. Cùng một mã chỉ báo một lần. Để trống thì mỗi lần chạy báo một lần.",
+      "validation": {
+        "valueInvalid": "Nhập số, ví dụ 49.90",
+        "currencyInvalid": "Nhập mã tiền tệ 3 chữ, ví dụ VND",
+        "orderIdTooLong": "Tối đa 64 ký tự",
+        "currencyRequired": "Nhập cả tiền tệ",
+        "valueRequired": "Nhập cả giá trị"
+      }
     }
   },
   "folders": {
@@ -4743,6 +4784,11 @@
     "commentMediaUnavailable": "Bình luận này chứa GIF, sticker hoặc ảnh không hiển thị được",
     "unsupportedContent": "Tin nhắn này (ví dụ GIF hoặc tin nhắn thoại) không hiển thị được ở đây. Mở ứng dụng để xem.",
     "unsupportedContentPreview": "Đã gửi tin nhắn không hỗ trợ",
+    "unsupportedContentOpenApp": "Mở ứng dụng để xem.",
+    "channelOrder": {
+      "title": "Đơn hàng: {amountText}",
+      "note": "Được tạo trong hộp thư của kênh. Xem trạng thái tại đó."
+    },
     "messageDeleted": "Tin nhắn này đã bị xoá.",
     "sendFailed": "Gửi thất bại",
     "repliedToStory": "Đã trả lời story của bạn",
@@ -4942,7 +4988,12 @@
     "sendChannelPostPostRequired": "Hãy chọn một bài viết để gửi.",
     "mediaCaptionUnsupported": "Kênh này không gửi được chú thích kèm media. Hãy xoá chú thích, hoặc chuyển node sang kênh có hỗ trợ chú thích.",
     "mediaCaptionTooLongForChannel": "Chú thích dài hơn mức kênh này cho phép. Hãy rút ngắn lại.",
-    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note."
+    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note.",
+    "tiktokAd": {
+      "cameFrom": "Khách vào từ quảng cáo TikTok:",
+      "adId": "Mã quảng cáo: {adId}",
+      "watchVideo": "Xem video"
+    }
   },
   "instagram": {
     "description": "Tích hợp này cho phép bạn tạo bot Instagram.",
@@ -6177,6 +6228,7 @@
       "userAskedAboutProduct": "Liên hệ hỏi về sản phẩm",
       "cartAbandoned": "Giỏ hàng bị bỏ rơi",
       "newOrder": "Đơn hàng mới",
+      "channelOrderCreated": "Đơn hàng mới từ Meta Business Suite",
       "orderAccepted": "Đơn hàng được chấp nhận",
       "orderShipped": "Đơn hàng đã giao",
       "orderConcluded": "Đơn hàng hoàn tất",
@@ -8365,7 +8417,6 @@
       "checkUpdate": "Kiểm tra cập nhật giấy phép",
       "exportUsage": "Export usage",
       "refreshOutcome": "Làm mới giấy phép: {outcome}",
-      "pasteDescription": "Hệ thống triển khai ngoại tuyến: dán token giấy phép mới bạn đã nhận. Token phải thuộc cùng một giấy phép.",
       "pastePlaceholder": "Dán token giấy phép",
       "pasteButton": "Apply token",
       "pasteStored": "Đã áp dụng token giấy phép",
@@ -8379,15 +8430,90 @@
       "redeemed": "Đã đổi mã giấy phép.",
       "redeemFailed": "Không thể đổi mã ({reason}).",
       "redeemedNotStored": "Đã áp dụng mã, nhưng khóa giấy phép mới chưa được lưu. Hãy dùng “Kiểm tra cập nhật giấy phép”.",
-      "refreshFailed": "Làm mới giấy phép thất bại ({reason}).",
-      "refreshSuperseded": "Một khóa giấy phép mới hơn đã được sử dụng.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Hiện không có gói dung lượng nào.",
       "buyFailed": "Không thể bắt đầu thanh toán ({reason}).",
-      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise."
+      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise.",
+      "activate": {
+        "title": "Kích hoạt bằng mã",
+        "description": "Nhập mã đổi thưởng để cấp phép cho hệ thống này. Sau đó bạn có thể đổi thêm mã để nâng hạng.",
+        "placeholder": "Mã giấy phép",
+        "button": "Kích hoạt",
+        "success": "Đã kích hoạt giấy phép.",
+        "failed": "Không thể kích hoạt ({reason}).",
+        "errors": {
+          "already_activated": "Hệ thống này đã có giấy phép.",
+          "not_enterprise": "Giấy phép chỉ áp dụng cho phiên bản doanh nghiệp.",
+          "not_found": "Mã này không tồn tại.",
+          "void": "Mã này không còn hiệu lực.",
+          "already_redeemed": "Mã này đã được sử dụng.",
+          "not_a_tier_code": "Mã này bổ sung dung lượng cho giấy phép hiện có. Hãy kích hoạt bằng mã giấy phép trước.",
+          "no_tier_configured": "Hiện chưa thể dùng mã giấy phép. Vui lòng liên hệ hỗ trợ.",
+          "rate_limited": "Bạn đã thử quá nhiều lần. Hãy thử lại sau một giờ.",
+          "below_minimum_tier": "Giấy phép đầu tiên cần ít nhất {minimum} mã; bạn đã thêm {have}. Hãy thêm mã.",
+          "license_revoked": "Giấy phép này đã bị thu hồi. Hãy liên hệ hỗ trợ.",
+          "max_tier_reached": "Số mã nhiều hơn mức mà bậc giấy phép cao nhất nhận. Hãy bỏ các mã thừa rồi thử lại."
+        },
+        "addCode": "Thêm mã",
+        "removeCode": "Xóa mã",
+        "duplicateCode": "Mã này đã có trong danh sách.",
+        "codesAdded": "{count, plural, one {# mã sẵn sàng} other {# mã sẵn sàng}}",
+        "progress": "{count}/{minimum} mã",
+        "notStored": "Mã đã được sử dụng nhưng không thể lưu giấy phép ({reason}). Hãy liên hệ hỗ trợ kèm giấy phép {licenseId}."
+      },
+      "daysRemaining": "Số ngày còn lại: {count}",
+      "lifetime": "Vĩnh viễn",
+      "graceEnds": "Thời gian ân hạn kết thúc",
+      "copyInstallationId": "Sao chép ID cài đặt",
+      "copied": "Đã sao chép",
+      "unlimited": "Không giới hạn",
+      "noLicenseUsage": "Chưa có giấy phép. Giới hạn sử dụng sẽ hiển thị khi giấy phép được kích hoạt.",
+      "redeemLabel": "Mã giấy phép",
+      "refreshOutcomes": {
+        "refreshed": "Đã cập nhật",
+        "unchanged": "Đã là bản mới nhất",
+        "skipped": "Bỏ qua: {reason}",
+        "failed": "Thất bại: {reason}",
+        "reasons": {
+          "requestFailed": "không thể kết nối máy chủ giấy phép",
+          "http": "Lỗi HTTP {status}",
+          "badBody": "phản hồi máy chủ không hợp lệ",
+          "rejectedToken": "giấy phép trả về bị từ chối",
+          "superseded": "đang dùng khóa giấy phép mới hơn",
+          "exception": "lỗi không mong muốn",
+          "unreadable": "giấy phép đã lưu không đọc được",
+          "community": "phiên bản cộng đồng",
+          "disabled": "tính năng làm mới giấy phép đã tắt",
+          "noLicense": "không có giấy phép để làm mới",
+          "unknown": "lý do không xác định"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Cập nhật giấy phép",
+          "description": "Yêu cầu máy chủ cấp token mới ngay bây giờ. Việc này cũng tự chạy mỗi giờ."
+        },
+        "redeem": {
+          "title": "Đổi mã",
+          "description": "Thêm dung lượng hoặc gia hạn giấy phép bằng mã đổi."
+        },
+        "token": {
+          "title": "Token ngoại tuyến",
+          "description": "Triển khai ngoại tuyến: dán token giấy phép mới bạn nhận được. Token phải thuộc cùng giấy phép."
+        },
+        "export": {
+          "title": "Xuất mức sử dụng",
+          "description": "Tải mức sử dụng của hệ thống này dưới dạng tệp JSON."
+        },
+        "buy": {
+          "title": "Mua thêm",
+          "description": "Bổ sung dung lượng cho giấy phép bằng gói mua một lần hoặc định kỳ."
+        }
+      },
+      "setLicenseKey": "Không thể xác minh giấy phép này. Đặt LICENSE_KEY bằng khóa giấy phép từ nhà cung cấp rồi khởi động lại."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
@@ -8854,7 +8980,8 @@
     "paymentMethods": {
       "cod": "Thanh toán khi nhận hàng",
       "stripe": "Thẻ (Stripe)",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Chuyển khoản"
     },
     "shippingTypes": {
       "delivery": "Giao tận nơi",
@@ -8917,6 +9044,64 @@
       "loading": "Đang tải...",
       "loadError": "Không thể tải chi tiết đơn hàng",
       "close": "Đóng"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Thông tin",
+        "createOrder": "Tạo đơn"
+      },
+      "customer": "Khách hàng",
+      "products": "Sản phẩm",
+      "quantityShort": "SL ({count})",
+      "unitPrice": "Đơn giá",
+      "noProducts": "Chưa có sản phẩm. Tìm để thêm.",
+      "payment": "Thanh toán",
+      "freeShipping": "Miễn phí giao hàng",
+      "bankTransferPaid": "Chuyển khoản (đã trả)",
+      "orderValue": "Tổng giá trị đơn",
+      "due": "Còn phải thu",
+      "confirmHint": "Khi xác nhận, khách sẽ nhận tin xác nhận đơn hàng.",
+      "reset": "Thiết lập lại",
+      "create": "Tạo đơn",
+      "created": "Đơn hàng #{number} đã được tạo thành công",
+      "createError": "Không tạo được đơn hàng",
+      "phoneUsed": "SĐT đã có đơn #{number} tạo lúc {date}",
+      "removeLine": "Xoá dòng",
+      "chooseVariant": "Chọn phân loại",
+      "searchProducts": "Tìm sản phẩm",
+      "stock": "Tồn: {count}",
+      "productUnavailable": "Hết hàng hoặc không bán",
+      "ordersTitle": "Đơn hàng ({count})",
+      "noOrders": "Chưa có đơn hàng.",
+      "confirm": "Xác nhận",
+      "confirmed": "Đã xác nhận đơn",
+      "markPaid": "Đánh dấu đã thanh toán",
+      "paidMarked": "Đã đánh dấu đã trả",
+      "paidAndPurchaseSent": "Đã đánh dấu đã trả và gửi sự kiện mua hàng lên Meta",
+      "markPaidError": "Không đánh dấu được đơn đã trả",
+      "phoneRequired": "Chưa có số điện thoại người nhận",
+      "noPhone": "Chưa có SĐT",
+      "edit": "Sửa",
+      "editTitle": "Sửa đơn #{number}",
+      "save": "Lưu",
+      "saved": "Đã cập nhật đơn #{number}",
+      "saveError": "Không lưu được đơn hàng",
+      "createdAt": "Tạo lúc",
+      "shipTo": "Giao đến",
+      "viewOrder": "Mở đơn hàng",
+      "moreActions": "Thao tác khác",
+      "quoteError": "Không tính được tiền đơn. Kiểm tra lại sản phẩm rồi thử lại.",
+      "discountTooLarge": "Giảm giá đang lớn hơn tiền hàng.",
+      "productDiscount": "Giảm giá sản phẩm"
+    },
+    "adSource": {
+      "label": "Nguồn quảng cáo",
+      "options": {
+        "meta": "Quảng cáo Facebook / Instagram",
+        "tiktok": "Quảng cáo TikTok",
+        "google": "Quảng cáo Google",
+        "none": "Không từ quảng cáo"
+      }
     }
   },
   "products": {
@@ -9369,7 +9554,8 @@
     },
     "event": {
       "custom": "Sự kiện tùy chỉnh",
-      "googleConversion": "Chuyển đổi Google Ads"
+      "googleConversion": "Chuyển đổi Google Ads",
+      "tiktokEvent": "Sự kiện TikTok"
     },
     "fix": {
       "addRule": "Thêm quy tắc",
@@ -9384,7 +9570,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Trang Messenger",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "Pixel TikTok"
     },
     "outcome": {
       "channelUnsupported": "Không khả dụng với loại đăng nhập này",
@@ -9413,7 +9600,8 @@
         "platform": "Nền tảng",
         "platformAll": "Tất cả nền tảng",
         "platformMeta": "Meta",
-        "range": "Khoảng thời gian"
+        "range": "Khoảng thời gian",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Theo sự kiện",
@@ -9724,7 +9912,8 @@
           "testEvent": "Không thể gửi lại sự kiện thử nghiệm.",
           "tooOld": "Meta không còn nhận sự kiện cũ như vậy.",
           "contactNotAccessible": "Bạn không có quyền truy cập khách này. Hãy nhờ quản trị viên không gian làm việc.",
-          "assignedContactsOnly": "Thành viên chỉ được truy cập các liên hệ được giao không thể gửi lại sự kiện tại cửa hàng."
+          "assignedContactsOnly": "Thành viên chỉ được truy cập các liên hệ được giao không thể gửi lại sự kiện tại cửa hàng.",
+          "superAdminOnly": "Chỉ quản trị viên cao nhất của không gian làm việc mới thử lại được chuyển đổi Google Ads."
         }
       },
       "detail": {
@@ -9760,7 +9949,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Sản phẩm",
         "matchedByChat": "Cuộc chat",
-        "matchedByInStore": "Điện thoại hoặc email"
+        "matchedByInStore": "Điện thoại hoặc email",
+        "receivedTiktok": "TikTok đã nhận những gì"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok đã nhận",
+        "failed": "TikTok không nhận"
       }
     },
     "send": {
@@ -10899,6 +11093,11 @@
         "note": "Google có thể mất vài giờ để cập nhật báo cáo và cách đếm theo cài đặt của từng action, nên chênh lệch nhỏ là bình thường.",
         "unavailable": "Hiện chưa lấy được báo cáo từ Google Ads."
       }
+    },
+    "orderPurchase": {
+      "title": "Đơn hàng từ Inbox",
+      "description": "Việc báo đơn Inbox đã xác nhận và đã trả tiền lên Google Ads được bật cùng các nền tảng quảng cáo khác trong Cài đặt cửa hàng.",
+      "openAdSignals": "Mở Báo đơn lên quảng cáo"
     }
   },
   "minigames": {
@@ -12300,6 +12499,7 @@
       "payments": "Thanh toán",
       "shipping": "Giao hàng",
       "checkout": "Đặt hàng",
+      "adSignals": "Báo đơn lên quảng cáo",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12628,6 +12828,83 @@
           "succeeded": "Lần đồng bộ gần nhất thành công",
           "failed": "Lần đồng bộ gần nhất thất bại"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Xác nhận đơn qua WhatsApp",
+      "whatsappDescription": "Xác nhận đơn tạo trong Inbox bằng mẫu tin đã duyệt của từng số WhatsApp. Mẫu tin vẫn đến được khách dù đã quá 24 giờ kể từ tin cuối của họ. Số chưa chọn mẫu sẽ nhận tin chữ xác nhận.",
+      "noWhatsappInboxes": "Chưa kết nối số WhatsApp nào.",
+      "template": "Mẫu tin",
+      "templatePlaceholder": "Chọn mẫu tin đã duyệt",
+      "noTemplates": "Chưa có mẫu tin đã duyệt",
+      "templateMissing": "Mẫu tin này không còn được duyệt. Hãy chọn mẫu khác.",
+      "fieldPlaceholder": "Chọn thông tin điền vào",
+      "fixedText": "Chữ cố định",
+      "remove": "Bỏ mẫu tin",
+      "fields": {
+        "orderNumber": "Mã đơn",
+        "customerName": "Tên khách",
+        "customerPhone": "Số điện thoại",
+        "total": "Tổng tiền",
+        "itemCount": "Số sản phẩm",
+        "itemsSummary": "Danh sách sản phẩm",
+        "paymentMethod": "Cách thanh toán",
+        "paymentStatus": "Trạng thái thanh toán",
+        "shippingAddress": "Địa chỉ giao",
+        "orderDate": "Ngày đặt"
+      },
+      "zaloTitle": "Xác nhận đơn qua Zalo ZNS",
+      "zaloDescription": "Xác nhận đơn tạo trong Inbox trên Zalo OA bằng mẫu ZNS đã duyệt, gửi tới số điện thoại của đơn. Zalo tính phí từng tin. Khi Zalo từ chối, khách sẽ nhận tin chữ xác nhận.",
+      "znsNoPermission": "Chưa có quyền ZNS",
+      "znsPermissionDenied": "OA này chưa được Zalo cấp quyền gửi ZNS. Đăng ký ZNS cho OA trên trang ZBS Account của Zalo, rồi tải lại trang này.",
+      "znsTag": {
+        "transaction": "Tag 1 – Giao dịch",
+        "customerCare": "Tag 2 – Chăm sóc khách hàng",
+        "promotion": "Tag 3 – Hậu mãi"
+      },
+      "znsTagHoursWarning": "Zalo chỉ gửi mẫu Tag 2 và Tag 3 từ 7h đến 22h. Đơn xác nhận ngoài giờ này sẽ nhận tin chữ thay. Nên chọn mẫu Tag 1 – Giao dịch."
+    },
+    "adSignals": {
+      "description": "Chọn nền tảng quảng cáo nào được báo khi một đơn tạo trong Inbox đã xác nhận và đã trả tiền. Mỗi đơn chỉ báo một lần cho mỗi nền tảng.",
+      "connected": "Đã kết nối",
+      "notConnected": "Chưa kết nối",
+      "eventsHint": "Sự kiện đã gửi, lỗi và thử lại xem ở",
+      "eventsLink": "Conversions → Sự kiện",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Gửi sự kiện Purchase vào dataset của kênh có đơn (Messenger, Instagram hoặc WhatsApp). Đơn ở kênh khác không được gửi.",
+        "destinations": "{count, plural, one {Đã kết nối # nơi nhận} other {Đã kết nối # nơi nhận}}",
+        "connect": "Kết nối dataset ở Conversions → Nơi nhận",
+        "orderEvents": {
+          "title": "Sự kiện gửi theo trạng thái đơn",
+          "description": "Mua hàng được gửi theo công tắc ở trên. Các sự kiện còn lại tự gửi khi đơn chuyển sang trạng thái đó, chỉ với khách đến từ quảng cáo Meta, kèm tổng tiền đơn.",
+          "purchase": "Mua hàng",
+          "events": {
+            "orderCreated": "Đơn hàng được tạo",
+            "orderShipped": "Đã gửi hàng",
+            "orderDelivered": "Đã giao hàng",
+            "orderCanceled": "Đơn bị huỷ",
+            "orderReturned": "Khách trả hàng"
+          },
+          "partial": "{count, plural, one {chỉ đang bật ở # kênh} other {chỉ đang bật ở # kênh}}",
+          "hint": "Mỗi sự kiện được tick sẽ thành một quy tắc tự gửi trên mọi kênh đã kết nối. Bạn xem và sửa chúng ở Conversions → Nguồn."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Gửi tổng tiền đơn vào hành động chuyển đổi đã chọn. Chỉ báo khách đến từ quảng cáo Google.",
+        "conversionAction": "Hành động chuyển đổi",
+        "conversionActionPlaceholder": "Chọn hành động chuyển đổi",
+        "hint": "Tổng tiền và loại tiền của đơn được gửi làm giá trị chuyển đổi.",
+        "connect": "Kết nối Google Ads ở Cài đặt → Tích hợp"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Gửi sự kiện Purchase vào pixel TikTok. TikTok nhận ra người mua qua số điện thoại hoặc email.",
+        "sendAllOrders": "Báo cả đơn từ kênh khác",
+        "connect": "Kết nối TikTok Events ở Cài đặt → Tích hợp",
+        "reconnectNeeded": "Cần kết nối lại",
+        "testMode": "Chế độ thử"
       }
     }
   },
@@ -15980,5 +16257,240 @@
       "some": "{channel}: chỉ {styles}",
       "none": "{channel} hiển thị ký hiệu như đã nhập"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Kết nối pixel TikTok để báo đơn đã xác nhận và đã trả tiền dưới dạng sự kiện Purchase, giúp quảng cáo TikTok tối ưu cho người mua.",
+    "pixelCode": "Mã pixel",
+    "accessToken": "Access token",
+    "accessTokenSaved": "Đã lưu — dán token mới để thay",
+    "accessTokenHint": "Events Manager → pixel của bạn → Cài đặt → Events API → Tạo access token.",
+    "testEventCode": "Mã sự kiện thử",
+    "testEventCodeHint": "Events Manager → Sự kiện thử. Khi có mã này, mọi sự kiện được gửi dưới dạng sự kiện thử; xoá mã để gửi sự kiện thật.",
+    "matchingNote": "TikTok nhận ra người mua bằng số điện thoại và email đã mã hoá, không phải bằng lượt bấm quảng cáo. Đơn không có số điện thoại hoặc email sẽ không được gửi.",
+    "connect": "Kết nối",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "saveFailed": "Không lưu được",
+    "disconnect": "Ngắt kết nối",
+    "disconnected": "Đã ngắt kết nối",
+    "sendTest": "Gửi sự kiện thử",
+    "testSent": "Đã gửi sự kiện thử. Xem trong Events Manager → Sự kiện thử.",
+    "testRefused": "TikTok từ chối sự kiện: {message}",
+    "eventsTitle": "Sự kiện đã gửi",
+    "eventsDescription": "Các sự kiện gần nhất đã gửi lên TikTok, mỗi đơn một lần.",
+    "noEvents": "Chưa có sự kiện nào.",
+    "columns": {
+      "time": "Thời gian",
+      "event": "Sự kiện",
+      "value": "Giá trị",
+      "status": "Trạng thái"
+    },
+    "status": {
+      "pending": "Đang chờ",
+      "sent": "Đã gửi",
+      "failed": "Thất bại",
+      "skipped": "Bỏ qua"
+    },
+    "connectionStatus": {
+      "connected": "Đã kết nối",
+      "notConnected": "Chưa kết nối",
+      "testMode": "Chế độ thử",
+      "reconnectNeeded": "Cần kết nối lại"
+    },
+    "reconnectTitle": "TikTok đã từ chối mã truy cập",
+    "reconnectDescription": "Mã đã bị thu hồi hoặc không còn quyền với pixel này, nên không sự kiện nào được gửi. Tạo mã mới trong Events Manager rồi dán vào ô bên dưới.",
+    "tokenUnverified": "Đã lưu, nhưng chưa kiểm tra được mã vì không kết nối được TikTok. Hãy gửi sự kiện thử để chắc chắn.",
+    "ordersHint": "Bật hoặc tắt báo đơn trong Cài đặt cửa hàng:",
+    "openAdSignals": "Mở Báo đơn lên quảng cáo"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "Bộ lọc nhanh",
+      "all": "Tất cả cuộc trò chuyện (đang hiển thị {count})",
+      "unread": "Chưa đọc",
+      "comments": "Bình luận",
+      "messages": "Tin nhắn",
+      "unreplied": "Chưa trả lời",
+      "unrepliedNewest": "Mới nhất trước",
+      "unrepliedLongest": "Chờ lâu nhất",
+      "unrepliedReadNoReply": "Đã đọc, chưa trả lời",
+      "source": "Nguồn",
+      "optionAll": "Tất cả",
+      "commentsNotPrivatelyMessaged": "Chưa nhắn riêng",
+      "commentsOrderMarked": "Đã đánh dấu tạo đơn",
+      "commentsLive": "Từ livestream",
+      "commentsNotLive": "Không từ livestream",
+      "aiHandling": "AI đang xử lý",
+      "aiTurnedOff": "AI đã tắt",
+      "aiHandedOver": "AI đã chuyển tiếp",
+      "hasPhone": "Có số điện thoại",
+      "noPhone": "Không có số điện thoại",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "hasEmail": "Có địa chỉ email",
+      "noEmail": "Không có địa chỉ email",
+      "date": "Ngày",
+      "tags": "Lọc theo thẻ",
+      "tagsActive": "Lọc theo thẻ ({count})",
+      "handledBy": "Xử lý bởi",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "Đánh giá",
+      "reviewsRecommends": "Đề xuất",
+      "reviewsDoesNotRecommend": "Không đề xuất"
+    },
+    "funnel": {
+      "active": "Bộ lọc ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "Có thẻ",
+      "tagsExclude": "Loại trừ thẻ",
+      "tagMatch": "Điều kiện thẻ",
+      "orders": "Đơn hàng",
+      "assignee": "Người phụ trách",
+      "searchTags": "Tìm thẻ",
+      "searchAssignees": "Tìm người phụ trách",
+      "untagged": "Không có thẻ",
+      "matchAll": "Thẻ A và thẻ B (có tất cả)",
+      "matchAny": "Thẻ A hoặc thẻ B (có ít nhất một)",
+      "matchNeedsTags": "Hãy chọn ít nhất một thẻ trong mục \"Có thẻ\" trước.",
+      "orderAny": "Bất kỳ",
+      "orderHas": "Có đơn hàng",
+      "orderNone": "Không có đơn hàng",
+      "statusIs": "Trạng thái đơn hàng là",
+      "statusIsNot": "Trạng thái đơn hàng không phải",
+      "unassigned": "Chưa gán",
+      "loadError": "Không thể tải thẻ.",
+      "limit": "Chọn tối đa {max}"
+    },
+    "source": {
+      "title": "Bài viết",
+      "commentsHint": "Hiển thị các cuộc trò chuyện bình luận của những bài viết đã chọn.",
+      "search": "Tìm bài viết",
+      "selected": "{count, plural, one {Đã chọn # bài viết} other {Đã chọn # bài viết}}",
+      "limit": "Tối đa {max} bài viết",
+      "applyExclude": "Lọc (loại trừ)",
+      "loadError": "Không thể tải bài viết.",
+      "noPosts": "Không tìm thấy bài viết.",
+      "postMode": {
+        "label": "Chế độ",
+        "privateReplyDm": "Tin nhắn từ bình luận"
+      },
+      "privateReplyHint": "Hiển thị các cuộc trò chuyện của khách đã nhận trả lời riêng từ những bài viết đã chọn.",
+      "noExclude": "“Lọc (loại trừ)” chỉ dùng được với Bình luận.",
+      "replacesMessages": "Khi lọc sẽ hiển thị bình luận và tắt các bộ lọc Tin nhắn.",
+      "replacesComments": "Khi lọc sẽ hiển thị tin nhắn và tắt các bộ lọc Bình luận.",
+      "replacesReviews": "Việc lọc sẽ tắt bộ lọc Đánh giá.",
+      "notApplied": "Chưa áp dụng",
+      "valuesSelected": "{count, plural, one {Đã chọn # giá trị} other {Đã chọn # giá trị}}",
+      "valueLimit": "Tối đa {max} giá trị",
+      "selectedValues": "Giá trị đã chọn",
+      "remove": "Xóa {value}",
+      "loadValuesError": "Không thể tải các giá trị.",
+      "match": {
+        "label": "Kết hợp giá trị",
+        "any": "Một trong số đó (A hoặc B)",
+        "all": "Tất cả (A và B)",
+        "allLimit": "“A và B” nhận tối đa {max} giá trị. Hãy bỏ bớt để dùng."
+      },
+      "relation": {
+        "label": "Quan hệ",
+        "touch": "Có chứa",
+        "origin": "Bắt nguồn từ",
+        "touchHint": "Khách đã gặp giá trị này vào bất kỳ lúc nào.",
+        "originHint": "Đây là nơi khách đến lần đầu tiên."
+      },
+      "ads": {
+        "title": "Quảng cáo",
+        "choice": "Lọc theo",
+        "byAd": "Quảng cáo",
+        "byPlatform": "Nền tảng quảng cáo",
+        "exclusive": "Chọn quảng cáo hoặc nền tảng quảng cáo, không chọn cả hai.",
+        "search": "Tìm quảng cáo theo mã hoặc tiêu đề",
+        "empty": "Chưa ghi nhận quảng cáo nào. Quảng cáo sẽ xuất hiện ở đây sau khi khách bắt đầu trò chuyện từ quảng cáo.",
+        "noMatch": "Không có quảng cáo nào khớp với tìm kiếm này.",
+        "useId": "Dùng mã quảng cáo {id}"
+      },
+      "website": {
+        "title": "Website",
+        "kind": "Loại giá trị",
+        "pages": "Trang",
+        "params": "Tham số chiến dịch",
+        "searchPages": "Tìm trang",
+        "searchPagesHint": "Nhập phần đầu của địa chỉ. Có thể bỏ https://: shop.example.com/pricing sẽ tìm thấy https://shop.example.com/pricing.",
+        "searchParams": "Tìm tham số chiến dịch",
+        "searchParamsHint": "Nhập phần đầu của tham số, tên trước: utm_campaign=spring.",
+        "noPages": "Chưa ghi nhận trang nào. Trang sẽ xuất hiện sau khi khách nhắn tin cho bạn từ web chat trên website.",
+        "noParams": "Chưa ghi nhận tham số chiến dịch nào. Chúng sẽ xuất hiện sau khi khách vào qua liên kết có tham số utm_ hoặc ref.",
+        "noMatch": "Không có giá trị nào bắt đầu bằng nội dung này.",
+        "linkLimit": "Các địa chỉ này quá dài cho một liên kết. Hãy xóa bớt để thêm nữa."
+      }
+    },
+    "postShortcut": {
+      "label": "Lọc cuộc trò chuyện từ bài viết này",
+      "notFound": "Bài viết này chưa có trong danh sách bài viết của bạn.",
+      "error": "Không thể tra cứu bài viết này."
+    },
+    "empty": "Không có cuộc trò chuyện",
+    "invalid": "Không thể áp dụng các bộ lọc này.",
+    "invalidFilter": "Bộ lọc \"{filter}\" tham chiếu đến mục không còn tồn tại.",
+    "clearFilters": "Xóa bộ lọc",
+    "date": {
+      "field": "Lọc theo ngày",
+      "created": "Tạo lúc",
+      "updated": "Cập nhật",
+      "createdHint": "Ngày có tin nhắn đầu tiên của khách.",
+      "updatedHint": "Tin nhắn mới, tác vụ được hoàn thành hoặc mở lại, hoặc thay đổi phân công hay thẻ.",
+      "presetsLabel": "Khoảng nhanh",
+      "presets": {
+        "thisWeek": "Tuần này",
+        "lastWeek": "Tuần trước",
+        "last60": "60 ngày qua"
+      },
+      "pickRange": "Chọn một ngày, hoặc hai ngày để chọn khoảng.",
+      "range": "{from} – {to}",
+      "hours": "Giờ trong ngày",
+      "hourFrom": "Giờ bắt đầu",
+      "hourTo": "Giờ kết thúc",
+      "timezoneHint": "Giờ được tính theo múi giờ của bạn ({timezone}).",
+      "timezoneHintShared": "Giờ được tính theo {timezone}, múi giờ của liên kết này. Nếu bạn thay đổi khoảng hoặc giờ, múi giờ của bạn ({ownTimezone}) sẽ được dùng.",
+      "updatedSpan": "Ngày cập nhật chỉ có thể trải dài tối đa {days} ngày. Hãy chọn khoảng ngắn hơn.",
+      "hoursSpan": "Khi lọc theo giờ, khoảng ngày tối đa {days} ngày. Hãy chọn khoảng ngắn hơn.",
+      "clockChangeSpan": "Việc chuyển giờ cộng thêm một giờ nên khoảng này vượt {days} ngày một chút. Hãy chọn ít hơn một ngày."
+    },
+    "orderMark": {
+      "label": "Đã tạo đơn",
+      "error": "Không thể cập nhật dấu đơn hàng.",
+      "mark": "Đánh dấu đã tạo đơn",
+      "unmark": "Bỏ dấu đã tạo đơn"
+    },
+    "tasks": {
+      "label": "Tác vụ trong hội thoại",
+      "open": "Đang mở",
+      "closed": "Đã đóng",
+      "complete": "Hoàn thành tác vụ",
+      "reopen": "Mở lại tác vụ"
+    }
+  },
+  "reviews": {
+    "headerLabel": "Đánh giá",
+    "recommends": "{name} đề xuất {page}",
+    "doesNotRecommend": "{name} không đề xuất {page}",
+    "reviewerFallback": "Một người đánh giá",
+    "pageFallback": "Trang này",
+    "rating": "{rating} trên {max} sao",
+    "reviewedOn": "Đánh giá ngày {date}",
+    "firstSeenOn": "Thấy lần đầu {date}",
+    "deletedByReviewer": "Người đánh giá đã gỡ đánh giá này.",
+    "repliesClosed": "Phản hồi đã đóng vì người đánh giá đã gỡ đánh giá này.",
+    "inboxDisconnected": "Trang này đã bị ngắt kết nối. Hãy kết nối lại để trả lời.",
+    "noContactInbox": "Liên hệ này không có cuộc trò chuyện nào trên Trang của đánh giá này, nên không thể gửi phản hồi.",
+    "detailsNotReceived": "Chưa nhận được chi tiết đánh giá",
+    "unavailable": "Đánh giá này không còn khả dụng trong {brand}.",
+    "rootReplyFailed": "Facebook có thể không nhận phản hồi cho đánh giá này từ {brand}. Bạn có thể trả lời trên Facebook.",
+    "rowRecommends": "Đề xuất",
+    "rowDoesNotRecommend": "Không đề xuất",
+    "rowDeleted": "Đánh giá đã xóa",
+    "empty": "Đánh giá xuất hiện ở đây khi Facebook báo có đánh giá mới hoặc bình luận về một đánh giá. Các đánh giá viết trước khi bật tính năng này sẽ không được nhập."
   }
 }

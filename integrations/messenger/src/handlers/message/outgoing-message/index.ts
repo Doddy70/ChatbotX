@@ -16,8 +16,10 @@ import {
   assertCommentPrivateReplyFollowUpDeliverable,
   ChannelError,
   ChannelErrorCategory,
+  COMMENT_PRIVATE_REPLY_SPENT_CODE,
   contentTypes,
   getCanonicalReplyPayload,
+  isGraphApiRejection,
   MESSENGER_NATIVE_QUICK_REPLY,
   type MessageButtonTemplate,
   type MessageHandlers,
@@ -25,6 +27,7 @@ import {
   type OutgoingMessage,
   resolveMessagingWindow,
   type SendFlowStepProps,
+  toDeliveryError,
 } from "@chatbotx.io/sdk"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { sendPrivateReplyMessage } from "../../../apis/comment"
@@ -51,6 +54,10 @@ import { convertFlowStepGif } from "./send-gif"
 import { convertFlowStepMediaV2 } from "./send-media-v2"
 import { buildMessengerTemplateSendRequest } from "./send-messenger-template"
 import { convertFlowStepMultipleImages } from "./send-multiple-images"
+import {
+  buildOrderReceiptMessage,
+  readOrderReceipt,
+} from "./send-order-receipt"
 import { convertFlowStepQuickReply } from "./send-quick-reply"
 import { convertFlowStepText } from "./send-text"
 
@@ -317,7 +324,17 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      throw mapToChannelError(error)
+      const channelError = mapToChannelError(error)
+      // The first anchored message is a private reply: the worker undoes its
+      // marker only when the error proves nothing was accepted.
+      throw toDeliveryError(channelError, {
+        acceptedCount: sentCount,
+        // The template branch asserts before any provider call; with nothing
+        // accepted yet that refusal proves the DM never left.
+        providerRejected:
+          isGraphApiRejection(channelError) ||
+          channelError.code === COMMENT_PRIVATE_REPLY_SPENT_CODE,
+      })
     }
 
     // Return the Send API message id(s) so the worker can persist messageIds[0]
@@ -331,6 +348,13 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
 export function* convertMessage(
   message: OutgoingMessage,
 ): Generator<FacebookMessage> {
+  // An order confirmation goes as Messenger's own receipt card; its text is
+  // the inbox copy and the fallback of a malformed receipt.
+  const receipt = readOrderReceipt(message)
+  if (receipt) {
+    yield buildOrderReceiptMessage(receipt)
+    return
+  }
   if (message.contentType === contentTypes.enum.text) {
     const templateButtons = getMessageTemplateButtons(message)
     if (message.text && templateButtons.length > 0) {
