@@ -842,3 +842,53 @@ README's conversation-list flags, and mention `originInbox` in the MCP guide.
 **Nothing here blocks this deployment.** All three are upstream features, not fixes for
 anything open in the WigunaOS incident record.
 
+---
+## K-26 — Every Instagram chat appeared twice in the Inbox — **PROVEN (production data)** · **FIXED IN CODE 2026-12-17 — DEPLOYED 2026-12-17**
+
+**Symptom.** The Inbox showed each Instagram conversation as two chats. The customer
+answered once, the bot replied once, and the thread appeared in the Inbox twice.
+
+**Root cause (proven, from the production rows).** Meta delivers the account's own
+messages back through the webhook. On Instagram the echoed copy carries a **different
+message id** than the one the Send API returned (`new_ig_dt_lid:…` instead of the
+encrypted `ig_d…`), so the `sourceId` dedup could never match it — the echo was stored as
+a second row. Two shapes of the same defect were found:
+
+1. the echo of a message **ChatbotX sent** (the bot's own reply, or a reply an inbox
+   member typed in the Instagram app), and
+2. the channel delivering the **same account-side message twice** within seconds, each
+   copy with its own id (an Instagram greeting arrives twice, seconds apart).
+
+The `sourceId` dedup was never the right tool for this: it cannot tell "our own send"
+from "a message the account sent outside ChatbotX". What does tell them apart is **who
+sent it**.
+
+**Evidence (production, 2026-12-17).** Rows with `senderType = 'user'` and no `senderId`
+are channel-delivered account messages. Grouping them by conversation and text:
+
+```
+twin_groups    83      (83 groups of rows with identical text in one conversation)
+twin_rows     203      (rows behind those groups)
+latest twin    2026-12-16 13:29:10
+dup sourceIds   0      (the id dedup never fired — it could not)
+```
+
+**Fix.** In `apps/worker/src/integration/handlers/received-message.ts`, before a
+channel-delivered outgoing message is stored, the worker looks at the recent outgoing rows
+of the conversation (one lookup, shared with the existing echo check) and matches by
+**content plus sender**, not by id:
+
+- a copy of one of **our** sends is dropped — the row we already have stands;
+- a second copy of an **account-side** message the channel delivered twice is dropped
+  within a 5-second window (a person typing the same thing twice in the Instagram app is
+  not that fast);
+- a **contact's** own message is never dropped.
+
+Regression coverage: `apps/worker/__tests__/received-message.test.ts` — 5 scenarios (our
+send, an inbox member's send, the channel's double delivery, a later account-side
+message, and a contact's message).
+
+**Deployed 2026-12-17** — image
+`ghcr.io/doddy70/chatbotx-worker@sha256:a93812b012b16d84a78f2fd3568612b0a0046f5c2c621b65b06634631b3aef9f`
+(tag `production-wiguna-e3014395700d`), CI run `49964329435`. The historical twins stay
+in the database — the fix prevents new ones; it does not rewrite history.

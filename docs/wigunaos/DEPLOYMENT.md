@@ -344,3 +344,115 @@ docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no
 ```
 
 Never recreate `postgres`, `redis` or `filesystem` as part of an image update.
+
+---
+
+## 14. Deployment record — 2026-12-17 (upstream reconciliation + the Instagram echo fix)
+
+### 14.1 What changed
+
+| Item | Value |
+|---|---|
+| Source commit | `e30143957` (branch `feat/ai-strict-pinned-provider`) |
+| Compose override commit | `a9d5b43` (fork `Doddy70/chatbotx-docker-compose`) |
+| Worker image | `ghcr.io/doddy70/chatbotx-worker:production-wiguna-e3014395700d` |
+| Digest (pinned in the override) | `sha256:a93812b012b16d84a78f2fd3568612b0a0046f5c2c621b65b06634631b3aef9f` |
+| CI run | `49964329435` — success (11 quality-gate jobs + build + publish + digest verification) |
+| PR CI run | `49964342316` — success |
+| Migrations applied | **13** (`drizzle.__drizzle_migrations` 358 → 371) |
+
+This is the deployment that carries **upstream `main` reconciled into the WigunaOS
+branch** (P-01/P-05). The branch is now upstream plus the WigunaOS customizations: the
+strict AI provider (K-18), the automated-response supersede guard (K-23), the production
+publish workflows, the docs — and the fix for the duplicated Instagram chats in the Inbox
+(K-26).
+
+### 14.2 Why the branch had to be reconciled first
+
+The merge commit that brought upstream in (`bb51623e7`) resolved its conflicts to the
+WigunaOS side and left upstream's remaining files untracked, so the tree mixed both
+versions: the worker code came from upstream while `packages/` stayed on ours. The
+quality gate failed on the exports the worker expects (`reviewService`,
+`resolveIdentityPhoneNumber`, `phoneNumberClearedAt`, …) — 23 type errors and the
+worker test shard. Commit `e30143957` adds the rest of upstream's files and settles the
+conflicts; the branch is now upstream `main` plus 33 files of WigunaOS work.
+
+### 14.3 Migrations — applied this time
+
+The four upstream migrations that §12.4 deliberately skipped were only the tip: with
+upstream reconciled in, **13** migrations were pending. They were applied with the
+official runner (`packages/database/scripts/run-migrations.mjs`, shipped in the Builder
+image), one migration per transaction, so `CREATE INDEX CONCURRENTLY` statements run
+outside a transaction:
+
+```bash
+docker run --rm --network chatbotx_main \
+  -v /opt/chatbotx/db-migrate/drizzle:/app/migrate-runner/drizzle:ro \
+  -e DATABASE_URL="postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema:public" \
+  ghcr.io/doddy70/chatbotx-builder@sha256:3d06268b193c0bf92fe711388776a0d8b1eaee88c56967b54889935067450e29 \
+  migrate
+```
+
+Before it ran, the hashes of every migration file were compared with the rows in
+`drizzle.__drizzle_migrations`: **all 358 applied migrations matched their files
+exactly** (no upstream rename or edit), and exactly **13** were new. A full dump was
+taken first: `/opt/chatbotx/backups/chatbotx-20261217-100334.sql.gz` (104 MB database).
+
+The 13: `instance_setting_deployment_quota`, `usage_period_start_idx`,
+`workspace_deletion_bot_messages_total`, `deployment_bot_messages_bigint`,
+`inbox_filters_conversation_markers`, `inbox_filters_conversation_marker_indexes`,
+`inbox_filters_source_activity_enum_values`, `inbox_filters_source_pair_check_and_text_reference`,
+`contact_keyword_search`, `user_quota_ai_credit`, `ecommerce_orders_tiktok_events`,
+`channel_order_activity_enum_values`, `channel_order_activity_pair_check`.
+
+They are all additive: new columns, new enum values, new indexes. Verified afterwards —
+`Contact.phoneNumberClearedAt`, `Contact.tagsChangedAt`, `Conversation.botPauseReason`,
+`Conversation.sourcePostLiveState`, `Conversation.firstCustomerMessageAt`,
+`UserQuota.aiCreditLimit` and `UserQuota.aiCreditUsed` all exist.
+
+### 14.4 The deploy
+
+```bash
+cd /opt/chatbotx
+cp docker-compose.production.yml backups/docker-compose.production.yml.pre-echo-fix-20261217-1015
+git pull --ff-only                      # picks up the pinned digest a9d5b43
+docker compose -f docker-compose.yml -f docker-compose.production.yml pull worker
+docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps worker
+```
+
+Only the Worker was recreated. The Builder, Realtime, JS-Executor, Postgres, Redis,
+RustFS and MailHog were left running on their pinned digests — the publish workflow for
+the service images also ran (`49964329449`) and published new digests, but they were
+**not** pinned: this deployment is the worker and the schema it needs.
+
+### 14.5 Validation
+
+| Check | Expected | Result |
+|---|---|---|
+| Worker container | new digest, no restart | `a93812b012b1`, restart count **0** |
+| `GET /api/health` | 200 | **200** |
+| Worker log | no error | no `ERROR`/`FATAL`, no missing column or relation |
+| Worker log | workers started | trigger worker, scheduler worker, dispatch consumer, sequence producer |
+| Supersede-guard marker in the running image | present | present in `dist` |
+| Strict-provider marker in the running image | present | present in `dist` |
+| Migrations applied | 371 | **371** |
+| Duplicate `sourceId` groups | 0 | **0** |
+| Duplicate Inbox twins | 0 new | 83 historical groups / 203 rows, latest 2026-12-16 13:29 (before the fix) |
+
+The last row is the one that still needs traffic to close: the twins in the database
+predate the fix, and a new echo only happens when the account sends a message through
+Instagram. **Send one message from the Instagram app and confirm the Inbox shows a
+single chat.**
+
+### 14.6 Rollback
+
+```bash
+cd /opt/chatbotx
+cp backups/docker-compose.production.yml.pre-echo-fix-20261217-1015 docker-compose.production.yml
+docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps worker
+```
+
+Rolling the image back is safe: the 13 migrations are additive, so the previous worker
+(`e2e446bb…`) keeps working against the migrated schema. Restoring the **schema** needs
+the dump: `gunzip -c backups/chatbotx-20261217-100334.sql.gz | docker exec -i
+chatbotx-postgres-1 psql -U chatbotx -d chatbotx`.
