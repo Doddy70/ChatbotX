@@ -4,6 +4,7 @@ import type {
   ChannelPostLiveStatus,
   ChannelPostShareMode,
 } from "@chatbotx.io/utils/channel-post"
+import { isSourceUserIdKeyedIdentity } from "@chatbotx.io/utils/contact-identifier"
 import { z } from "zod"
 import type { ChannelError } from "../channel-error"
 import { guessFileTypeFromMimeType } from "../util"
@@ -19,6 +20,8 @@ export type MessageReferral = {
   adBody?: string | null
   sourceUrl?: string | null
   sourcePlatform?: string | null
+  /** TikTok Click-to-Message: the ad account the clicked ad belongs to. */
+  advertiserId?: string | null
   ctwaClid?: string | null
   postId?: string | null
   photoUrl?: string | null
@@ -259,10 +262,7 @@ export type SourceScopedIdentityLookup<T> = (
  * addressed by the scoped id on outbound sends; an identity rotation may
  * atomically advance both fields while preserving this invariant.
  */
-export const isSourceUserIdKeyedIdentity = (
-  identity: SourceScopedIdentity,
-): boolean =>
-  Boolean(identity.sourceUserId) && identity.sourceId === identity.sourceUserId
+export { isSourceUserIdKeyedIdentity } from "@chatbotx.io/utils/contact-identifier"
 
 /** Whether a non-empty primary identity differs from every scoped identity. */
 export const isDistinctPrimaryIdentity = (
@@ -652,6 +652,7 @@ export type IncomingMessage = {
     | MessageStoryReplyEntity
     | MessageSharedPostEntity
     | MessageUnsupportedContentEntity
+    | MessageChannelOrderEntity
     | MessageWhatsappCallEntity
     | MessageWhatsappCallPermissionReplyEntity
     | MessageWhatsappPaymentMethodEntity
@@ -725,6 +726,8 @@ export type MessageSharedPostEntity = {
 export type MessageUnsupportedContentEntity = {
   type: "unsupported_content"
   channelContentType: string
+  /** The channel's own title for the content, when it sent one. */
+  title?: string
 }
 
 export const isMessageUnsupportedContentEntity = (
@@ -734,6 +737,29 @@ export const isMessageUnsupportedContentEntity = (
   value !== null &&
   "type" in value &&
   value.type === "unsupported_content"
+
+/**
+ * An order created inside the channel's own inbox (not one of this product's
+ * orders). `amountText` is the channel's amount text as sent, currency
+ * included, kept as text because a symbol alone does not identify a currency.
+ * `title` is absent when the channel names the order nothing.
+ */
+export type MessageChannelOrderEntity = {
+  type: "channel_order"
+  title?: string
+  amountText: string
+}
+
+export const isMessageChannelOrderEntity = (
+  value: unknown,
+): value is MessageChannelOrderEntity =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  value.type === "channel_order" &&
+  (!("title" in value) || typeof value.title === "string") &&
+  "amountText" in value &&
+  typeof value.amountText === "string"
 
 /**
  * Written when a WhatsApp call terminates. The single progressive activity message for a

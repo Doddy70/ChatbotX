@@ -249,5 +249,9 @@ test("the scan actually reached the source tree", () => {
   // 230: the Posts area keys its labels by enum value (post type, sort, content
   // type, account status and reason, counters).
   // 240: the Conversions area keys its labels by status, source and event.
-  expect(dynamicKeys).toBeLessThan(240)
+  // 250: the license panel keys its labels by state, metric and health, and the
+  // inbox filters key ad providers and bot categories by enum value.
+  // 260: the inbox order card and form, the store's ad signals and the TikTok
+  // Events page key their labels by payment method, field, event and status.
+  expect(dynamicKeys).toBeLessThan(260)
 })

@@ -31,6 +31,7 @@ import type { AIJobProcessAutomatedResponse } from "@chatbotx.io/worker-config"
 import type { ModelMessage } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { sendTypingToChannel } from "../../../chat/handlers/send-message"
+import { env } from "../../../env"
 import { detectConversationAndContactInbox } from "../../../lib/db"
 import { logger } from "../../../lib/logger"
 import { TRIGGER_MESSAGE_LOOKBACK_MS } from "../shared/trigger-message"
@@ -42,6 +43,11 @@ import {
 } from "./global-router"
 import { replyWithMatchingProducts } from "./product-search"
 import { runAgentReply } from "./run-agent-reply"
+import {
+  type ContextMessage,
+  classifyContextMessages,
+  findBlockingContextMessage,
+} from "./supersede-guard"
 
 const SUPPORTED_DOCUMENT_MIME_TYPES = new Set<string>([
   ...PDF_MIME_TYPES,
@@ -63,6 +69,11 @@ function isSupportedImageMimeType(mimeType: string): boolean {
 
 export async function processAutomatedResponse(
   props: AIJobProcessAutomatedResponse["data"],
+  /**
+   * How the job was scheduled. `attemptsMade > 0` means this is a retry of an
+   * attempt that already ran — and possibly already replied.
+   */
+  opts?: { attemptsMade?: number },
 ) {
   const { conversationId, contactInboxId, messageId } = props
   const { conversation, contactInbox } =
@@ -249,6 +260,9 @@ export async function processAutomatedResponse(
       workspaceId: conversation.workspaceId,
       conversationId: conversation.id,
       preferredModels: aiAgentModels,
+      // Strict/pinned mode: the inline summarization must use the same pinned
+      // model as the background job, with no fallback to another provider.
+      strictProvider: env.AI_STRICT_PROVIDER && aiAgentModels.length > 0,
     })
     const markerMessageId =
       aiContext?.markerMessageId ??
@@ -262,6 +276,9 @@ export async function processAutomatedResponse(
 
     let messages: ModelMessage[] = []
     let summary = ""
+    // Every message of the context this reply is built from, so the guard
+    // below can tell whether the context moved past the trigger message.
+    const contextMessages: ContextMessage[] = []
 
     if (aiContext) {
       const contextSinceTime =
@@ -313,6 +330,13 @@ export async function processAutomatedResponse(
         )
         summary = refreshedContext.summary
       }
+
+      contextMessages.push(
+        ...classifyContextMessages({
+          dbMessages: newDbMessages,
+          history: refreshedContext?.history,
+        }),
+      )
     }
 
     if (messages.length === 0) {
@@ -329,6 +353,47 @@ export async function processAutomatedResponse(
       })
       const aiHistory = aiContextService.mapDbMessagesToContext(dbMessages)
       messages = aiContextService.mapContextToModelMessages(aiHistory)
+      contextMessages.push(
+        ...classifyContextMessages({
+          dbMessages,
+          history: aiHistory,
+        }),
+      )
+    }
+
+    // The AI context is read while the job runs, so it can hold a customer
+    // message that arrived after this job was queued. When it does, the answer
+    // this job would produce is the answer to that newer message — and the job
+    // of the newer message sends it too. Stop here instead: one customer
+    // message, one reply.
+    //
+    // The check reads the same snapshot that is handed to the model, so there
+    // is no window in which the model could be given a context older than the
+    // one this guard approved. A customer message that arrives *after* this
+    // read cannot be answered twice either: the model already has a context
+    // without it, so this reply answers the older message and the newer job
+    // answers the newer one.
+    const blockedReply = findBlockingContextMessage({
+      triggerMessage,
+      contextMessages,
+      // Only a retry can have sent a reply to this very trigger already.
+      isRetry: (opts?.attemptsMade ?? 0) > 0,
+    })
+    if (blockedReply) {
+      logger.info(
+        {
+          conversationId: conversation.id,
+          workspaceId: conversation.workspaceId,
+          contactInboxId: contactInbox.id,
+          channel: contactInbox.channel,
+          triggerMessageId: messageId,
+          reason: blockedReply.reason,
+          contextMessageId: blockedReply.messageId,
+          contextMessageCreatedAt: blockedReply.createdAt,
+        },
+        "[automated-response] reply skipped: the AI context moved past the trigger message",
+      )
+      return
     }
 
     if (isFileOnlyTrigger) {

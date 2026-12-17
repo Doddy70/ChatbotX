@@ -1,10 +1,14 @@
-import { contactInboxService, conversationService } from "@chatbotx.io/business"
+import {
+  contactInboxService,
+  conversationService,
+  enqueueWhatsappTemplateToConversation,
+  reviewService,
+} from "@chatbotx.io/business"
 import {
   ChatbotXException,
   notFoundException,
 } from "@chatbotx.io/business/errors"
 import type { SendFrom } from "@chatbotx.io/utils/send-from"
-import { ChatJobAction, chatQueue } from "@chatbotx.io/worker-config"
 import type { SendWhatsappTemplateRequest } from "../schema/send-template"
 
 /**
@@ -33,6 +37,9 @@ export async function sendWhatsappTemplateToConversation(props: {
     where: { id: conversationId, workspaceId },
   })
 
+  // A review thread takes public replies only; a template would be a DM.
+  reviewService.assertDirectMessageAllowed(conversation)
+
   // Without an explicit `inboxId`, the most recent WhatsApp inbox of the
   // contact (not the most recent inbox of any channel).
   const contactInbox = request.inboxId
@@ -49,16 +56,13 @@ export async function sendWhatsappTemplateToConversation(props: {
     throw new ChatbotXException("This conversation has no WhatsApp inbox")
   }
 
-  await chatQueue.add(ChatJobAction.sendWhatsappTemplateToConversation, {
-    type: ChatJobAction.sendWhatsappTemplateToConversation,
-    data: {
-      conversation,
-      contactInbox,
-      templateId: request.templateId,
-      templateData: request.templateData,
-      ...sender,
-      sendFrom,
-    },
+  await enqueueWhatsappTemplateToConversation({
+    conversation,
+    contactInbox,
+    templateId: request.templateId,
+    templateData: request.templateData,
+    ...sender,
+    sendFrom,
   })
 }
 

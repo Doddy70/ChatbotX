@@ -12,7 +12,9 @@ import {
   aiAgentQueue,
   aiJobSummarizeConversationDataSchema,
 } from "@chatbotx.io/worker-config"
+import { env } from "../../env"
 import { logger } from "../../lib/logger"
+import { resolvePinnedModels } from "../lib/pinned-models"
 
 const HISTORY_LIMIT = 20
 const SUMMARY_BATCH_SIZE = 10
@@ -138,10 +140,18 @@ export async function handleSummarizeConversation(
         return
       }
 
+      // The background job runs outside any request that already loaded the
+      // AI Agent, so it resolves the pinned model itself. Without a pin the
+      // summarizer keeps its historical fallback chain; with a pin it can
+      // also run in strict mode (no implicit fallback to another provider).
+      const pinnedModels = await resolvePinnedModels(conversation.workspaceId)
+
       const newSummary = await summarizeConversation({
         workspaceId: conversation.workspaceId,
         messages: snapshot.messagesToSummarize,
         existingSummary: snapshot.existingSummary,
+        preferredModels: pinnedModels,
+        strictProvider: env.AI_STRICT_PROVIDER && pinnedModels.length > 0,
       })
 
       let shouldRequeue = false

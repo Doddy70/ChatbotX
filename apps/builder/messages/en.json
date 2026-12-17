@@ -22,7 +22,6 @@
     "syncMessagesDone": "Synced {count} missing messages",
     "syncMessagesUpToDate": "Messages are up to date",
     "archive": "Archive",
-    "unarchive": "Unarchive",
     "archiveConversation": "Archive Conversation",
     "assign": "Assign",
     "assignConversation": "Assign Conversation",
@@ -1222,6 +1221,7 @@
       "boughtItems": "Bought the items",
       "totalSpent": "Total spent",
       "numberOfOrders": "Number of orders",
+      "channelOrderCreated": "Orders from Meta Business Suite",
       "shoppingCartTotal": "Shopping cart total",
       "shoppingCartSubtotal": "Shopping cart subtotal",
       "shoppingCartIsEmpty": "Shopping cart is empty",
@@ -1231,11 +1231,24 @@
       "lastUserInputType": "Last user input type",
       "archived": "Archived",
       "blocked": "Blocked",
-      "noAdminReply": "No admin reply",
       "contactCreatedAt": "Contact created at",
       "fromCtwaAd": "From ads",
       "fromGoogleAd": "From Google Ads",
+      "fromTiktokAd": "From TikTok ad",
       "clickedAd": "Clicked ad",
+      "clickedAdProvider": "Clicked ad platform",
+      "visitedWebPage": "Visited web page",
+      "visitedWebParam": "Visited with campaign parameter",
+      "privateReplyReceived": "Received private reply from post",
+      "originatedFromAd": "Originated from ad",
+      "originatedFromAdProvider": "Originated from ad platform",
+      "originatedFromWebPage": "Originated from web page",
+      "originatedFromWebParam": "Originated from campaign parameter",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "Ad conversion",
       "lastUserInputTypes": {
         "text": "Text",
@@ -1253,7 +1266,13 @@
         "lead": "Lead",
         "purchase": "Purchase"
       },
-      "pipelineItem": "Pipeline item"
+      "pipelineItem": "Pipeline item",
+      "botState": "Bot state",
+      "firstMessageAt": "First message",
+      "orderMarked": "Comment marked as order",
+      "commentedDuringLive": "Commented during a livestream",
+      "reviewRecommendation": "Page review",
+      "orderStatus": "Order status"
     },
     "fieldGroups": {
       "opportunity": "Opportunity",
@@ -1320,6 +1339,7 @@
     },
     "noTopic": "No Topic",
     "trackingSince": "Tracked since {date}. Earlier activity is not included.",
+    "channelOrderCreatedHint": "Online store orders are counted by \"Number of orders\".",
     "pipelineItem": {
       "anyPipeline": "Any pipeline",
       "anyStatus": "Any status",
@@ -1358,7 +1378,8 @@
     "restricted": {
       "value": "Hidden",
       "label": "You do not have permission to view or change this condition."
-    }
+    },
+    "reviewRecommendationUnknown": "Recommendation not stated"
   },
   "channels": {
     "title": "Channels",
@@ -3181,7 +3202,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -4000,6 +4022,11 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox orders",
+      "description": "Reporting confirmed, paid Inbox orders to Google Ads is turned on with the other ad platforms in the store settings.",
+      "openAdSignals": "Open Report orders to ads"
     }
   },
   "flows": {
@@ -4189,7 +4216,8 @@
       "sendChannelPost": "Send a post",
       "zaloPersonal": "Zalo Personal",
       "zaloPersonalFindUser": "Find/Add Zalo user",
-      "zaloPersonalFriendRequest": "Send Zalo friend request"
+      "zaloPersonalFriendRequest": "Send Zalo friend request",
+      "sendTiktokEvent": "Send TikTok event"
     },
     "externalRequest": {
       "errors": {
@@ -4567,6 +4595,24 @@
     },
     "getUserData": {
       "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+    },
+    "adEventChannel": {
+      "unsupported": "This channel is not supported. The step will be skipped.",
+      "partial": "Only runs for {channels} contacts. Contacts on other channels are skipped."
+    },
+    "sendTiktokEvent": {
+      "description": "Reports this contact to your TikTok pixel. Contacts are matched by phone or email; a contact with neither is not sent.",
+      "connectLink": "Connect TikTok Events",
+      "eventName": "Event",
+      "orderId": "Order ID",
+      "orderIdHint": "Optional. The same ID is reported once. Leave blank to report every run.",
+      "validation": {
+        "valueInvalid": "Enter a number, e.g. 49.90",
+        "currencyInvalid": "Enter a 3-letter currency code, e.g. VND",
+        "orderIdTooLong": "Up to 64 characters",
+        "currencyRequired": "Enter the currency too",
+        "valueRequired": "Enter the value too"
+      }
     }
   },
   "folders": {
@@ -5435,6 +5481,11 @@
     "commentMediaUnavailable": "This comment contains a GIF, sticker or image that can't be displayed",
     "unsupportedContent": "This message (such as a GIF or voice message) can't be shown here. Open the app to view it.",
     "unsupportedContentPreview": "Sent an unsupported message",
+    "unsupportedContentOpenApp": "Open the app to view it.",
+    "channelOrder": {
+      "title": "Order: {amountText}",
+      "note": "Created in the channel's inbox. See its status there."
+    },
     "messageDeleted": "The message has been deleted.",
     "sendFailed": "Failed to send",
     "repliedToStory": "Replied to your story",
@@ -5634,7 +5685,12 @@
     "sendChannelPostPostRequired": "Pick a post to send.",
     "mediaCaptionUnsupported": "This channel can't send a caption with media. Remove the caption, or point this node at a channel that supports captions.",
     "mediaCaptionTooLongForChannel": "The caption is longer than this channel allows. Shorten it.",
-    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option."
+    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option.",
+    "tiktokAd": {
+      "cameFrom": "Came from TikTok ad:",
+      "adId": "Ad ID: {adId}",
+      "watchVideo": "Watch video"
+    }
   },
   "instagram": {
     "description": "This integration lets you create Instagram bots.",
@@ -7204,6 +7260,7 @@
       "userAskedAboutProduct": "Contact Asked About Product",
       "cartAbandoned": "Cart Abandoned",
       "newOrder": "New Order",
+      "channelOrderCreated": "New Order From Meta Business Suite",
       "orderAccepted": "Order Accepted",
       "orderShipped": "Order Shipped",
       "orderConcluded": "Order Concluded",
@@ -9058,7 +9115,6 @@
       "checkUpdate": "Check for license update",
       "exportUsage": "Export usage",
       "refreshOutcome": "License refresh: {outcome}",
-      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
       "pastePlaceholder": "Paste license token",
       "pasteButton": "Apply token",
       "pasteStored": "License token applied",
@@ -9072,14 +9128,89 @@
       "redeemed": "License code redeemed.",
       "redeemFailed": "Could not redeem the code ({reason}).",
       "redeemedNotStored": "Code applied, but the new license key was not saved. Use “Check for license update”.",
-      "refreshFailed": "License refresh failed ({reason}).",
-      "refreshSuperseded": "A newer license key is already in use.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "activate": {
+        "title": "Activate with a code",
+        "description": "Add your redemption codes to license this deployment. The lowest tier needs several codes together; redeem more afterwards to raise your tier.",
+        "placeholder": "License code",
+        "addCode": "Add code",
+        "removeCode": "Remove code",
+        "duplicateCode": "This code is already in the list.",
+        "codesAdded": "{count, plural, one {# code ready} other {# codes ready}}",
+        "progress": "{count}/{minimum} codes",
+        "button": "Activate",
+        "success": "License activated.",
+        "failed": "Could not activate ({reason}).",
+        "errors": {
+          "already_activated": "This deployment already has a license.",
+          "not_enterprise": "Licenses only apply to the enterprise edition.",
+          "not_found": "This code does not exist.",
+          "void": "This code is no longer valid.",
+          "already_redeemed": "This code has already been used.",
+          "not_a_tier_code": "This code adds capacity to an existing license. Activate with a license code first.",
+          "no_tier_configured": "License codes are not available right now. Contact support.",
+          "below_minimum_tier": "A first license needs at least {minimum} codes; you added {have}. Add more codes.",
+          "rate_limited": "Too many attempts. Try again in an hour.",
+          "license_revoked": "This license has been revoked. Contact support.",
+          "max_tier_reached": "That is more codes than the highest license tier takes. Remove the extra codes and try again."
+        },
+        "notStored": "The codes were used, but the license could not be saved ({reason}). Contact support with license {licenseId}."
+      },
+      "daysRemaining": "Days remaining: {count}",
+      "lifetime": "Lifetime",
+      "graceEnds": "Grace period ends",
+      "copyInstallationId": "Copy installation ID",
+      "copied": "Copied",
+      "unlimited": "Unlimited",
+      "noLicenseUsage": "No license yet. Usage limits appear once a license is active.",
+      "redeemLabel": "License code",
+      "refreshOutcomes": {
+        "refreshed": "Updated",
+        "unchanged": "Already up to date",
+        "skipped": "Skipped: {reason}",
+        "failed": "Failed: {reason}",
+        "reasons": {
+          "requestFailed": "the license server could not be reached",
+          "http": "HTTP error {status}",
+          "badBody": "unexpected server response",
+          "rejectedToken": "the returned license was rejected",
+          "superseded": "a newer license key is already in use",
+          "exception": "unexpected error",
+          "unreadable": "the stored license is unreadable",
+          "community": "community edition",
+          "disabled": "license refresh is disabled",
+          "noLicense": "no license to refresh",
+          "unknown": "unknown reason"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "License update",
+          "description": "Ask the license server for a newer token now. This also runs automatically every hour."
+        },
+        "redeem": {
+          "title": "Redeem a code",
+          "description": "Add capacity or extend your license with a redemption code."
+        },
+        "token": {
+          "title": "Offline token",
+          "description": "Offline deployments: paste the new license token you received. It must belong to the same license."
+        },
+        "export": {
+          "title": "Export usage",
+          "description": "Download this deployment's usage as a JSON file."
+        },
+        "buy": {
+          "title": "Buy more",
+          "description": "Add capacity to your license with a one-time or recurring pack."
+        }
+      },
+      "setLicenseKey": "This license cannot be verified. Set LICENSE_KEY to the license key from your vendor and restart."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
@@ -9546,7 +9677,8 @@
     "paymentMethods": {
       "cod": "Cash on Delivery",
       "stripe": "Card (Stripe)",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bank transfer"
     },
     "shippingTypes": {
       "delivery": "Deliver to the customer",
@@ -9609,6 +9741,64 @@
       "loading": "Loading...",
       "loadError": "Could not load the order details",
       "close": "Close"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Create order"
+      },
+      "customer": "Customer",
+      "products": "Products",
+      "quantityShort": "Qty ({count})",
+      "unitPrice": "Unit price",
+      "noProducts": "No products yet. Search to add one.",
+      "payment": "Payment",
+      "freeShipping": "Free shipping",
+      "bankTransferPaid": "Bank transfer (paid)",
+      "orderValue": "Order value",
+      "due": "Still to collect",
+      "confirmHint": "Confirming sends the customer the order confirmation.",
+      "reset": "Reset",
+      "create": "Create order",
+      "created": "Order #{number} was created",
+      "createError": "Couldn't create the order",
+      "phoneUsed": "This phone number already has order #{number}, created {date}",
+      "removeLine": "Remove line",
+      "chooseVariant": "Choose a variant",
+      "searchProducts": "Search products",
+      "stock": "Stock: {count}",
+      "productUnavailable": "Out of stock or unavailable",
+      "ordersTitle": "Orders ({count})",
+      "noOrders": "No orders yet.",
+      "confirm": "Confirm",
+      "confirmed": "Order confirmed",
+      "markPaid": "Mark as paid",
+      "paidMarked": "Marked as paid",
+      "paidAndPurchaseSent": "Marked as paid and the purchase was sent to Meta",
+      "markPaidError": "Couldn't mark the order as paid",
+      "phoneRequired": "The order has no recipient phone number",
+      "noPhone": "No phone",
+      "edit": "Edit",
+      "editTitle": "Edit order #{number}",
+      "save": "Save",
+      "saved": "Order #{number} was updated",
+      "saveError": "Couldn't save the order",
+      "createdAt": "Created",
+      "shipTo": "Ship to",
+      "viewOrder": "Open order",
+      "moreActions": "More actions",
+      "quoteError": "Couldn't price the order. Check the products and try again.",
+      "discountTooLarge": "The discount is larger than the products.",
+      "productDiscount": "Product discount"
+    },
+    "adSource": {
+      "label": "Ad source",
+      "options": {
+        "meta": "Facebook / Instagram ad",
+        "tiktok": "TikTok ad",
+        "google": "Google ad",
+        "none": "Not from an ad"
+      }
     }
   },
   "products": {
@@ -10061,7 +10251,8 @@
     },
     "event": {
       "custom": "Custom event",
-      "googleConversion": "Google Ads conversion"
+      "googleConversion": "Google Ads conversion",
+      "tiktokEvent": "TikTok event"
     },
     "fix": {
       "addRule": "Add a rule",
@@ -10076,7 +10267,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger Page",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok pixel"
     },
     "outcome": {
       "channelUnsupported": "Unavailable for this login type",
@@ -10105,7 +10297,8 @@
         "platform": "Platform",
         "platformAll": "All platforms",
         "platformMeta": "Meta",
-        "range": "Period"
+        "range": "Period",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "By event",
@@ -10416,7 +10609,8 @@
           "testEvent": "A test event can't be sent again.",
           "tooOld": "Meta no longer accepts an event this old.",
           "contactNotAccessible": "You don't have access to this customer. Ask a workspace admin.",
-          "assignedContactsOnly": "Members limited to their assigned contacts can't resend in-store events."
+          "assignedContactsOnly": "Members limited to their assigned contacts can't resend in-store events.",
+          "superAdminOnly": "Only a workspace super admin can retry a Google Ads conversion."
         }
       },
       "detail": {
@@ -10452,7 +10646,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Products",
         "matchedByChat": "Chat",
-        "matchedByInStore": "Phone or email"
+        "matchedByInStore": "Phone or email",
+        "receivedTiktok": "What TikTok received"
+      },
+      "tiktokStatus": {
+        "sent": "Received by TikTok",
+        "failed": "TikTok didn't accept it"
       }
     },
     "send": {
@@ -12300,6 +12499,7 @@
       "payments": "Payments",
       "shipping": "Shipping",
       "checkout": "Checkout",
+      "adSignals": "Report orders to ads",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12628,6 +12828,83 @@
           "succeeded": "Last sync succeeded",
           "failed": "Last sync failed"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "WhatsApp order confirmation",
+      "whatsappDescription": "Confirm orders created in the Inbox with an approved template of each WhatsApp number. A template reaches the customer even 24 hours after their last message. A number without one gets the confirmation text.",
+      "noWhatsappInboxes": "No WhatsApp number is connected.",
+      "template": "Template",
+      "templatePlaceholder": "Choose an approved template",
+      "noTemplates": "No approved template",
+      "templateMissing": "This template is no longer approved. Choose another one.",
+      "fieldPlaceholder": "Choose what fills it",
+      "fixedText": "Fixed text",
+      "remove": "Remove template",
+      "fields": {
+        "orderNumber": "Order number",
+        "customerName": "Customer name",
+        "customerPhone": "Phone number",
+        "total": "Order total",
+        "itemCount": "Number of items",
+        "itemsSummary": "Items",
+        "paymentMethod": "Payment method",
+        "paymentStatus": "Payment status",
+        "shippingAddress": "Delivery address",
+        "orderDate": "Order date"
+      },
+      "zaloTitle": "Zalo ZNS order confirmation",
+      "zaloDescription": "Confirm orders created in the Inbox on a Zalo Official Account with an approved ZNS template, sent to the order's phone number. Zalo charges every message. When Zalo refuses one, the customer gets the confirmation text.",
+      "znsNoPermission": "No ZNS permission",
+      "znsPermissionDenied": "Zalo has not granted this Official Account permission to send ZNS. Register the account for ZNS in Zalo's ZBS Account, then reload this page.",
+      "znsTag": {
+        "transaction": "Tag 1 – Transaction",
+        "customerCare": "Tag 2 – Customer care",
+        "promotion": "Tag 3 – Promotion"
+      },
+      "znsTagHoursWarning": "Zalo sends Tag 2 and Tag 3 templates only from 7:00 to 22:00. An order confirmed outside these hours gets the confirmation text instead. Choose a Tag 1 – Transaction template."
+    },
+    "adSignals": {
+      "description": "Choose which ad platforms hear about a confirmed, paid order created in the Inbox. Each order is reported once per platform.",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "eventsHint": "Sent events, errors and retries are in",
+      "eventsLink": "Conversions → Events",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Sends a Purchase to the dataset of the order's channel (Messenger, Instagram or WhatsApp). Orders from other channels are not sent.",
+        "destinations": "{count, plural, one {# destination connected} other {# destinations connected}}",
+        "connect": "Connect a dataset in Conversions → Destinations",
+        "orderEvents": {
+          "title": "Events sent by order status",
+          "description": "Purchase is sent as set above. The others are sent on their own when an order reaches that status, only for customers who came from a Meta ad, with the order total.",
+          "purchase": "Purchase",
+          "events": {
+            "orderCreated": "Order created",
+            "orderShipped": "Order shipped",
+            "orderDelivered": "Order delivered",
+            "orderCanceled": "Order canceled",
+            "orderReturned": "Order returned"
+          },
+          "partial": "{count, plural, one {on # channel only} other {on # channels only}}",
+          "hint": "Each ticked event becomes an Auto send rule on every connected channel. You can see and edit them in Conversions → Sources."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Sends the order's total to the chosen conversion action. Only customers who came from a Google ad are reported.",
+        "conversionAction": "Conversion action",
+        "conversionActionPlaceholder": "Choose a conversion action",
+        "hint": "The order's total and currency are sent as the conversion value.",
+        "connect": "Connect Google Ads in Settings → Integrations"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Sends a Purchase to your TikTok pixel. TikTok matches buyers by their phone number or email.",
+        "sendAllOrders": "Also report orders from other channels",
+        "connect": "Connect TikTok Events in Settings → Integrations",
+        "reconnectNeeded": "Reconnect needed",
+        "testMode": "Test mode"
       }
     }
   },
@@ -15980,5 +16257,240 @@
       "some": "{channel}: {styles} only",
       "none": "{channel} shows symbols as typed"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Connect a TikTok pixel so confirmed, paid orders can be reported as Purchase events and TikTok ads can optimize for buyers.",
+    "pixelCode": "Pixel code",
+    "accessToken": "Access token",
+    "accessTokenSaved": "Saved — paste a new one to replace it",
+    "accessTokenHint": "Events Manager → your pixel → Settings → Events API → Generate access token.",
+    "testEventCode": "Test event code",
+    "testEventCodeHint": "Events Manager → Test events. While set, every event is sent as a test event; clear it to send real events.",
+    "matchingNote": "TikTok matches buyers by their hashed phone number and email, not by ad click. Orders without a phone or email are not sent.",
+    "connect": "Connect",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Could not save",
+    "disconnect": "Disconnect",
+    "disconnected": "Disconnected",
+    "sendTest": "Send test event",
+    "testSent": "Test event sent. Check Events Manager → Test events.",
+    "testRefused": "TikTok refused the event: {message}",
+    "eventsTitle": "Sent events",
+    "eventsDescription": "The latest events sent to TikTok, once per order.",
+    "noEvents": "No events yet.",
+    "columns": {
+      "time": "Time",
+      "event": "Event",
+      "value": "Value",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Pending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "connectionStatus": {
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "testMode": "Test mode",
+      "reconnectNeeded": "Reconnect needed"
+    },
+    "reconnectTitle": "TikTok refused the access token",
+    "reconnectDescription": "The token was revoked or no longer has access to this pixel, so no events are sent. Generate a new token in Events Manager and paste it below.",
+    "tokenUnverified": "Saved, but TikTok could not be reached to check the token. Send a test event to make sure it works.",
+    "ordersHint": "Turn order reporting on or off in the store settings:",
+    "openAdSignals": "Open Report orders to ads"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "Quick filters",
+      "all": "All conversations (showing {count})",
+      "unread": "Unread",
+      "comments": "Comments",
+      "messages": "Messages",
+      "unreplied": "Unreplied",
+      "unrepliedNewest": "Newest first",
+      "unrepliedLongest": "Waiting longest",
+      "unrepliedReadNoReply": "Read, not replied",
+      "source": "Source",
+      "optionAll": "All",
+      "commentsNotPrivatelyMessaged": "Not yet privately messaged",
+      "commentsOrderMarked": "Marked order created",
+      "commentsLive": "From livestream",
+      "commentsNotLive": "Not from livestream",
+      "aiHandling": "AI handling",
+      "aiTurnedOff": "AI turned off",
+      "aiHandedOver": "AI handed over",
+      "hasPhone": "Has phone number",
+      "noPhone": "No phone number",
+      "phone": "Phone",
+      "email": "Email",
+      "hasEmail": "Has email address",
+      "noEmail": "No email address",
+      "date": "Date",
+      "tags": "Filter by tags",
+      "tagsActive": "Filter by tags ({count})",
+      "handledBy": "Handled by",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "Reviews",
+      "reviewsRecommends": "Recommends",
+      "reviewsDoesNotRecommend": "Doesn't recommend"
+    },
+    "funnel": {
+      "active": "Filters ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "Has tags",
+      "tagsExclude": "Excludes tags",
+      "tagMatch": "Tag condition",
+      "orders": "Orders",
+      "assignee": "Assignee",
+      "searchTags": "Search tags",
+      "searchAssignees": "Search assignees",
+      "untagged": "No tags",
+      "matchAll": "Tag A and tag B (has all of them)",
+      "matchAny": "Tag A or tag B (has at least one)",
+      "matchNeedsTags": "Choose at least one tag under \"Has tags\" first.",
+      "orderAny": "Any",
+      "orderHas": "Has an order",
+      "orderNone": "No order",
+      "statusIs": "Order status is",
+      "statusIsNot": "Order status is not",
+      "unassigned": "Unassigned",
+      "loadError": "Could not load the tags.",
+      "limit": "At most {max} can be selected"
+    },
+    "source": {
+      "title": "Posts",
+      "commentsHint": "Shows the comment conversations of the selected posts.",
+      "search": "Search posts",
+      "selected": "{count, plural, one {# post selected} other {# posts selected}}",
+      "limit": "At most {max} posts",
+      "applyExclude": "Filter (exclude)",
+      "loadError": "Could not load the posts.",
+      "noPosts": "No posts found.",
+      "postMode": {
+        "label": "Mode",
+        "privateReplyDm": "Messages from comments"
+      },
+      "privateReplyHint": "Shows the chats of customers who received a private reply from the selected posts.",
+      "noExclude": "“Filter (exclude)” works with Comments only.",
+      "replacesMessages": "Filtering shows comments and turns off the Messages filters.",
+      "replacesComments": "Filtering shows messages and turns off the Comments filters.",
+      "replacesReviews": "Filtering turns off the Reviews filter.",
+      "notApplied": "Not applied yet",
+      "valuesSelected": "{count, plural, one {# value selected} other {# values selected}}",
+      "valueLimit": "At most {max} values",
+      "selectedValues": "Selected values",
+      "remove": "Remove {value}",
+      "loadValuesError": "Could not load the values.",
+      "match": {
+        "label": "Combine values",
+        "any": "Any of them (A or B)",
+        "all": "All of them (A and B)",
+        "allLimit": "“A and B” takes at most {max} values. Remove some to use it."
+      },
+      "relation": {
+        "label": "Relation",
+        "touch": "Contains",
+        "origin": "Originated from",
+        "touchHint": "The customer came across it at any time.",
+        "originHint": "It is where the customer first came from."
+      },
+      "ads": {
+        "title": "Ads",
+        "choice": "Filter by",
+        "byAd": "Ad",
+        "byPlatform": "Ad platform",
+        "exclusive": "Choose ads or an ad platform, not both.",
+        "search": "Search ads by id or headline",
+        "empty": "No ad has been recorded yet. Ads appear here after customers start a chat from one.",
+        "noMatch": "No ad matches this search.",
+        "useId": "Use ad id {id}"
+      },
+      "website": {
+        "title": "Website",
+        "kind": "Kind of value",
+        "pages": "Pages",
+        "params": "Campaign parameters",
+        "searchPages": "Search pages",
+        "searchPagesHint": "Type the start of the address. The https:// is optional: shop.example.com/pricing finds https://shop.example.com/pricing.",
+        "searchParams": "Search campaign parameters",
+        "searchParamsHint": "Type the start of the parameter, name first: utm_campaign=spring.",
+        "noPages": "No page has been recorded yet. Pages appear after visitors write to you from your website's web chat.",
+        "noParams": "No campaign parameter has been recorded yet. They appear after visitors arrive through a link with utm_ or ref parameters.",
+        "noMatch": "Nothing starts with this text.",
+        "linkLimit": "These addresses are too long for one link. Remove some to add more."
+      }
+    },
+    "postShortcut": {
+      "label": "Filter conversations from this post",
+      "notFound": "This post is not in your post list yet.",
+      "error": "Could not look up this post."
+    },
+    "empty": "No conversations",
+    "invalid": "These filters can't be applied.",
+    "invalidFilter": "The filter \"{filter}\" refers to something that no longer exists.",
+    "clearFilters": "Clear filters",
+    "date": {
+      "field": "Date to filter by",
+      "created": "Created",
+      "updated": "Updated",
+      "createdHint": "The day of the customer's first message.",
+      "updatedHint": "A new message, a completed or reopened task, or an assignment or tag change.",
+      "presetsLabel": "Quick ranges",
+      "presets": {
+        "thisWeek": "This week",
+        "lastWeek": "Last week",
+        "last60": "Last 60 days"
+      },
+      "pickRange": "Pick a day, or two days for a range.",
+      "range": "{from} – {to}",
+      "hours": "Hours of the day",
+      "hourFrom": "Start hour",
+      "hourTo": "End hour",
+      "timezoneHint": "Hours are read in your timezone ({timezone}).",
+      "timezoneHintShared": "Hours are read in {timezone}, the timezone of this link. Changing the range or the hours uses your timezone ({ownTimezone}).",
+      "updatedSpan": "Updated dates can span at most {days} days. Pick a shorter range.",
+      "hoursSpan": "With an hour window the range can span at most {days} days. Pick a shorter range.",
+      "clockChangeSpan": "A clock change adds an hour, so this range is just over {days} days. Pick one day less."
+    },
+    "orderMark": {
+      "label": "Order created",
+      "error": "Could not update the order mark.",
+      "mark": "Mark as order created",
+      "unmark": "Remove the order mark"
+    },
+    "tasks": {
+      "label": "Tasks",
+      "open": "Open",
+      "closed": "Closed",
+      "complete": "Complete task",
+      "reopen": "Reopen task"
+    }
+  },
+  "reviews": {
+    "headerLabel": "Review",
+    "recommends": "{name} recommends {page}",
+    "doesNotRecommend": "{name} doesn't recommend {page}",
+    "reviewerFallback": "A reviewer",
+    "pageFallback": "this Page",
+    "rating": "{rating} out of {max} stars",
+    "reviewedOn": "Reviewed {date}",
+    "firstSeenOn": "First seen {date}",
+    "deletedByReviewer": "The reviewer removed this review.",
+    "repliesClosed": "Replies are closed because the reviewer removed this review.",
+    "inboxDisconnected": "This Page is disconnected. Reconnect it to reply.",
+    "noContactInbox": "This contact has no conversation on the Page this review is on, so a reply cannot be sent.",
+    "detailsNotReceived": "Review details not received yet",
+    "unavailable": "This review is no longer available in {brand}.",
+    "rootReplyFailed": "Facebook may not accept replies to this review from {brand}. You can reply on Facebook.",
+    "rowRecommends": "Recommends",
+    "rowDoesNotRecommend": "Doesn't recommend",
+    "rowDeleted": "Review deleted",
+    "empty": "Reviews appear here when Facebook reports a new review or a comment on one. Reviews written before this was turned on are not imported."
   }
 }

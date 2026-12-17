@@ -1,9 +1,12 @@
 import {
   CONTACT_ACTIVITY_FILTERS,
+  contactBotStateFilterValues,
   isContactActivityFilterField,
   type OperatorType,
   operatorTypes,
+  orderStatuses,
   parseContactActivityReferences,
+  reviewRecommendationFilters,
 } from "@chatbotx.io/database/partials"
 import { zodBigintIdAsString } from "@chatbotx.io/utils"
 import {
@@ -38,6 +41,14 @@ const PRESENCE_SET_OPERATORS = [
   operatorTypes.enum.in,
   operatorTypes.enum.notIn,
   operatorTypes.enum.isEmpty,
+] as const satisfies readonly OperatorType[]
+
+// Has any, has none, or in / not in the chosen pages.
+const ANY_OR_SET_OPERATORS = [
+  operatorTypes.enum.isNotEmpty,
+  operatorTypes.enum.isEmpty,
+  operatorTypes.enum.in,
+  operatorTypes.enum.notIn,
 ] as const satisfies readonly OperatorType[]
 
 const IN_OPERATORS = [
@@ -120,6 +131,18 @@ const STATIC_ID_SET_RULES: Record<string, IdSetRule> = {
   },
 }
 
+// Fields whose value is a set of fixed values; anything else is a 4xx.
+const STATIC_ENUM_VALUE_RULES: Record<string, readonly string[]> = {
+  orderStatus: orderStatuses.options,
+  reviewRecommendation: reviewRecommendationFilters.options,
+  botState: contactBotStateFilterValues.options,
+}
+
+const isEnumValueSet = (value: unknown, allowed: readonly string[]) =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every((item) => typeof item === "string" && allowed.includes(item))
+
 const isUniqueIdSet = (value: unknown, rule: IdSetRule) =>
   Array.isArray(value) &&
   value.length > 0 &&
@@ -158,6 +181,15 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   keywordsReceived: SET_OPERATORS,
   completedWhatsAppFlows: SET_OPERATORS,
   clickedAd: SET_OPERATORS,
+  clickedAdProvider: SET_OPERATORS,
+  visitedWebPage: SET_OPERATORS,
+  visitedWebParam: SET_OPERATORS,
+  privateReplyReceived: SET_OPERATORS,
+  originatedFromAd: SET_OPERATORS,
+  originatedFromAdProvider: SET_OPERATORS,
+  originatedFromWebPage: SET_OPERATORS,
+  originatedFromWebParam: SET_OPERATORS,
+  channelOrderCreated: ANY_OR_SET_OPERATORS,
   emailSent: SET_OPERATORS,
   emailDelivered: SET_OPERATORS,
   emailOpened: SET_OPERATORS,
@@ -187,6 +219,7 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   optedInForEmail: NON_NULLABLE_BOOLEAN_OPERATORS,
   fromCtwaAd: BOOLEAN_OPERATORS,
   fromGoogleAd: BOOLEAN_OPERATORS,
+  fromTiktokAd: BOOLEAN_OPERATORS,
   followsBusinessOnInstagram: BOOLEAN_OPERATORS,
   businessFollowsUserOnInstagram: BOOLEAN_OPERATORS,
   verifiedAccountOnInstagram: BOOLEAN_OPERATORS,
@@ -197,6 +230,11 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   phone: TEXT_FREE_OPERATORS,
   hasContactInfo: PRESENCE_SET_OPERATORS,
   ctwaConversion: PRESENCE_SET_OPERATORS,
+  orderStatus: PRESENCE_SET_OPERATORS,
+  reviewRecommendation: PRESENCE_SET_OPERATORS,
+  botState: IN_OPERATORS,
+  orderMarked: BOOLEAN_OPERATORS,
+  commentedDuringLive: BOOLEAN_OPERATORS,
   lastUserInput: TEXT_FREE_OPERATORS,
   timezone: BASE_OPERATORS,
 
@@ -212,6 +250,7 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
   lastSent: DATE_OPERATORS,
   lastSeen: DATE_OPERATORS,
   lastInteraction: DATE_PRESENCE_OPERATORS,
+  firstMessageAt: DATE_PRESENCE_OPERATORS,
 }
 
 /**
@@ -325,20 +364,31 @@ export const staticFieldFilter = <T extends string>(
         return
       }
 
-      if (isContactActivityFilterField(field)) {
-        if (
-          !parseContactActivityReferences(
-            CONTACT_ACTIVITY_FILTERS[field],
-            condition.value,
-          )
-        ) {
+      const enumValues = STATIC_ENUM_VALUE_RULES[field]
+      if (enumValues) {
+        if (!isEnumValueSet(condition.value, enumValues)) {
           ctx.addIssue({
             code: "custom",
-            message: `Values must be ${CONTACT_ACTIVITY_FILTERS[field].valueFormat} ids${
-              CONTACT_ACTIVITY_FILTERS[field].fixedValues.length > 0
-                ? ` or ${CONTACT_ACTIVITY_FILTERS[field].fixedValues.join(", ")}`
-                : ""
-            } (one to 500)`,
+            message: `Values must be one or more of: ${enumValues.join(", ")}`,
+            path: ["value"],
+          })
+        }
+        return
+      }
+
+      if (isContactActivityFilterField(field)) {
+        const config = CONTACT_ACTIVITY_FILTERS[field]
+        if (!parseContactActivityReferences(config, condition.value)) {
+          const fixedValues = Object.keys(config.fixedReferences)
+          const accepted = [
+            ...(config.valueFormat === "fixed"
+              ? []
+              : [`${config.valueFormat} ids`]),
+            ...fixedValues,
+          ]
+          ctx.addIssue({
+            code: "custom",
+            message: `Values must be ${accepted.join(" or ")} (one to 500)`,
             path: ["value"],
           })
         }

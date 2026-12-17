@@ -6,7 +6,7 @@ import {
   eventActionRefusalOf,
   metaCapiEventPublicId,
   resendMetaCapiEvent,
-  retryMetaCapiEvent,
+  retryConversionEvent,
   sendOfflineEvents,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
@@ -24,7 +24,8 @@ import {
   assertMayReportOrders,
   assertMayResendEvent,
   assertNotLimitedToAssignedContacts,
-  contactAccessGuardFor,
+  contactLookupFor,
+  mayRetryGoogleEvent,
   memberScopeOf,
 } from "../lib/caller-scope"
 import {
@@ -46,6 +47,7 @@ import {
   rateLimitedRefusal,
   settleSpread,
   settleTestSend,
+  superAdminOnlyRefusal,
 } from "../lib/settle-refusal"
 import {
   conversionEventIdParams,
@@ -94,11 +96,14 @@ export const retryConversionEventAction = conversionsActionClient
     if (!mayResend.success) {
       return mayResend
     }
+    if (!mayRetryGoogleEvent(ctx, parsedInput.id)) {
+      return superAdminOnlyRefusal
+    }
     if (await isConversionEventsSendRateLimited(workspaceId)) {
       return rateLimitedRefusal
     }
     return await settleEventAction(() =>
-      retryMetaCapiEvent({ workspaceId, id: parsedInput.id }),
+      retryConversionEvent({ workspaceId, id: parsedInput.id }),
     )
   })
 
@@ -159,9 +164,7 @@ export const sendConversionEventsAction = conversionsActionClient
       await assertConversionEventsSendNotRateLimited(workspaceId)
       return await sendOfflineEvents(
         { ...parsedInput, workspaceId, createdById: ctx.user.id },
-        {
-          assertContactAccess: contactAccessGuardFor(memberScopeOf(ctx)),
-        },
+        contactLookupFor(ctx),
       )
     }, CONTACT_NOT_FOUND_CODE)
   })
@@ -285,7 +288,7 @@ export const sendConversionTestEventAction = conversionsActionClient
           ...parsedInput,
           workspaceId,
           integrationId,
-          assertContactAccess: contactAccessGuardFor(memberScopeOf(ctx)),
+          ...contactLookupFor(ctx),
         })
         return { contactId }
       }),

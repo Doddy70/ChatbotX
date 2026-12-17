@@ -23,7 +23,6 @@
     "syncMessagesDone": "{count} puuttuvaa viestiä synkronoitu",
     "syncMessagesUpToDate": "Viestit ovat ajan tasalla",
     "archive": "Arkistoi",
-    "unarchive": "Palauta arkistosta",
     "archiveConversation": "Arkistoi keskustelu",
     "assign": "Määritä",
     "assignConversation": "Määritä keskustelu",
@@ -1180,6 +1179,7 @@
       "boughtItems": "Osti tuotteet",
       "totalSpent": "Kulut yhteensä",
       "numberOfOrders": "Tilausten määrä",
+      "channelOrderCreated": "Tilaukset Meta Business Suitesta",
       "shoppingCartTotal": "Ostoskorin loppusumma",
       "shoppingCartSubtotal": "Ostoskorin välisumma",
       "shoppingCartIsEmpty": "Ostoskori on tyhjä",
@@ -1189,11 +1189,24 @@
       "lastUserInputType": "Käyttäjän viimeisimmän syötteen tyyppi",
       "archived": "Arkistoitu",
       "blocked": "Estetty",
-      "noAdminReply": "Ei ylläpitäjän vastausta",
       "contactCreatedAt": "Yhteystieto luotu",
       "fromCtwaAd": "Mainoksesta",
       "fromGoogleAd": "Google Adsista",
+      "fromTiktokAd": "TikTok-mainoksesta",
       "clickedAd": "Klikannut mainosta",
+      "clickedAdProvider": "Klikattu mainosalusta",
+      "visitedWebPage": "Käyty verkkosivu",
+      "visitedWebParam": "Vieraili kampanjaparametrilla",
+      "privateReplyReceived": "Vastaanotti yksityisvastauksen julkaisusta",
+      "originatedFromAd": "Lähtöisin mainoksesta",
+      "originatedFromAdProvider": "Lähtöisin mainosalustasta",
+      "originatedFromWebPage": "Lähtöisin verkkosivulta",
+      "originatedFromWebParam": "Lähtöisin kampanjaparametrista",
+      "adProviders": {
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
       "ctwaConversion": "Mainoksen konversio",
       "lastUserInputTypes": {
         "text": "Teksti",
@@ -1211,7 +1224,13 @@
         "lead": "Liidi",
         "purchase": "Ostotapahtuma"
       },
-      "pipelineItem": "Pipeline-kohde"
+      "pipelineItem": "Pipeline-kohde",
+      "botState": "Botin tila",
+      "firstMessageAt": "Ensimmäinen viesti",
+      "orderMarked": "Kommentti merkitty tilaus luotu",
+      "commentedDuringLive": "Kommentoi livelähetyksen aikana",
+      "reviewRecommendation": "Sivun arvostelu",
+      "orderStatus": "Tilauksen tila"
     },
     "fieldGroups": {
       "opportunity": "Myyntimahdollisuus",
@@ -1278,6 +1297,7 @@
     },
     "noTopic": "Ei aihetta",
     "trackingSince": "Seurattu {date} alkaen. Aiempi toiminta ei sisälly.",
+    "channelOrderCreatedHint": "Verkkokaupan tilaukset lasketaan kohdassa \"Tilausten määrä\".",
     "pipelineItem": {
       "anyPipeline": "Mikä tahansa pipeline",
       "anyStatus": "Mikä tahansa tila",
@@ -1316,7 +1336,8 @@
     "restricted": {
       "value": "Piilotettu",
       "label": "Sinulla ei ole oikeutta nähdä tai muuttaa tätä ehtoa."
-    }
+    },
+    "reviewRecommendationUnknown": "Suositusta ei ilmoitettu"
   },
   "fields": {
     "optionalHint": "(valinnainen)",
@@ -2932,7 +2953,8 @@
       "googleAds": "Google Ads",
       "googleAdsWhatsapp": "GA CCWA",
       "googleAdsMessenger": "GA CCTM",
-      "googleAdsZalo": "GA Zalo"
+      "googleAdsZalo": "GA Zalo",
+      "tiktokAds": "TikTok Ads"
     },
     "adSource": {
       "label": "Ad source"
@@ -3248,7 +3270,8 @@
       "sendChannelPost": "Lähetä julkaisu",
       "zaloPersonal": "Zalo Henkilökohtainen",
       "zaloPersonalFindUser": "Etsi/lisää Zalo-käyttäjä",
-      "zaloPersonalFriendRequest": "Lähetä Zalo-kaveripyyntö"
+      "zaloPersonalFriendRequest": "Lähetä Zalo-kaveripyyntö",
+      "sendTiktokEvent": "Lähetä TikTok-tapahtuma"
     },
     "externalRequest": {
       "errors": {
@@ -3626,6 +3649,24 @@
     },
     "getUserData": {
       "voiceHint": "Soittajat vastaavat puhumalla tai näppäimistöllä lopettaen #-merkkiin. Sähköpostiosoitteet ja linkit kuullaan usein väärin."
+    },
+    "adEventChannel": {
+      "unsupported": "Tätä kanavaa ei tueta. Vaihe ohitetaan.",
+      "partial": "Toimii vain {channels}-yhteystiedoille. Muiden kanavien yhteystiedot ohitetaan."
+    },
+    "sendTiktokEvent": {
+      "description": "Ilmoittaa tämän yhteystiedon TikTok-pikseliisi. Tunnistus puhelinnumerolla tai sähköpostilla; ilman kumpaakaan ei lähetetä.",
+      "connectLink": "Yhdistä TikTok Events",
+      "eventName": "Tapahtuma",
+      "orderId": "Tilauksen tunnus",
+      "orderIdHint": "Valinnainen. Sama tunnus ilmoitetaan kerran. Jätä tyhjäksi, niin jokainen suoritus ilmoitetaan.",
+      "validation": {
+        "valueInvalid": "Anna luku, esim. 49.90",
+        "currencyInvalid": "Anna 3-kirjaiminen valuuttakoodi, esim. VND",
+        "orderIdTooLong": "Enintään 64 merkkiä",
+        "currencyRequired": "Anna myös valuutta",
+        "valueRequired": "Anna myös arvo"
+      }
     }
   },
   "folders": {
@@ -4701,6 +4742,11 @@
     "commentMediaUnavailable": "Tämä kommentti sisältää GIF-kuvan, tarran tai kuvan, jota ei voi näyttää",
     "unsupportedContent": "Tätä viestiä (esim. GIF tai ääniviesti) ei voi näyttää tässä. Avaa sovellus nähdäksesi sen.",
     "unsupportedContentPreview": "Lähetti viestin, jota ei tueta",
+    "unsupportedContentOpenApp": "Avaa sovellus nähdäksesi sen.",
+    "channelOrder": {
+      "title": "Tilaus: {amountText}",
+      "note": "Luotu kanavan saapuneissa. Näet sen tilan siellä."
+    },
     "messageDeleted": "Viesti on poistettu.",
     "sendFailed": "Lähetys epäonnistui",
     "repliedToStory": "Vastasi tarinaasi",
@@ -4900,7 +4946,12 @@
     "sendChannelPostPostRequired": "Valitse lähetettävä julkaisu.",
     "mediaCaptionUnsupported": "Tämä kanava ei voi lähettää kuvatekstiä median kanssa. Poista kuvateksti tai ohjaa tämä solmu kanavalle, joka tukee kuvatekstejä.",
     "mediaCaptionTooLongForChannel": "Kuvateksti on pidempi kuin tämä kanava sallii. Lyhennä sitä.",
-    "mediaNoteUnsupported": "Tämä kanava ei voi lähettää ääniviestejä tai pyöreitä videoviestejä. Poista muistiinpanovalinta käytöstä."
+    "mediaNoteUnsupported": "Tämä kanava ei voi lähettää ääniviestejä tai pyöreitä videoviestejä. Poista muistiinpanovalinta käytöstä.",
+    "tiktokAd": {
+      "cameFrom": "Tuli TikTok-mainoksesta:",
+      "adId": "Mainoksen tunnus: {adId}",
+      "watchVideo": "Katso video"
+    }
   },
   "instagram": {
     "description": "Tämän integraation avulla voit luoda Instagram-botteja.",
@@ -6470,6 +6521,7 @@
       "userAskedAboutProduct": "Yhteystieto kysyi tuotteesta",
       "cartAbandoned": "Ostoskori hylätty",
       "newOrder": "Uusi tilaus",
+      "channelOrderCreated": "Uusi tilaus Meta Business Suitesta",
       "orderAccepted": "Tilaus hyväksytty",
       "orderShipped": "Tilaus lähetetty",
       "orderConcluded": "Tilaus valmistunut",
@@ -8127,7 +8179,6 @@
       "checkUpdate": "Tarkista lisenssipäivitys",
       "exportUsage": "Export usage",
       "refreshOutcome": "Lisenssin päivitys: {outcome}",
-      "pasteDescription": "Offline-käyttöönotot: liitä saamasi uusi lisenssitunnus. Sen on kuuluttava samalle lisenssille.",
       "pastePlaceholder": "Liitä lisenssitunnus",
       "pasteButton": "Apply token",
       "pasteStored": "Lisenssitunnus otettu käyttöön",
@@ -8141,15 +8192,90 @@
       "redeemed": "Lisenssikoodi lunastettu.",
       "redeemFailed": "Koodin lunastaminen epäonnistui ({reason}).",
       "redeemedNotStored": "Koodi otettiin käyttöön, mutta uutta lisenssiavainta ei tallennettu. Käytä toimintoa “Tarkista lisenssipäivitys”.",
-      "refreshFailed": "Lisenssin päivitys epäonnistui ({reason}).",
-      "refreshSuperseded": "Uudempi lisenssiavain on jo käytössä.",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "Kapasiteettipaketteja ei ole tällä hetkellä saatavilla.",
       "buyFailed": "Maksun aloittaminen epäonnistui ({reason}).",
-      "superseded": "Tämä lisenssi on korvattu. Liitä uusi lisenssiavain säilyttääksesi enterprise-ominaisuudet."
+      "superseded": "Tämä lisenssi on korvattu. Liitä uusi lisenssiavain säilyttääksesi enterprise-ominaisuudet.",
+      "activate": {
+        "title": "Aktivoi koodilla",
+        "description": "Lisensoi tämä asennus syöttämällä lunastuskoodi. Voit myöhemmin lunastaa lisää koodeja nostaaksesi tasoasi.",
+        "placeholder": "Lisenssikoodi",
+        "button": "Aktivoi",
+        "success": "Lisenssi aktivoitu.",
+        "failed": "Aktivointi epäonnistui ({reason}).",
+        "errors": {
+          "already_activated": "Tällä asennuksella on jo lisenssi.",
+          "not_enterprise": "Lisenssit koskevat vain enterprise-versiota.",
+          "not_found": "Tätä koodia ei ole olemassa.",
+          "void": "Tämä koodi ei ole enää voimassa.",
+          "already_redeemed": "Tämä koodi on jo käytetty.",
+          "not_a_tier_code": "Tämä koodi lisää kapasiteettia olemassa olevaan lisenssiin. Aktivoi ensin lisenssikoodilla.",
+          "no_tier_configured": "Lisenssikoodit eivät ole juuri nyt käytettävissä. Ota yhteyttä tukeen.",
+          "rate_limited": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua.",
+          "below_minimum_tier": "Ensimmäinen lisenssi vaatii vähintään {minimum} koodia; olet lisännyt {have}. Lisää koodeja.",
+          "license_revoked": "Tämä lisenssi on peruutettu. Ota yhteyttä tukeen.",
+          "max_tier_reached": "Koodeja on enemmän kuin korkein lisenssitaso ottaa vastaan. Poista ylimääräiset koodit ja yritä uudelleen."
+        },
+        "addCode": "Lisää koodi",
+        "removeCode": "Poista koodi",
+        "duplicateCode": "Tämä koodi on jo luettelossa.",
+        "codesAdded": "{count, plural, one {# koodi valmiina} other {# koodia valmiina}}",
+        "progress": "{count}/{minimum} koodia",
+        "notStored": "Koodit käytettiin, mutta lisenssiä ei voitu tallentaa ({reason}). Ota yhteyttä tukeen ja mainitse lisenssi {licenseId}."
+      },
+      "daysRemaining": "Päiviä jäljellä: {count}",
+      "lifetime": "Elinikäinen",
+      "graceEnds": "Lisäaika päättyy",
+      "copyInstallationId": "Kopioi asennuksen tunnus",
+      "copied": "Kopioitu",
+      "unlimited": "Rajaton",
+      "noLicenseUsage": "Ei vielä lisenssiä. Käyttörajat näkyvät, kun lisenssi on aktiivinen.",
+      "redeemLabel": "Lisenssikoodi",
+      "refreshOutcomes": {
+        "refreshed": "Päivitetty",
+        "unchanged": "Jo ajan tasalla",
+        "skipped": "Ohitettu: {reason}",
+        "failed": "Epäonnistui: {reason}",
+        "reasons": {
+          "requestFailed": "lisenssipalvelimeen ei saatu yhteyttä",
+          "http": "HTTP-virhe {status}",
+          "badBody": "odottamaton palvelinvastaus",
+          "rejectedToken": "palautettu lisenssi hylättiin",
+          "superseded": "uudempi lisenssiavain on jo käytössä",
+          "exception": "odottamaton virhe",
+          "unreadable": "tallennettu lisenssi ei ole luettavissa",
+          "community": "yhteisöversio",
+          "disabled": "lisenssin uusiminen on pois käytöstä",
+          "noLicense": "ei uusittavaa lisenssiä",
+          "unknown": "tuntematon syy"
+        }
+      },
+      "sections": {
+        "update": {
+          "title": "Lisenssin päivitys",
+          "description": "Pyydä lisenssipalvelimelta uudempi tunniste nyt. Toimii myös automaattisesti tunnin välein."
+        },
+        "redeem": {
+          "title": "Lunasta koodi",
+          "description": "Lisää kapasiteettia tai jatka lisenssiä lunastuskoodilla."
+        },
+        "token": {
+          "title": "Offline-tunniste",
+          "description": "Offline-asennukset: liitä saamasi uusi lisenssitunniste. Sen on kuuluttava samalle lisenssille."
+        },
+        "export": {
+          "title": "Vie käyttö",
+          "description": "Lataa tämän asennuksen käyttö JSON-tiedostona."
+        },
+        "buy": {
+          "title": "Osta lisää",
+          "description": "Lisää lisenssiin kapasiteettia kertaluonteisella tai toistuvalla paketilla."
+        }
+      },
+      "setLicenseKey": "Tätä lisenssiä ei voida vahvistaa. Aseta LICENSE_KEY-muuttujaan toimittajan antama lisenssiavain ja käynnistä uudelleen."
     },
     "licenseNotices": {
       "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
@@ -8499,7 +8625,8 @@
     "paymentMethods": {
       "cod": "Postiennakko",
       "stripe": "Kortti",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Tilisiirto"
     },
     "shippingTypes": {
       "delivery": "Toimitus asiakkaalle",
@@ -8562,6 +8689,64 @@
       "loading": "Ladataan...",
       "loadError": "Tilauksen tietoja ei voitu ladata",
       "close": "Sulje"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Tiedot",
+        "createOrder": "Luo tilaus"
+      },
+      "customer": "Asiakas",
+      "products": "Tuotteet",
+      "quantityShort": "Määrä ({count})",
+      "unitPrice": "Yksikköhinta",
+      "noProducts": "Ei vielä tuotteita. Lisää hakemalla.",
+      "payment": "Maksu",
+      "freeShipping": "Ilmainen toimitus",
+      "bankTransferPaid": "Tilisiirto (maksettu)",
+      "orderValue": "Tilauksen arvo",
+      "due": "Perimättä",
+      "confirmHint": "Vahvistettaessa asiakas saa tilausvahvistuksen.",
+      "reset": "Tyhjennä",
+      "create": "Luo tilaus",
+      "created": "Tilaus #{number} luotiin",
+      "createError": "Tilausta ei voitu luoda",
+      "phoneUsed": "Tällä puhelinnumerolla on jo tilaus #{number}, luotu {date}",
+      "removeLine": "Poista rivi",
+      "chooseVariant": "Valitse vaihtoehto",
+      "searchProducts": "Hae tuotteita",
+      "stock": "Varasto: {count}",
+      "productUnavailable": "Loppu varastosta tai ei saatavilla",
+      "ordersTitle": "Tilaukset ({count})",
+      "noOrders": "Ei vielä tilauksia.",
+      "confirm": "Vahvista",
+      "confirmed": "Tilaus vahvistettu",
+      "markPaid": "Merkitse maksetuksi",
+      "paidMarked": "Merkitty maksetuksi",
+      "paidAndPurchaseSent": "Merkitty maksetuksi ja osto lähetetty Metalle",
+      "markPaidError": "Tilausta ei voitu merkitä maksetuksi",
+      "phoneRequired": "Tilauksessa ei ole vastaanottajan puhelinnumeroa",
+      "noPhone": "Ei puhelinnumeroa",
+      "edit": "Muokkaa",
+      "editTitle": "Muokkaa tilausta #{number}",
+      "save": "Tallenna",
+      "saved": "Tilaus #{number} päivitettiin",
+      "saveError": "Tilausta ei voitu tallentaa",
+      "createdAt": "Luotu",
+      "shipTo": "Toimitusosoite",
+      "viewOrder": "Avaa tilaus",
+      "moreActions": "Lisää toimintoja",
+      "quoteError": "Tilauksen hintaa ei voitu laskea. Tarkista tuotteet ja yritä uudelleen.",
+      "discountTooLarge": "Alennus on suurempi kuin tuotteiden hinta.",
+      "productDiscount": "Tuotealennus"
+    },
+    "adSource": {
+      "label": "Mainoslähde",
+      "options": {
+        "meta": "Facebook / Instagram -mainos",
+        "tiktok": "TikTok-mainos",
+        "google": "Google-mainos",
+        "none": "Ei mainoksesta"
+      }
     }
   },
   "products": {
@@ -9014,7 +9199,8 @@
     },
     "event": {
       "custom": "Mukautettu tapahtuma",
-      "googleConversion": "Google Ads -konversio"
+      "googleConversion": "Google Ads -konversio",
+      "tiktokEvent": "TikTok-tapahtuma"
     },
     "fix": {
       "addRule": "Lisää sääntö",
@@ -9029,7 +9215,8 @@
       "google": "Google Ads",
       "instagram": "Instagram",
       "messenger": "Messenger-sivu",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "tiktok": "TikTok-pikseli"
     },
     "outcome": {
       "channelUnsupported": "Ei käytettävissä tälle kirjautumistavalle",
@@ -9058,7 +9245,8 @@
         "platform": "Alusta",
         "platformAll": "Kaikki alustat",
         "platformMeta": "Meta",
-        "range": "Ajanjakso"
+        "range": "Ajanjakso",
+        "platformTiktok": "TikTok"
       },
       "results": {
         "byEvent": "Tapahtuman mukaan",
@@ -9369,7 +9557,8 @@
           "testEvent": "Testitapahtumaa ei voi lähettää uudelleen.",
           "tooOld": "Meta ei enää hyväksy näin vanhaa tapahtumaa.",
           "contactNotAccessible": "Sinulla ei ole pääsyä tähän asiakkaaseen. Pyydä työtilan ylläpitäjää.",
-          "assignedContactsOnly": "Jäsenet, jotka on rajattu omiin määrättyihin kontakteihinsa, eivät voi lähettää myymälätapahtumia uudelleen."
+          "assignedContactsOnly": "Jäsenet, jotka on rajattu omiin määrättyihin kontakteihinsa, eivät voi lähettää myymälätapahtumia uudelleen.",
+          "superAdminOnly": "Vain työtilan pääylläpitäjä voi yrittää Google Ads -konversiota uudelleen."
         }
       },
       "detail": {
@@ -9405,7 +9594,12 @@
         "productLine": "{id} × {quantity} · {price}",
         "products": "Tuotteet",
         "matchedByChat": "Chatti",
-        "matchedByInStore": "Puhelin tai sähköposti"
+        "matchedByInStore": "Puhelin tai sähköposti",
+        "receivedTiktok": "Mitä TikTok vastaanotti"
+      },
+      "tiktokStatus": {
+        "sent": "TikTok vastaanotti",
+        "failed": "TikTok ei hyväksynyt"
       }
     },
     "send": {
@@ -10841,6 +11035,11 @@
         "note": "Googlen raporttien päivittyminen voi kestää tunteja, ja luvut noudattavat toiminnon omia asetuksia, joten pienet erot ovat normaaleja.",
         "unavailable": "Google Ads -raportointi ei ole tällä hetkellä saatavilla."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-tilaukset",
+      "description": "Vahvistettujen ja maksettujen saapuneet-tilausten raportointi Google Adsiin otetaan käyttöön muiden mainosalustojen kanssa kaupan asetuksissa.",
+      "openAdSignals": "Avaa Raportoi tilaukset mainoksiin"
     }
   },
   "minigames": {
@@ -12284,6 +12483,7 @@
       "payments": "Maksut",
       "shipping": "Toimitus",
       "checkout": "Kassa",
+      "adSignals": "Raportoi tilaukset mainoksiin",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -12612,6 +12812,83 @@
           "succeeded": "Viimeisin synkronointi onnistui",
           "failed": "Viimeisin synkronointi epäonnistui"
         }
+      }
+    },
+    "orderMessages": {
+      "whatsappTitle": "Tilausvahvistus WhatsAppissa",
+      "whatsappDescription": "Vahvista Inboxissa luodut tilaukset kunkin WhatsApp-numeron hyväksytyllä mallilla. Malli tavoittaa asiakkaan myös 24 tuntia hänen viimeisen viestinsä jälkeen. Numero ilman mallia saa vahvistustekstin.",
+      "noWhatsappInboxes": "WhatsApp-numeroa ei ole yhdistetty.",
+      "template": "Malli",
+      "templatePlaceholder": "Valitse hyväksytty malli",
+      "noTemplates": "Ei hyväksyttyä mallia",
+      "templateMissing": "Tämä malli ei ole enää hyväksytty. Valitse toinen.",
+      "fieldPlaceholder": "Valitse, mikä sen täyttää",
+      "fixedText": "Kiinteä teksti",
+      "remove": "Poista malli",
+      "fields": {
+        "orderNumber": "Tilausnumero",
+        "customerName": "Asiakkaan nimi",
+        "customerPhone": "Puhelinnumero",
+        "total": "Tilauksen summa",
+        "itemCount": "Tuotteiden määrä",
+        "itemsSummary": "Tuotteet",
+        "paymentMethod": "Maksutapa",
+        "paymentStatus": "Maksun tila",
+        "shippingAddress": "Toimitusosoite",
+        "orderDate": "Tilauspäivä"
+      },
+      "zaloTitle": "Tilausvahvistus Zalo ZNS:llä",
+      "zaloDescription": "Vahvista Inboxissa luodut tilaukset Zalon virallisella tilillä hyväksytyllä ZNS-mallilla, joka lähetetään tilauksen puhelinnumeroon. Zalo veloittaa jokaisesta viestistä. Kun Zalo hylkää viestin, asiakas saa vahvistustekstin.",
+      "znsNoPermission": "Ei ZNS-oikeutta",
+      "znsPermissionDenied": "Zalo ei ole antanut tälle viralliselle tilille oikeutta lähettää ZNS-viestejä. Rekisteröi tili ZNS:ään Zalon ZBS Accountissa ja lataa sivu sitten uudelleen.",
+      "znsTag": {
+        "transaction": "Tagi 1 – Tapahtuma",
+        "customerCare": "Tagi 2 – Asiakaspalvelu",
+        "promotion": "Tagi 3 – Markkinointi"
+      },
+      "znsTagHoursWarning": "Zalo lähettää tagin 2 ja tagin 3 pohjat vain klo 7.00–22.00. Näiden aikojen ulkopuolella vahvistettu tilaus saa sen sijaan vahvistustekstin. Valitse tagin 1 – Tapahtuma pohja."
+    },
+    "adSignals": {
+      "description": "Valitse, mille mainosalustoille saapuneissa luotu vahvistettu ja maksettu tilaus raportoidaan. Jokainen tilaus raportoidaan kerran alustaa kohden.",
+      "connected": "Yhdistetty",
+      "notConnected": "Ei yhdistetty",
+      "eventsHint": "Lähetetyt tapahtumat, virheet ja uudelleenyritykset löytyvät kohdasta",
+      "eventsLink": "Konversiot → Tapahtumat",
+      "meta": {
+        "title": "Facebook / Instagram / WhatsApp (Meta)",
+        "description": "Lähettää Purchase-tapahtuman tilauksen kanavan datasettiin (Messenger, Instagram tai WhatsApp). Muiden kanavien tilauksia ei lähetetä.",
+        "destinations": "{count, plural, one {# kohde yhdistetty} other {# kohdetta yhdistetty}}",
+        "connect": "Yhdistä datasetti kohdassa Konversiot → Kohteet",
+        "orderEvents": {
+          "title": "Tilauksen tilan mukaan lähetettävät tapahtumat",
+          "description": "Osto lähetetään yllä olevan asetuksen mukaan. Muut lähetetään automaattisesti, kun tilaus saavuttaa tilan, vain Meta-mainoksesta tulleille asiakkaille, tilauksen summalla.",
+          "purchase": "Osto",
+          "events": {
+            "orderCreated": "Tilaus luotu",
+            "orderShipped": "Tilaus lähetetty",
+            "orderDelivered": "Tilaus toimitettu",
+            "orderCanceled": "Tilaus peruttu",
+            "orderReturned": "Tilaus palautettu"
+          },
+          "partial": "{count, plural, one {vain # kanavalla} other {vain # kanavalla}}",
+          "hint": "Jokaisesta valitusta tapahtumasta tulee automaattinen lähetyssääntö jokaiselle yhdistetylle kanavalle. Näet ja muokkaat niitä kohdassa Conversions → Lähteet."
+        }
+      },
+      "googleAds": {
+        "title": "Google Ads",
+        "description": "Lähettää tilauksen summan valittuun konversiotoimintoon. Vain Google-mainoksesta tulleet asiakkaat raportoidaan.",
+        "conversionAction": "Konversiotoiminto",
+        "conversionActionPlaceholder": "Valitse konversiotoiminto",
+        "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona.",
+        "connect": "Yhdistä Google Ads kohdassa Asetukset → Integraatiot"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Lähettää Purchase-tapahtuman TikTok-pikseliisi. TikTok tunnistaa ostajat puhelinnumeron tai sähköpostin perusteella.",
+        "sendAllOrders": "Raportoi myös muiden kanavien tilaukset",
+        "connect": "Yhdistä TikTok Events kohdassa Asetukset → Integraatiot",
+        "reconnectNeeded": "Yhdistä uudelleen",
+        "testMode": "Testitila"
       }
     }
   },
@@ -15980,5 +16257,240 @@
       "some": "{channel}: vain {styles}",
       "none": "{channel} näyttää merkit sellaisinaan"
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Yhdistä TikTok-pikseli, jotta vahvistetut ja maksetut tilaukset voidaan raportoida Purchase-tapahtumina ja TikTok-mainokset optimoivat ostajille.",
+    "pixelCode": "Pikselin koodi",
+    "accessToken": "Käyttöoikeustunnus",
+    "accessTokenSaved": "Tallennettu — liitä uusi korvataksesi sen",
+    "accessTokenHint": "Events Manager → pikselisi → Asetukset → Events API → Luo käyttöoikeustunnus.",
+    "testEventCode": "Testitapahtuman koodi",
+    "testEventCodeHint": "Events Manager → Testitapahtumat. Kun asetettu, kaikki tapahtumat lähetetään testeinä; tyhjennä lähettääksesi oikeita.",
+    "matchingNote": "TikTok tunnistaa ostajat hajautetun puhelinnumeron ja sähköpostin perusteella, ei mainosklikkauksen. Tilauksia ilman puhelinta tai sähköpostia ei lähetetä.",
+    "connect": "Yhdistä",
+    "save": "Tallenna",
+    "saved": "Tallennettu",
+    "saveFailed": "Tallennus epäonnistui",
+    "disconnect": "Katkaise yhteys",
+    "disconnected": "Yhteys katkaistu",
+    "sendTest": "Lähetä testitapahtuma",
+    "testSent": "Testitapahtuma lähetetty. Katso Events Manager → Testitapahtumat.",
+    "testRefused": "TikTok hylkäsi tapahtuman: {message}",
+    "eventsTitle": "Lähetetyt tapahtumat",
+    "eventsDescription": "Viimeisimmät TikTokiin lähetetyt tapahtumat, kerran tilausta kohden.",
+    "noEvents": "Ei vielä tapahtumia.",
+    "columns": {
+      "time": "Aika",
+      "event": "Tapahtuma",
+      "value": "Arvo",
+      "status": "Tila"
+    },
+    "status": {
+      "pending": "Odottaa",
+      "sent": "Lähetetty",
+      "failed": "Epäonnistui",
+      "skipped": "Ohitettu"
+    },
+    "connectionStatus": {
+      "connected": "Yhdistetty",
+      "notConnected": "Ei yhdistetty",
+      "testMode": "Testitila",
+      "reconnectNeeded": "Yhdistä uudelleen"
+    },
+    "reconnectTitle": "TikTok hylkäsi käyttötunnuksen",
+    "reconnectDescription": "Tunnus on peruttu tai sillä ei ole enää pääsyä tähän pikseliin, joten tapahtumia ei lähetetä. Luo uusi tunnus Events Managerissa ja liitä se alle.",
+    "tokenUnverified": "Tallennettu, mutta TikTokiin ei saatu yhteyttä tunnuksen tarkistamiseksi. Lähetä testitapahtuma varmistaaksesi toiminnan.",
+    "ordersHint": "Ota tilausten raportointi käyttöön tai pois kaupan asetuksissa:",
+    "openAdSignals": "Avaa Raportoi tilaukset mainoksiin"
+  },
+  "inboxFilters": {
+    "rail": {
+      "label": "Pikasuodattimet",
+      "all": "Kaikki keskustelut (näytetään {count})",
+      "unread": "Lukematon",
+      "comments": "Kommentit",
+      "messages": "Viestit",
+      "unreplied": "Vastaamatta",
+      "unrepliedNewest": "Uusin ensin",
+      "unrepliedLongest": "Odottanut pisimpään",
+      "unrepliedReadNoReply": "Luettu, ei vastattu",
+      "source": "Lähde",
+      "optionAll": "Kaikki",
+      "commentsNotPrivatelyMessaged": "Ei vielä yksityisviestiä",
+      "commentsOrderMarked": "Merkitty tilaukseksi",
+      "commentsLive": "Livelähetyksestä",
+      "commentsNotLive": "Ei livelähetyksestä",
+      "aiHandling": "Tekoäly hoitaa",
+      "aiTurnedOff": "Tekoäly pois päältä",
+      "aiHandedOver": "Tekoäly siirsi ihmiselle",
+      "hasPhone": "Puhelinnumero annettu",
+      "noPhone": "Ei puhelinnumeroa",
+      "phone": "Puhelin",
+      "email": "Sähköposti",
+      "hasEmail": "Sähköpostiosoite annettu",
+      "noEmail": "Ei sähköpostiosoitetta",
+      "date": "Päivämäärä",
+      "tags": "Suodata tunnisteilla",
+      "tagsActive": "Suodata tunnisteilla ({count})",
+      "handledBy": "Hoitaja",
+      "selectedOption": "{filter}: {option}",
+      "reviews": "Arvostelut",
+      "reviewsRecommends": "Suosittelee",
+      "reviewsDoesNotRecommend": "Ei suosittele"
+    },
+    "funnel": {
+      "active": "Suodattimet ({count})"
+    },
+    "filterBy": {
+      "tagsInclude": "Sisältää tunnisteet",
+      "tagsExclude": "Poissulkee tunnisteet",
+      "tagMatch": "Tunnisteehto",
+      "orders": "Tilaukset",
+      "assignee": "Vastuuhenkilö",
+      "searchTags": "Hae tunnisteita",
+      "searchAssignees": "Hae vastuuhenkilöitä",
+      "untagged": "Ei tunnisteita",
+      "matchAll": "Tunniste A ja tunniste B (kaikki)",
+      "matchAny": "Tunniste A tai tunniste B (vähintään yksi)",
+      "matchNeedsTags": "Valitse ensin vähintään yksi tunniste kohdasta \"Sisältää tunnisteet\".",
+      "orderAny": "Mikä tahansa",
+      "orderHas": "Sisältää tilauksen",
+      "orderNone": "Ei tilausta",
+      "statusIs": "Tilauksen tila on",
+      "statusIsNot": "Tilauksen tila ei ole",
+      "unassigned": "Määrittämättä",
+      "loadError": "Tunnisteiden lataus epäonnistui.",
+      "limit": "Enintään {max} voidaan valita"
+    },
+    "source": {
+      "title": "Julkaisut",
+      "commentsHint": "Näyttää valittujen julkaisujen kommenttikeskustelut.",
+      "search": "Hae julkaisuja",
+      "selected": "{count, plural, one {# julkaisu valittu} other {# julkaisua valittu}}",
+      "limit": "Enintään {max} julkaisua",
+      "applyExclude": "Suodata (poissulje)",
+      "loadError": "Julkaisujen lataus epäonnistui.",
+      "noPosts": "Julkaisuja ei löytynyt.",
+      "postMode": {
+        "label": "Tila",
+        "privateReplyDm": "Kommenteista tulleet viestit"
+      },
+      "privateReplyHint": "Näyttää niiden asiakkaiden keskustelut, jotka ovat saaneet yksityisen vastauksen valituista julkaisuista.",
+      "noExclude": "”Suodata (poissulje)” toimii vain Kommenttien kanssa.",
+      "replacesMessages": "Suodatus näyttää kommentit ja poistaa Viestit-suodattimet käytöstä.",
+      "replacesComments": "Suodatus näyttää viestit ja poistaa Kommentit-suodattimet käytöstä.",
+      "replacesReviews": "Suodatus poistaa Arvostelut-suodattimen käytöstä.",
+      "notApplied": "Ei vielä otettu käyttöön",
+      "valuesSelected": "{count, plural, one {# arvo valittu} other {# arvoa valittu}}",
+      "valueLimit": "Enintään {max} arvoa",
+      "selectedValues": "Valitut arvot",
+      "remove": "Poista {value}",
+      "loadValuesError": "Arvoja ei voitu ladata.",
+      "match": {
+        "label": "Yhdistä arvot",
+        "any": "Jokin niistä (A tai B)",
+        "all": "Kaikki (A ja B)",
+        "allLimit": "”A ja B” sallii enintään {max} arvoa. Poista joitakin, jotta voit käyttää sitä."
+      },
+      "relation": {
+        "label": "Suhde",
+        "touch": "Sisältää",
+        "origin": "Peräisin",
+        "touchHint": "Asiakas on törmännyt siihen jossain vaiheessa.",
+        "originHint": "Sieltä asiakas tuli ensimmäisen kerran."
+      },
+      "ads": {
+        "title": "Mainokset",
+        "choice": "Suodata",
+        "byAd": "Mainos",
+        "byPlatform": "Mainosalusta",
+        "exclusive": "Valitse mainoksia tai mainosalusta, ei molempia.",
+        "search": "Hae mainoksia tunnuksella tai otsikolla",
+        "empty": "Mainoksia ei ole vielä tallennettu. Mainokset näkyvät tässä, kun asiakkaat aloittavat keskustelun jostakin niistä.",
+        "noMatch": "Mikään mainos ei vastaa hakua.",
+        "useId": "Käytä mainostunnusta {id}"
+      },
+      "website": {
+        "title": "Verkkosivusto",
+        "kind": "Arvon tyyppi",
+        "pages": "Sivut",
+        "params": "Kampanjaparametrit",
+        "searchPages": "Hae sivuja",
+        "searchPagesHint": "Kirjoita osoitteen alku. https:// on valinnainen: shop.example.com/pricing löytää osoitteen https://shop.example.com/pricing.",
+        "searchParams": "Hae kampanjaparametreja",
+        "searchParamsHint": "Kirjoita parametrin alku, nimi ensin: utm_campaign=spring.",
+        "noPages": "Sivuja ei ole vielä tallennettu. Sivut näkyvät, kun kävijät kirjoittavat sinulle sivustosi verkkochatista.",
+        "noParams": "Kampanjaparametreja ei ole vielä tallennettu. Ne näkyvät, kun kävijät saapuvat linkistä, jossa on utm_- tai ref-parametreja.",
+        "noMatch": "Mikään ei ala tällä tekstillä.",
+        "linkLimit": "Nämä osoitteet ovat liian pitkiä yhteen linkkiin. Poista joitakin lisätäksesi lisää."
+      }
+    },
+    "postShortcut": {
+      "label": "Suodata tämän julkaisun keskustelut",
+      "notFound": "Tämä julkaisu ei ole vielä julkaisuluettelossasi.",
+      "error": "Julkaisua ei voitu hakea."
+    },
+    "empty": "Ei keskusteluja",
+    "invalid": "Näitä suodattimia ei voi käyttää.",
+    "invalidFilter": "Suodatin \"{filter}\" viittaa johonkin, jota ei enää ole.",
+    "clearFilters": "Tyhjennä suodattimet",
+    "date": {
+      "field": "Suodatettava päivämäärä",
+      "created": "Luotu",
+      "updated": "Päivitetty",
+      "createdHint": "Asiakkaan ensimmäisen viestin päivä.",
+      "updatedHint": "Uusi viesti, valmiiksi merkitty tai uudelleen avattu tehtävä tai muutos osoituksessa tai tunnisteessa.",
+      "presetsLabel": "Pikavalinnat",
+      "presets": {
+        "thisWeek": "Tämä viikko",
+        "lastWeek": "Viime viikko",
+        "last60": "Viimeiset 60 päivää"
+      },
+      "pickRange": "Valitse päivä tai kaksi päivää aikaväliksi.",
+      "range": "{from} – {to}",
+      "hours": "Vuorokaudenajat",
+      "hourFrom": "Alkutunti",
+      "hourTo": "Lopputunti",
+      "timezoneHint": "Tunnit luetaan aikavyöhykkeesi mukaan ({timezone}).",
+      "timezoneHintShared": "Tunnit luetaan vyöhykkeessä {timezone}, joka on tämän linkin aikavyöhyke. Jos muutat aikaväliä tai tunteja, käytetään omaa aikavyöhykettäsi ({ownTimezone}).",
+      "updatedSpan": "Päivitetyt päivämäärät voivat kattaa enintään {days} päivää. Valitse lyhyempi aikaväli.",
+      "hoursSpan": "Tuntiajan kanssa aikaväli voi kattaa enintään {days} päivää. Valitse lyhyempi aikaväli.",
+      "clockChangeSpan": "Kellonajan muutos lisää tunnin, joten tämä aikaväli on hieman yli {days} päivää. Valitse yksi päivä vähemmän."
+    },
+    "orderMark": {
+      "label": "Tilaus luotu",
+      "error": "Tilausmerkinnän päivitys epäonnistui.",
+      "mark": "Merkitse tilaus luoduksi",
+      "unmark": "Poista tilausmerkintä"
+    },
+    "tasks": {
+      "label": "Tehtävät",
+      "open": "Avoimet",
+      "closed": "Suljetut",
+      "complete": "Merkitse tehtävä valmiiksi",
+      "reopen": "Avaa tehtävä uudelleen"
+    }
+  },
+  "reviews": {
+    "headerLabel": "Arvostelu",
+    "recommends": "{name} suosittelee kohdetta {page}",
+    "doesNotRecommend": "{name} ei suosittele kohdetta {page}",
+    "reviewerFallback": "Arvostelija",
+    "pageFallback": "tämä sivu",
+    "rating": "{rating}/{max} tähteä",
+    "reviewedOn": "Arvosteltu {date}",
+    "firstSeenOn": "Nähty ensimmäisen kerran {date}",
+    "deletedByReviewer": "Arvostelija poisti tämän arvostelun.",
+    "repliesClosed": "Vastaukset on suljettu, koska arvostelija poisti tämän arvostelun.",
+    "inboxDisconnected": "Tämä sivu on irrotettu. Yhdistä se uudelleen vastataksesi.",
+    "noContactInbox": "Tällä yhteystiedolla ei ole keskustelua sivulla, jolle arvostelu on kirjoitettu, joten vastausta ei voi lähettää.",
+    "detailsNotReceived": "Arvostelun tietoja ei ole vielä vastaanotettu",
+    "unavailable": "Tämä arvostelu ei ole enää saatavilla palvelussa {brand}.",
+    "rootReplyFailed": "Facebook ei välttämättä hyväksy vastauksia tähän arvosteluun palvelusta {brand}. Voit vastata Facebookissa.",
+    "rowRecommends": "Suosittelee",
+    "rowDoesNotRecommend": "Ei suosittele",
+    "rowDeleted": "Arvostelu poistettu",
+    "empty": "Arvostelut näkyvät tässä, kun Facebook ilmoittaa uudesta arvostelusta tai kommentista arvosteluun. Ennen tämän käyttöönottoa kirjoitettuja arvosteluja ei tuoda."
   }
 }

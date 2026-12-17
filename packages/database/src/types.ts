@@ -23,6 +23,10 @@ export type GoogleAdsConversionEventModel =
   typeof schema.googleAdsConversionEventModel.$inferSelect
 export type GoogleAdsSettingsModel =
   typeof schema.googleAdsSettingsModel.$inferSelect
+export type TiktokEventsConnectionModel =
+  typeof schema.tiktokEventsConnectionModel.$inferSelect
+export type TiktokConversionEventModel =
+  typeof schema.tiktokConversionEventModel.$inferSelect
 export type IntegrationGoogleAdsModel =
   typeof schema.integrationGoogleAdsModel.$inferSelect
 export type MetaCapiEventModel = typeof schema.metaCapiEventModel.$inferSelect
@@ -257,6 +261,8 @@ export type ExternalWebhookModel =
 export type ContactInboxModel = typeof schema.contactInboxModel.$inferSelect
 export type ContactActivityModel =
   typeof schema.contactActivityModel.$inferSelect
+export type ContactActivityTextReferenceModel =
+  typeof schema.contactActivityTextReferenceModel.$inferSelect
 export type ContactKeywordMessageModel =
   typeof schema.contactKeywordMessageModel.$inferSelect
 export type ContactStateModel = typeof schema.contactStateModel.$inferSelect

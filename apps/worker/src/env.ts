@@ -270,6 +270,16 @@ export const env = createEnv({
       .min(1)
       .max(600)
       .default(30),
+    // Strict/pinned AI provider mode (WigunaOS "Bluepack-only" workspace).
+    // Off by default: every existing workspace keeps the historical fallback
+    // chain (pinned model → legacy provider race → OpenAI-compatible
+    // auto-reply integration). When on, summarization uses ONLY the model
+    // pinned on the workspace's default AI Agent and never falls back to
+    // another provider; an unavailable pinned provider is logged as an error
+    // and the previous summary is kept, instead of silently answering with
+    // Gemini/Claude/OpenAI. Only affects workspaces whose default AI Agent
+    // pins at least one model.
+    AI_STRICT_PROVIDER: z.stringbool().default(false),
   },
   runtimeEnv: process.env,
   skipValidation: process.env.SKIP_ENV_CHECK === "true",

@@ -282,7 +282,12 @@ describe("ai-agent worker audit context", () => {
       })
     }
 
-    expect(mocks.processAutomatedResponse).toHaveBeenCalledWith(jobs[0]?.data)
+    // The attempt count travels with the job data: the automated response
+    // needs it to tell a first attempt from a retry (a retry may have
+    // already replied, so the supersede guard treats it differently).
+    expect(mocks.processAutomatedResponse).toHaveBeenCalledWith(jobs[0]?.data, {
+      attemptsMade: 0,
+    })
     // `true` — attempt 1 of 2, so a throw still has a retry coming.
     expect(mocks.processCommentAIReply).toHaveBeenCalledWith(
       jobs[1]?.data,
@@ -299,6 +304,28 @@ describe("ai-agent worker audit context", () => {
       { source: "webhook" },
       expect.any(Function),
     )
+  })
+
+  test("forwards the attempt count so a retry is told apart from a first attempt", async () => {
+    const data = {
+      type: "processAutomatedResponse",
+      data: {
+        conversationId: "conversation-1",
+        contactInboxId: "contact-inbox-1",
+        messageId: "message-1",
+      },
+    }
+
+    await mocks.processJob?.({
+      id: "job-retry",
+      data,
+      attemptsMade: 2,
+      opts: { attempts: 3 },
+    })
+
+    expect(mocks.processAutomatedResponse).toHaveBeenCalledWith(data.data, {
+      attemptsMade: 2,
+    })
   })
 
   test("rejects invalid payloads before resolving workspace or invoking handlers", async () => {

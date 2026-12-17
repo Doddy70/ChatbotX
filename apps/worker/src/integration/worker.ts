@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto"
-import { withBlockedOwnerGuard } from "@chatbotx.io/business"
+import {
+  deliverTiktokConversionEvent,
+  withBlockedOwnerGuard,
+} from "@chatbotx.io/business"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import {
   AIJobAction,
@@ -76,6 +79,7 @@ import {
   deleteIncomingComment,
   processMessageReaction,
   receiveComment,
+  receiveReview,
   updateIncomingComment,
 } from "./handlers/received-message"
 import { runRef } from "./handlers/ref"
@@ -294,6 +298,10 @@ function startIntegrationWorker() {
               await receiveComment(job.data.data)
               return
             }
+            case IntegrationJobAction.incomingReview: {
+              await receiveReview(job.data.data)
+              return
+            }
             case IntegrationJobAction.updateIncomingComment: {
               await updateIncomingComment(job.data.data)
               return
@@ -481,6 +489,13 @@ function startIntegrationWorker() {
             }
             case IntegrationJobAction.sendMetaCapiEvent: {
               await handleSendMetaCapiEvent(job.data.data, job)
+              return
+            }
+            case IntegrationJobAction.sendTiktokConversionEvent: {
+              await deliverTiktokConversionEvent(job.data.data, {
+                attempt: job.attemptsMade + 1,
+                isFinalAttempt: isFinalAttempt(job),
+              })
               return
             }
             case IntegrationJobAction.sendGoogleAdsConversion: {

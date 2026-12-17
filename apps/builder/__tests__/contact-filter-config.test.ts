@@ -122,6 +122,37 @@ describe("contact filter operator config", () => {
     })
   })
 
+  test("offers channelOrderCreated in Ecommerce with Has any as the default, the page list and a hint", () => {
+    const configs = getFieldConfigs({
+      t,
+      tagOptions: [],
+      inboxOptions: [{ label: "Page A", value: "11" }],
+      flowVersionOptions: [],
+      customFields: [],
+    })
+    const config = configs.find((item) => item.name === "channelOrderCreated")
+
+    expect(config).toMatchObject({
+      group: "ecommerce",
+      formField: formFieldTypes.enum.multiSelect,
+      optionSource: "inboxes",
+      options: [{ label: "Page A", value: "11" }],
+      hint: "condition.channelOrderCreatedHint",
+    })
+    expect(
+      configs.find((item) => item.name === "numberOfOrders")?.hint,
+    ).toBeUndefined()
+
+    const options = getStaticFieldConditionOptions(
+      config as FieldConfig,
+      conditionOptions,
+    )
+    expect(options[0]?.value).toBe(operatorTypes.enum.isNotEmpty)
+    expect(
+      options.filter((item) => !item.disabled).map((item) => item.value),
+    ).toEqual(["isNotEmpty", "isEmpty", "in", "notIn"])
+  })
+
   test("offers votedOnPoll as an Analytics multi-select of workspace polls with Is / Is not / Has no value", () => {
     expect(staticFieldRules.votedOnPoll?.enabledOperators).toEqual([
       operatorTypes.enum.eq,
@@ -594,6 +625,13 @@ describe("contact filter field config helpers", () => {
     )
     expect(configs).toContainEqual(
       expect.objectContaining({
+        name: "fromTiktokAd",
+        formField: formFieldTypes.enum.boolean,
+        group: "ctwaAds",
+      }),
+    )
+    expect(configs).toContainEqual(
+      expect.objectContaining({
         name: "ctwaConversion",
         formField: formFieldTypes.enum.multiSelect,
         group: "ctwaAds",
@@ -614,18 +652,35 @@ describe("contact filter field config helpers", () => {
     expect(options).toContainEqual(
       expect.objectContaining({
         value: "group-ctwaAds",
-        children: [
+        // The ad-source activity fields sit in this group too; order is not pinned here.
+        children: expect.arrayContaining([
           { label: "condition.fields.fromCtwaAd", value: "fromCtwaAd" },
           {
             label: "condition.fields.fromGoogleAd",
             value: "fromGoogleAd",
           },
+          {
+            label: "condition.fields.fromTiktokAd",
+            value: "fromTiktokAd",
+          },
           { label: "condition.fields.clickedAd", value: "clickedAd" },
+          {
+            label: "condition.fields.clickedAdProvider",
+            value: "clickedAdProvider",
+          },
+          {
+            label: "condition.fields.originatedFromAd",
+            value: "originatedFromAd",
+          },
+          {
+            label: "condition.fields.originatedFromAdProvider",
+            value: "originatedFromAdProvider",
+          },
           {
             label: "condition.fields.ctwaConversion",
             value: "ctwaConversion",
           },
-        ],
+        ]),
       }),
     )
   })
@@ -923,6 +978,8 @@ describe("contact filter field config helpers", () => {
           pipelineStages: [],
           ads: [],
           polls: [],
+          webPages: [],
+          webParams: [],
         },
       })
       const byName = (name: string) =>
@@ -1154,5 +1211,38 @@ describe("contact id and channel identifier fields", () => {
       formatFilterConditionValue(["1", "2", "3", "4", "5"], config, tm),
     ).toBe("1, 2, 3 condition.moreValues:2")
     expect(formatFilterConditionValue("1", config, tm)).toBe("1")
+  })
+})
+
+describe("inbox-state field options", () => {
+  const t = (key: string) => key
+  const configs = getFieldConfigs({
+    t,
+    tagOptions: [],
+    inboxOptions: [],
+    customFields: [],
+    flowVersionOptions: [],
+  })
+  const optionsOf = (name: string) =>
+    configs.find((config) => config.name === name)?.options
+
+  test("label the fixed values with the inbox filters' own names", () => {
+    expect(optionsOf("botState")).toEqual([
+      { label: "inboxFilters.rail.aiHandling", value: "handling" },
+      { label: "inboxFilters.rail.aiTurnedOff", value: "turnedOff" },
+      { label: "inboxFilters.rail.aiHandedOver", value: "handedOver" },
+    ])
+    expect(optionsOf("reviewRecommendation")).toEqual([
+      { label: "inboxFilters.rail.reviewsRecommends", value: "positive" },
+      { label: "inboxFilters.rail.reviewsDoesNotRecommend", value: "negative" },
+      { label: "condition.reviewRecommendationUnknown", value: "unknown" },
+    ])
+    expect(optionsOf("orderStatus")?.map((option) => option.label)).toEqual([
+      "orders.statuses.pending",
+      "orders.statuses.accepted",
+      "orders.statuses.shipped",
+      "orders.statuses.concluded",
+      "orders.statuses.cancelled",
+    ])
   })
 })

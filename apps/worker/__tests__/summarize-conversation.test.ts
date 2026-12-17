@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   aiAgentQueueAdd: vi.fn(),
   findFirstConversation: vi.fn(),
+  findFirstAiAgent: vi.fn(),
   get: vi.fn(),
   loggerError: vi.fn(),
   loggerWarn: vi.fn(),
@@ -28,6 +29,9 @@ vi.mock("@chatbotx.io/database/client", () => ({
     query: {
       conversationModel: {
         findFirst: mocks.findFirstConversation,
+      },
+      aiAgentModel: {
+        findFirst: mocks.findFirstAiAgent,
       },
     },
   },
@@ -56,6 +60,9 @@ describe("handleSummarizeConversation", () => {
       (_conversationId: string, fn: () => Promise<unknown>) => fn(),
     )
     mocks.update.mockResolvedValue(undefined)
+    // The background job resolves the workspace's default AI Agent to learn
+    // which models are pinned; no agent means "nothing pinned".
+    mocks.findFirstAiAgent.mockResolvedValue(undefined)
   })
 
   test("resets the 'summarizing' flag before rethrowing when the AI summarization call fails", async () => {

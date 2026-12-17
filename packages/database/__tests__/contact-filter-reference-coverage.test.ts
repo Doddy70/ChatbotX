@@ -10,6 +10,7 @@ import { type ContactFilterField, contactFilterFields } from "../src/partials"
  */
 const ID_VALUED_FIELDS = [
   "inbox",
+  "channelOrderCreated",
   "tags",
   "subscribedToDripCampaign",
   "conversationAssigned",
@@ -29,6 +30,12 @@ const ID_VALUED_FIELDS = [
   "emailOpened",
   "emailClicked",
   "clickedAd",
+  "originatedFromAd",
+  "privateReplyReceived",
+  "visitedWebPage",
+  "visitedWebParam",
+  "originatedFromWebPage",
+  "originatedFromWebParam",
   "boughtItems",
   "shoppingCartContainsItems",
   "votedOnPoll",

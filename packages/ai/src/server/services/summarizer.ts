@@ -41,8 +41,23 @@ export async function summarizeConversation(props: {
   messages: Array<{ role: string; content: unknown }>
   existingSummary?: string
   preferredModels?: AIAgentProviderModels
+  /**
+   * Strict/pinned mode: use ONLY the model pinned by the AI Agent
+   * (`preferredModels`) and never fall back to another provider.
+   *
+   * Off by default (every existing workspace keeps the historical fallback
+   * chain). When on, a pinned-but-unavailable provider is a hard failure that
+   * is logged instead of being silently replaced by Gemini/Claude/OpenAI.
+   */
+  strictProvider?: boolean
 }): Promise<string> {
-  const { workspaceId, messages, existingSummary, preferredModels } = props
+  const {
+    workspaceId,
+    messages,
+    existingSummary,
+    preferredModels,
+    strictProvider = false,
+  } = props
 
   // 1. Find the best available AI integration, preferring the caller's AI Agent model.
   const preferredProviderResult = await resolvePreferredProviderResult({
@@ -50,39 +65,66 @@ export async function summarizeConversation(props: {
     workspaceId,
   })
 
-  const legacyProviderResult = await Promise.any(
-    aiProviders.options.map(async (provider): Promise<LegacyProviderResult> => {
-      const integration = await getCachedAIIntegration({
-        workspaceId,
-        provider,
-        autoReply: true,
-      })
-      if (!integration) {
-        throw new Error(`no integration for ${provider}`)
-      }
-      return {
-        provider,
-        integration,
-        kind: "legacy",
-        modelId: defaultAIModels[provider as keyof typeof defaultAIModels],
-      }
-    }),
-  ).catch(() => null)
+  if (strictProvider) {
+    // Strict mode never degrades to another provider: the pinned model is the
+    // only acceptable one, so an unavailable pin is reported loudly and the
+    // previous summary is kept as-is.
+    if (!preferredModels?.length) {
+      logger.error(
+        { workspaceId },
+        "[summarizer] strict provider mode: no model is pinned for this workspace — refusing to fall back to any other provider",
+      )
+      return existingSummary || ""
+    }
+    if (!preferredProviderResult) {
+      logger.error(
+        { workspaceId, preferredModels },
+        "[summarizer] strict provider mode: the pinned provider is unavailable — refusing to fall back to any other provider",
+      )
+      return existingSummary || ""
+    }
+  }
+
+  const legacyProviderResult = strictProvider
+    ? null
+    : await Promise.any(
+        aiProviders.options.map(
+          async (provider): Promise<LegacyProviderResult> => {
+            const integration = await getCachedAIIntegration({
+              workspaceId,
+              provider,
+              autoReply: true,
+            })
+            if (!integration) {
+              throw new Error(`no integration for ${provider}`)
+            }
+            return {
+              provider,
+              integration,
+              kind: "legacy",
+              modelId:
+                defaultAIModels[provider as keyof typeof defaultAIModels],
+            }
+          },
+        ),
+      ).catch(() => null)
 
   const providerResult: ProviderResult | null =
     preferredProviderResult ??
     legacyProviderResult ??
-    (await getOpenaiCompatibleAutoReplyIntegrationInDB({ workspaceId }).then(
-      (integration) =>
-        integration
-          ? {
-              provider: "openaiCompatible" as const,
-              integration,
-              kind: "openaiCompatible" as const,
-              modelId: integration.defaultModel,
-            }
-          : null,
-    ))
+    (strictProvider
+      ? null
+      : await getOpenaiCompatibleAutoReplyIntegrationInDB({ workspaceId }).then(
+          (integration) =>
+            integration
+              ? {
+                  provider: "openaiCompatible" as const,
+                  integration,
+                  kind: "openaiCompatible" as const,
+                  modelId: integration.defaultModel,
+                }
+              : null,
+        ))
 
   if (!providerResult) {
     logger.warn(
